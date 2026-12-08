@@ -1,11 +1,14 @@
-let map; 
+let map;
 let highlightLayer;
 let selectedLayer = null;
 let allTavoloLayers = [];
 let currentActiveTab = null;
 
-const isMobile = window.innerWidth < 768; 
-const MIN_ZOOM_VISIBLE = isMobile ? 2 : 13; 
+// URL della Web App di Google Apps Script
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzrMO2aMBoOrnjUAzuLG406TYNuUPhzQH0ZgwBYe0fneOUU420gz8GbnrBtAx2WOLeV/exec";
+
+const isMobile = window.innerWidth < 768;
+const MIN_ZOOM_VISIBLE = isMobile ? 2 : 13;
 
 const customStyleTag = document.createElement('style');
 customStyleTag.innerHTML = `
@@ -29,33 +32,50 @@ customStyleTag.innerHTML = `
         padding: 0 !important;
     }
 
-/* Stile per il logo sulla mappa */
+    /* Stile per il logo sulla mappa */
+    .leaflet-top.leaflet-right {
+        z-index: 2060 !important;
+        display: block !important;
+        visibility: visible !important;
+    }
+
     .map-logo-container {
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
         padding: 0 !important;
-        margin-top: 5px !important;  /* Distanza dal bordo superiore */
+        margin-top: 5px !important;
         margin-right: 5px !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
     }
 
     #map-custom-logo {
-        width: 70px; /* Puoi aumentare o diminuire i pixel a seconda di come preferisci la grandezza */
-        height: auto;
-        display: block;
+        width: 70px !important;
+        height: auto !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
         border: none;
+        object-fit: contain;
     }
+
     @media (max-width: 768px) {
         #map-custom-logo {
-            width: 50px;  /* Dimensione più compatta su smartphone */
-            height: 50px;
+            width: 48px !important;
+            height: 48px !important;
+            object-fit: contain !important;
         }
-        
         .map-logo-container {
-            margin-top: 1px !important;    /* Margini leggermente ridotti su mobile */
-            margin-right: 1px !important;
+            margin-top: 2px !important;
+            margin-right: 4px !important;
+        }
+        #custom-draw-panel {
+            top: 56px !important;
         }
     }
+
     * {
         touch-action: manipulation;
         box-sizing: border-box;
@@ -80,16 +100,107 @@ customStyleTag.innerHTML = `
         box-shadow: none !important;
         margin: 0 !important;
     }
+
+    /* ==================== PANNELLO A SCOMPARSA DISEGNO / MODIFICA (DESTRA, SOTTO LOGO) ==================== */
+    #custom-draw-panel {
+        position: fixed;
+        top: 62px;
+        right: 6px;
+        width: 185px;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        z-index: 2050;
+        padding: 6px 10px;
+        font-family: sans-serif;
+        font-size: 12px;
+        color: #333;
+        transition: width 0.25s ease, padding 0.25s ease;
+    }
+
+    #custom-draw-panel:not(.open) {
+        width: 185px;
+        padding: 6px 10px;
+    }
+
+    #custom-draw-panel:not(.open) .draw-panel-body {
+        display: none !important;
+    }
+
+    .draw-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+        gap: 6px;
+    }
+
+    #custom-draw-panel.open .draw-panel-header {
+        padding-bottom: 5px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid #e1e1e1;
+    }
+
+    .draw-panel-body {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .draw-tool-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        padding: 6px 8px;
+        background: #f8f9fa;
+        color: #2c3e50;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .draw-tool-btn:hover {
+        background: #eef2f7;
+    }
+
+    .draw-tool-btn.active-tool {
+        background: #2c3e50;
+        color: #ffffff;
+        border-color: #2c3e50;
+    }
+
+    @media (min-width: 768px) {
+        #custom-draw-panel {
+            top: 86px;
+            right: 8px;
+            width: 220px;
+            font-size: 14px;
+        }
+        #custom-draw-panel:not(.open) {
+            width: 220px;
+        }
+        .draw-tool-btn {
+            font-size: 14px;
+        }
+    }
+
     /* ==================== STILE MOBILE ==================== */
-    #custom-bottom-panel { 
-        position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); 
-        width: 100%; max-width: 1000px; max-height: 225px; 
-        background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px); 
-        box-shadow: 0 -5px 25px rgba(0,0,0,0.3); transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out; 
-        z-index: 2000; padding: 10px 12px; box-sizing: border-box; text-align: left; 
-        font-family: sans-serif; font-size: 12px; color: #333; 
-        border-top-left-radius: 14px; border-top-right-radius: 14px; 
-        border: 1px solid rgba(0,0,0,0.1); display: flex; flex-direction: column; 
+    #custom-bottom-panel {
+        position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+        width: 100%; max-width: 1000px; max-height: 225px;
+        background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px);
+        box-shadow: 0 -5px 25px rgba(0,0,0,0.3); transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out;
+        z-index: 2000; padding: 10px 12px; box-sizing: border-box; text-align: left;
+        font-family: sans-serif; font-size: 12px; color: #333;
+        border-top-left-radius: 14px; border-top-right-radius: 14px;
+        border: 1px solid rgba(0,0,0,0.1); display: flex; flex-direction: column;
     }
 
     #custom-bottom-panel:not(.open) {
@@ -116,15 +227,15 @@ customStyleTag.innerHTML = `
         display: inline-block;
         box-sizing: border-box;
         pointer-events: none;
-        transform: translate(-50%, -50%); 
+        transform: translate(-50%, -50%);
     }
 
-    /* ==================== DESKTOP STYLES (ORIZZONTALE, COMPATTO E COLLEGATO) ==================== */
+    /* ==================== DESKTOP STYLES ==================== */
     @media (min-width: 768px) {
         #custom-bottom-panel {
             position: fixed;
             top: 37px;
-            left: 0px; 
+            left: 0px;
             bottom: auto;
             transform: none;
             width: 600px !important;
@@ -182,7 +293,7 @@ customStyleTag.innerHTML = `
             padding: 0 !important;
             white-space: nowrap;
         }
-/* Dimensione del font quando il pannello è APERTO su desktop */
+
         #custom-bottom-panel.open .panel-main-header b {
             font-size: 14px !important;
             padding: 0 !important;
@@ -202,32 +313,32 @@ customStyleTag.innerHTML = `
         }
 
         #custom-bottom-panel .sub-section-title {
-            font-size: 14px !important; 
+            font-size: 14px !important;
         }
-        
+
         #custom-bottom-panel .sidebar-tab-btn {
-            font-size: 14px !important; 
+            font-size: 14px !important;
         }
 
         #feature-detail-panel {
             position: fixed !important;
-            top: 297px !important; 
-            left: 0px !important; 
+            top: 297px !important;
+            left: 0px !important;
             width: 500px !important;
             min-height: 230px !important;
             max-height: 230px !important;
-            border-radius: 12px; 
+            border-radius: 12px;
             overflow-y: auto;
-            background: rgba(255, 255, 255, 0.98); 
+            background: rgba(255, 255, 255, 0.98);
             backdrop-filter: blur(10px);
-            box-shadow: none !important; 
+            box-shadow: none !important;
             z-index: 2100;
-            padding: 10px 12px; 
-            box-sizing: border-box; 
+            padding: 10px 12px;
+            box-sizing: border-box;
             font-family: sans-serif;
-            font-size: 14px; 
-            color: #333; 
-            display: none; 
+            font-size: 14px;
+            color: #333;
+            display: none;
             flex-direction: column;
             border: 1px solid rgba(0,0,0,0.1);
         }
@@ -237,7 +348,7 @@ customStyleTag.innerHTML = `
         #feature-detail-panel {
             position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
             width: 100%; max-width: 1000px; height: 225px !important;
-            background: rgba(255, 255, 259, 0.99); backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.99); backdrop-filter: blur(10px);
             box-shadow: 0 -5px 25px rgba(0,0,0,0.4); z-index: 2100;
             padding: 10px 14px; box-sizing: border-box; font-family: sans-serif;
             font-size: 12px; color: #333; display: none; flex-direction: column;
@@ -248,8 +359,85 @@ customStyleTag.innerHTML = `
         }
     }
 
+    #feature-detail-panel.in-integrazione #detail-nav-controls,
+    #feature-detail-panel.in-integrazione #detail-body-content {
+        display: none !important;
+    }
+
+    #feature-detail-panel.in-integrazione {
+        overflow-y: hidden !important;
+    }
+
+    #integrazione-form-box {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    .int-campo-row {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        margin-bottom: 5px;
+    }
+
+    .int-campo-col {
+        width: 50%;
+        flex: 0 0 50%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .int-campo-col #int-campo {
+        width: 100%;
+        padding: 4px 5px;
+        border: 1px solid #bbb;
+        border-radius: 4px;
+        font-size: 12px;
+        background: #fff;
+        box-sizing: border-box;
+    }
+
+    .int-attuale-col {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 13px;
+        color: #555;
+        background: #fff;
+        padding: 4px 6px;
+        border-radius: 4px;
+        border: 1px dashed #dcdde1;
+        max-height: 44px;
+        overflow-y: auto;
+        box-sizing: border-box;
+        line-height: 1.25;
+    }
+
+    .int-email-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 0px;
+    }
+
+    .int-email-row #int-email {
+        width: 50% !important;
+        flex: 0 0 50% !important;
+        margin-bottom: 0 !important;
+        box-sizing: border-box;
+    }
+
+    .int-email-row #int-invia {
+        flex: 1 1 auto !important;
+        white-space: nowrap;
+        box-sizing: border-box;
+    }
+
     #custom-bottom-panel:not(.open) .desktop-main-container { display: none !important; }
-    
+
     .panel-main-header { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding-bottom: 4px; border-bottom: 1px solid #e1e1e1; margin-bottom: 4px; cursor: pointer; user-select: none; width: 100%; position: relative; z-index: 2005; }
     #custom-bottom-panel:not(.open) .panel-main-header { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
 
@@ -257,10 +445,10 @@ customStyleTag.innerHTML = `
     .sidebar-tab-btn { background: #f1f2f6; border: 1px solid #dcdde1; border-radius: 4px; padding: 4px 6px; font-size: 11px; cursor: pointer; font-weight: bold; color: #57606f; text-align: left; transition: all 0.2s ease; touch-action: manipulation; }
     .sidebar-tab-content { display: none; flex-direction: column; flex-grow: 1; overflow: hidden; height: 100%; }
     .sidebar-tab-content.active { display: flex; }
-    
+
     .panel-scrollable-grid { flex-grow: 1; overflow-x: auto; overflow-y: hidden; display: flex; gap: 8px; padding-bottom: 4px; align-items: flex-start; overscroll-behavior-x: none; -webkit-overflow-scrolling: touch; }
     .feature-vertical-column { display: flex; flex-direction: column; gap: 3px; min-width: 140px; flex-shrink: 0; }
-    
+
     .feature-detail-header {
         display: flex;
         justify-content: space-between;
@@ -268,6 +456,7 @@ customStyleTag.innerHTML = `
         border-bottom: 1px solid #e1e1e1;
         padding-bottom: 4px;
         margin-bottom: 4px;
+        flex-shrink: 0;
     }
 
     .close-feature-btn {
@@ -322,8 +511,8 @@ customStyleTag.innerHTML = `
     #search-box-container {
         position: fixed;
         top: 0px;
-        left: 110px; /* Si posiziona subito dopo i bottoni in alto a sinistra */
-        height: 36px;          /* <--- Forza l'altezza precisa a 36px */
+        left: 110px;
+        height: 36px;
         box-sizing: border-box;
         background: white;
         padding: 4px 8px;
@@ -341,7 +530,7 @@ customStyleTag.innerHTML = `
         border-radius: 4px;
         padding: 5px 8px;
         font-size: 12px;
-        width: 220px; /* Larghezza ideale su desktop */
+        width: 220px;
         outline: none;
     }
 
@@ -364,7 +553,6 @@ customStyleTag.innerHTML = `
         margin-left: 2px;
     }
 
-    /* Adattamento automatico per schermi stretti (Mobile) */
     @media (max-width: 480px) {
         #search-box-container {
             height: 36px;
@@ -372,26 +560,31 @@ customStyleTag.innerHTML = `
             justify-content: space-between;
         }
         #search-input {
-            flex-grow: 1; /* L'input si ridimensiona fluidamente occupando lo spazio disponibile */
+            flex-grow: 1;
             width: auto;
         }
     }
 `;
 document.head.appendChild(customStyleTag);
 
-const tavoloColors = { 
-    'ambiente': '#2ecc71', 
-    'cultura': '#e67e22',  
+const tavoloColors = {
+    'ambiente': '#2ecc71',
+    'cultura': '#e67e22',
     'spazi pubblici': '#8e44ad',
-    'salute': '#d63031',        
+    'salute': '#d63031',
     'servizi urbani': '#0984e3',
 };
+
 function getTavoloColor(tavoloName) {
     if (!tavoloName) return '#3b71e6';
     const key = tavoloName.toLowerCase().trim();
-    for (const [k, color] of Object.entries(tavoloColors)) { if (key.includes(k)) return color; }
+    for (const [k, color] of Object.entries(tavoloColors)) {
+        if (key.includes(k)) return color;
+    }
     let hash = 0;
-    for (let i = 0; i < tavoloName.length; i++) { hash = tavoloName.charCodeAt(i) + ((hash << 5) - hash); }
+    for (let i = 0; i < tavoloName.length; i++) {
+        hash = tavoloName.charCodeAt(i) + ((hash << 5) - hash);
+    }
     const palette = ['#3b71e6', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22', '#34495e'];
     return palette[Math.abs(hash) % palette.length];
 }
@@ -401,7 +594,9 @@ function highlightFeature(e) {
     if (layer.setStyle) {
         layer.setStyle({ color: '#ff0000', weight: 2 });
     }
-    if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge && layer.bringToFront) { layer.bringToFront(); }
+    if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge && layer.bringToFront) {
+        layer.bringToFront();
+    }
 }
 
 function resetFeatureStyle(e) {
@@ -420,7 +615,7 @@ function resetFeatureStyle(e) {
 function checkZoomVisibility() {
     if (!map) return;
     const currentZoom = map.getZoom();
-    
+
     if (currentZoom >= MIN_ZOOM_VISIBLE) {
         allTavoloLayers.forEach(l => {
             if (!map.hasLayer(l)) map.addLayer(l);
@@ -448,7 +643,7 @@ function showFeatureDetailsOnly(layer, tavoloName) {
 
     const props = layer.feature.properties;
     const standardKeys = ['Nome', 'Criticità', 'Proposta', 'Stato proposta', 'Tematica'];
-    
+
     const extraFields = [];
     for (const [key, value] of Object.entries(props)) {
         if (!standardKeys.includes(key) && value !== null && value !== '') {
@@ -460,31 +655,33 @@ function showFeatureDetailsOnly(layer, tavoloName) {
     window.currentDetailExtraFields = extraFields;
     window.currentDetailTableData = { props, tavoloName };
 
-    renderDetailSlide();
+    window.renderDetailSlide();
 }
 
 window.renderDetailSlide = function() {
     const detailPanel = document.getElementById('feature-detail-panel');
-    if (!detailPanel) return;
+    if (!detailPanel || !window.currentDetailTableData) return;
+
+    detailPanel.classList.remove('in-integrazione');
 
     const { props, tavoloName } = window.currentDetailTableData;
 
     const allFields = [];
     const mainKeys = ['Nome', 'Criticità', 'Proposta', 'Stato proposta'];
-    
+
     mainKeys.forEach(k => {
         const val = props[k];
         allFields.push({ key: k, value: (val !== null && val !== undefined && val !== '') ? val : 'N/D' });
     });
     const tematicaVal = props['Tematica'] || tavoloName;
     allFields.push({ key: 'Tematica', value: (tematicaVal !== null && tematicaVal !== undefined && tematicaVal !== '') ? tematicaVal : 'N/D' });
-    
+
     const excludedKeys = [...mainKeys, 'Tematica'];
     for (const [key, value] of Object.entries(props)) {
         if (!excludedKeys.includes(key)) {
             allFields.push({
-                key: key, 
-                value: (value !== null && value !== undefined && value !== '') ? value : 'N/D' 
+                key: key,
+                value: (value !== null && value !== undefined && value !== '') ? value : 'N/D'
             });
         }
     }
@@ -498,14 +695,14 @@ window.renderDetailSlide = function() {
             testHtml += `<tr><th style="width:30%;">${item.key}</th><td style="width:70%; word-break:break-word;">${item.value}</td></tr>`;
         });
         testHtml += `</table>`;
-        
+
         const measureDiv = document.createElement('div');
         measureDiv.style.cssText = 'position:absolute; visibility:hidden; width:296px; font-family:sans-serif; font-size:13px; box-sizing:border-box;';
         measureDiv.innerHTML = testHtml;
         document.body.appendChild(measureDiv);
         const height = measureDiv.offsetHeight;
         document.body.removeChild(measureDiv);
-        
+
         return height;
     };
 
@@ -542,14 +739,14 @@ window.renderDetailSlide = function() {
 
     let leftArrowStyle = (slide > 1) ? "cursor:pointer; opacity:1;" : "cursor:default; opacity:0.3;";
     let rightArrowStyle = (slide < totalPages) ? "cursor:pointer; opacity:1;" : "cursor:default; opacity:0.3;";
-    
+
     let leftAction = (slide > 1) ? `onclick="window.changeDetailSlide(${slide - 1})"` : "";
     let rightAction = (slide < totalPages) ? `onclick="window.changeDetailSlide(${slide + 1})"` : "";
 
     let navControls = '';
     if (totalPages > 1) {
         navControls = `
-            <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-top:auto; padding-top:2px;">
+            <div id="detail-nav-controls" style="display:flex; justify-content:center; align-items:center; gap:8px; margin-top:auto; padding-top:2px;">
                 <span ${leftAction} title="Pagina precedente" style="${leftArrowStyle} font-size:12px;">⬅️</span>
                 <span style="font-size:11px; color:#666; font-weight:normal;">${slide}/${totalPages}</span>
                 <span ${rightAction} title="Pagina successiva" style="${rightArrowStyle} font-size:12px;">➡️</span>
@@ -557,12 +754,20 @@ window.renderDetailSlide = function() {
         `;
     }
 
+    const elementoId = props.ID || (selectedLayer && selectedLayer.feature && selectedLayer.feature.id) || '';
+    const integraBtnHtml = elementoId
+        ? `<button type="button" onclick="window.apriFormIntegrazioneScheda()" style="background:#ffffff; color:#000000; border:1px solid #e74c3c; border-radius:6px; padding:3px 8px; font-size:13px; font-weight:bold; cursor:pointer;">✏️ Partecipa alla mappatura</button>`
+        : '';
+
     detailPanel.innerHTML = `
         <div class="feature-detail-header">
             <b style="font-size:14px; color:#2c3e50;">📋 Dettaglio Elemento</b>
-            <button class="close-feature-btn" onclick="closeFeaturePanel()">✕</button>
+            <div style="display:flex; align-items:center; gap:6px;">
+                ${integraBtnHtml}
+                <button class="close-feature-btn" onclick="closeFeaturePanel()">✕</button>
+            </div>
         </div>
-        <div style="flex-grow:1; overflow:hidden;">
+        <div id="detail-body-content" style="flex-grow:1; overflow:auto;">
             ${contentHtml}
         </div>
         ${navControls}
@@ -572,7 +777,168 @@ window.renderDetailSlide = function() {
 
 window.changeDetailSlide = function(targetSlide) {
     window.currentDetailSlide = targetSlide;
-    renderDetailSlide();
+    window.renderDetailSlide();
+};
+
+// ==================== INTEGRAZIONE SINGOLA SCHEDA CON SCELTA CAMPO ====================
+const CAMPI_MODIFICABILI = ['Criticità', 'Proposta', 'Stato proposta', 'Allegato'];
+
+function escapeHtmlAttr(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function escapeHtmlText(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+window.apriFormIntegrazioneScheda = function() {
+    const detailPanel = document.getElementById('feature-detail-panel');
+    if (!detailPanel || !window.currentDetailTableData) return;
+
+    const { props, tavoloName } = window.currentDetailTableData;
+    const elementoId = props.ID || (selectedLayer && selectedLayer.feature && selectedLayer.feature.id) || '';
+    const nomeElemento = props.Nome || 'Elemento';
+    const tematicaElemento = props.Tematica || tavoloName || '';
+
+    const formBoxId = 'integrazione-form-box';
+    const existingBox = document.getElementById(formBoxId);
+
+    function chiudiFormIntegrazione() {
+        const boxAttuale = document.getElementById(formBoxId);
+        if (boxAttuale) boxAttuale.remove();
+        detailPanel.classList.remove('in-integrazione');
+        const bodyEl = document.getElementById('detail-body-content');
+        if (bodyEl) bodyEl.style.display = '';
+        const navEl = document.getElementById('detail-nav-controls');
+        if (navEl) navEl.style.display = 'flex';
+    }
+
+    if (existingBox) {
+        chiudiFormIntegrazione();
+        return;
+    }
+
+    detailPanel.classList.add('in-integrazione');
+    const bodyEl = document.getElementById('detail-body-content');
+    if (bodyEl) bodyEl.style.display = 'none';
+    const navEl = document.getElementById('detail-nav-controls');
+    if (navEl) navEl.style.display = 'none';
+
+    const optionsHtml = CAMPI_MODIFICABILI
+        .map(campo => `<option value="${escapeHtmlAttr(campo)}">${escapeHtmlText(campo)}</option>`)
+        .join('');
+
+    const box = document.createElement('div');
+    box.id = formBoxId;
+    box.style.cssText = `
+        margin-top: 2px;
+        padding: 6px 8px;
+        background: #f4f6f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-family: sans-serif;
+        font-size: 12px;
+        box-sizing: border-box;
+    `;
+
+    box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <b style="color:#2c3e50; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:6px;">✏️ Integra — ${escapeHtmlText(nomeElemento)}</b>
+            <button type="button" id="int-annulla" title="Chiudi integrazione" style="background:none; border:none; color:#e74c3c; font-weight:bold; cursor:pointer; font-size:18px; line-height:1; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; padding:0; flex-shrink:0;">✕</button>
+        </div>
+
+        <div class="int-campo-row">
+            <div class="int-campo-col">
+                <label for="int-campo" style="display:block; font-size:12px; font-weight:bold; color:#444; margin-bottom:2px;">Campo da integrare:</label>
+                <select id="int-campo">
+                    ${optionsHtml}
+                </select>
+            </div>
+            <div id="int-valore-attuale" class="int-attuale-col"></div>
+        </div>
+
+        <textarea id="int-contenuto" placeholder="Scrivi qui l'integrazione o il link da aggiungere..." style="width:100%; height:44px; padding:4px 6px; border:1px solid #bbb; border-radius:4px; margin-bottom:5px; font-size:12px; resize:none; box-sizing:border-box;"></textarea>
+
+        <div class="int-email-row">
+            <input type="email" id="int-email" placeholder="La tua email*" required style="padding:5px; border:1px solid #bbb; border-radius:4px; font-size:12px;">
+            <button type="button" id="int-invia" style="background:#2ecc71; color:#fff; border:none; padding:5px 8px; border-radius:4px; font-weight:bold; cursor:pointer; font-size:12px;">Invia segnalazione</button>
+        </div>
+    `;
+
+    detailPanel.appendChild(box);
+    detailPanel.scrollTop = 0;
+
+    const selectCampo = document.getElementById('int-campo');
+    const anteprimaEl = document.getElementById('int-valore-attuale');
+    const contenutoEl = document.getElementById('int-contenuto');
+
+    function aggiornaAnteprimaCampo() {
+        const campoScelto = selectCampo.value;
+        const val = props[campoScelto];
+        const testoVal = (val !== undefined && val !== null && val !== '') ? val : 'Nessun valore attuale';
+        anteprimaEl.innerHTML = `<b>Attuale (${escapeHtmlText(campoScelto)}):</b> ${escapeHtmlText(testoVal)}`;
+        contenutoEl.placeholder = campoScelto.toLowerCase() === 'allegato'
+            ? "Incolla URL o link da aggiungere..."
+            : `Scrivi qui l'integrazione per '${campoScelto}'...`;
+    }
+
+    aggiornaAnteprimaCampo();
+    selectCampo.onchange = aggiornaAnteprimaCampo;
+
+    document.getElementById('int-annulla').onclick = chiudiFormIntegrazione;
+
+    document.getElementById('int-invia').onclick = () => {
+        const campoScelto = selectCampo.value;
+        const contenuto = contenutoEl.value.trim();
+        const email = document.getElementById('int-email').value.trim();
+
+        if (!contenuto || !email) {
+            alert("Compila sia il contenuto dell'integrazione che la tua email.");
+            return;
+        }
+
+        const btnInvia = document.getElementById('int-invia');
+        const testoOriginaleBtn = btnInvia.innerText;
+        btnInvia.disabled = true;
+        btnInvia.innerText = "Invio in corso...";
+
+        const payload = {
+            azione: "integrazione",
+            id: elementoId,
+            id_riferimento: elementoId,
+            nome: nomeElemento,
+            tematica: tematicaElemento,
+            campo_modifica: campoScelto,
+            contenuto: contenuto,
+            email: email
+        };
+
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(() => {
+            alert("Integrazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa!");
+            chiudiFormIntegrazione();
+        })
+        .catch((err) => {
+            console.error("Errore invio integrazione:", err);
+            alert("Errore durante l'invio dell'integrazione.");
+            btnInvia.disabled = false;
+            btnInvia.innerText = testoOriginaleBtn;
+        });
+    };
 };
 
 const initialBounds = [
@@ -583,14 +949,20 @@ const initialBounds = [
 document.addEventListener('DOMContentLoaded', () => {
     const isMobileDevice = window.innerWidth < 768;
 
-    map = L.map('map', { 
-        zoomControl: false, 
-        maxZoom: 28, 
-        minZoom: 4, 
-        zoomSnap: 0.20,  
+    const mapEl = document.getElementById('map');
+    if (mapEl) {
+        mapEl.style.width = window.innerWidth + 'px';
+        mapEl.style.height = window.innerHeight + 'px';
+    }
+
+    map = L.map('map', {
+        zoomControl: false,
+        maxZoom: 28,
+        minZoom: 4,
+        zoomSnap: 0.20,
         zoomDelta: 0.50,
         wheelDebounceTime: 80,
-        wheelPxPerZoomLevel: 120, 
+        wheelPxPerZoomLevel: 120,
         worldCopyJump: false,
         maxBounds: L.latLngBounds(L.latLng(-85, -180), L.latLng(85, 180)),
         maxBoundsViscosity: 1.0,
@@ -598,39 +970,31 @@ document.addEventListener('DOMContentLoaded', () => {
         attributionControl: false
     });
 
-   if (isMobileDevice) {
-        map.setView([40.645, 14.805], 11.75);
+    if (isMobileDevice) {
+        map.setView([40.645, 14.805], 11.75, { animate: false });
     } else {
-        map.fitBounds(initialBounds);
+        map.fitBounds(initialBounds, { animate: false });
         if (map.getZoom() < 13) {
-            map.setZoom(13);
+            map.setZoom(13, { animate: false });
         }
     }
-       
-    var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
 
     map.on('zoomend', checkZoomVisibility);
 
-      const LogoControl = L.Control.extend({
+    const LogoControl = L.Control.extend({
         options: {
-            position: 'topright' // Puoi metterlo in 'topright', 'bottomleft', ecc.
+            position: 'topright'
         },
         onAdd: function (map) {
             const container = L.DomUtil.create('div', 'map-logo-container');
-            
-            // Percorso corretto del logo nella cartella data
             container.innerHTML = `
                 <img src="data/Laprimavolta.png" alt="Logo La Prima Volta" id="map-custom-logo" />
             `;
-            
-            // Impedisce che i click sul logo muovano la mappa sottostante
             L.DomEvent.disableClickPropagation(container);
-            
             return container;
         }
     });
 
-    // Aggiunge il logo alla mappa
     map.addControl(new LogoControl());
     map.createPane('pane_confini_amministrativi');
     map.getPane('pane_confini_amministrativi').style.zIndex = 404;
@@ -639,28 +1003,28 @@ document.addEventListener('DOMContentLoaded', () => {
         interactive: false,
         pane: 'pane_confini_amministrativi',
         style: function(feature) {
-            return { 
-                color: '#000000',      
-                weight: 1,           
-                fill: true,            
-                fillColor: '#b2bec3',  
-                fillOpacity: 0.0       
+            return {
+                color: '#000000',
+                weight: 1,
+                fill: true,
+                fillColor: '#b2bec3',
+                fillOpacity: 0.0
             };
         }
     });
-    
+
     fetch('data/confiniamministrativi.geojson')
-       .then(response => response.json())
-       .then(data => {
-           layer_confini_amministrativi.addData(data);
-           map.addLayer(layer_confini_amministrativi); 
-       });
+        .then(response => response.json())
+        .then(data => {
+            layer_confini_amministrativi.addData(data);
+            map.addLayer(layer_confini_amministrativi);
+        })
+        .catch(err => console.error("Errore caricamento confiniamministrativi.geojson:", err));
 
     map.createPane('pane_comuniprovincia');
     map.getPane('pane_comuniprovincia').style.zIndex = 407;
 
     var layer_comuniprovincia = L.layerGroup();
-    let comuniprovinciaSubLayers = [];
 
     if (!map.getPane('pane_comuniprovincia_labels')) {
         map.createPane('pane_comuniprovincia_labels');
@@ -668,36 +1032,36 @@ document.addEventListener('DOMContentLoaded', () => {
         map.getPane('pane_comuniprovincia_labels').style.pointerEvents = 'none';
     }
 
-    let selectedComuneLayer = null; 
-    let currentLabelMarker = null;  
+    let selectedComuneLayer = null;
+    let currentLabelMarker = null;
 
     fetch('data/comuniprovincia.geojson')
-       .then(response => response.json())
-       .then(data => {
-            const geoJsonLayer = L.geoJson(data, {
+        .then(response => response.json())
+        .then(data => {
+            L.geoJson(data, {
                 interactive: true,
                 pane: 'pane_comuniprovincia',
                 style: function(feature) {
-                    return { 
-                        color: '#000000',      
-                        weight: 1,            
-                        fill: true,           
-                        fillColor: '#e74c3c',  
-                        fillOpacity: 0.0      
+                    return {
+                        color: '#000000',
+                        weight: 1,
+                        fill: true,
+                        fillColor: '#e74c3c',
+                        fillOpacity: 0.0
                     };
                 },
                 onEachFeature: function(feature, layer) {
                     layer_comuniprovincia.addLayer(layer);
 
                     const nomeComune = feature.properties['name'] || feature.properties['NAME'] || '';
-                    
+
                     if (nomeComune) {
                         layer.on('click', function(e) {
                             if (selectedComuneLayer) {
-                                selectedComuneLayer.setStyle({ 
-                                    color: '#000000', 
-                                    weight: 1, 
-                                    fillOpacity: 0.0 
+                                selectedComuneLayer.setStyle({
+                                    color: '#000000',
+                                    weight: 1,
+                                    fillOpacity: 0.0
                                 });
                             }
 
@@ -706,9 +1070,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
 
                             layer.setStyle({
-                                color: '#e74c3c',     
-                                weight: 2.5,          
-                                fillOpacity: 0.15     
+                                color: '#e74c3c',
+                                weight: 2.5,
+                                fillOpacity: 0.15
                             });
 
                             const center = layer.getBounds().getCenter();
@@ -719,12 +1083,12 @@ document.addEventListener('DOMContentLoaded', () => {
                                 iconAnchor: [0, 0]
                             });
 
-                            currentLabelMarker = L.marker(center, { 
-                                icon: labelIcon, 
+                            currentLabelMarker = L.marker(center, {
+                                icon: labelIcon,
                                 interactive: false,
                                 pane: 'pane_comuniprovincia_labels'
                             });
-                            
+
                             layer_comuniprovincia.addLayer(currentLabelMarker);
                             selectedComuneLayer = layer;
 
@@ -733,20 +1097,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
             });
-       });
+        })
+        .catch(err => console.error("Errore caricamento comuniprovincia.geojson:", err));
 
     const contextLayers = [
-        { name: 'Confine Comune', layer: layer_confini_amministrativi }, 
+        { name: 'Confine Comune', layer: layer_confini_amministrativi },
         { name: 'Comuni Provincia', layer: layer_comuniprovincia }
     ];
 
     map.createPane('pane_GoogleSatellite_3'); map.getPane('pane_GoogleSatellite_3').style.zIndex = 402;
-    var layer_GoogleSatellite_3 = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { pane: 'pane_GoogleSatellite_3', minZoom: 1, maxZoom: 28,noWrap: true, keepBuffer: 6, updateWhenIdle: false,
-        updateInterval: 100 });
+    var layer_GoogleSatellite_3 = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+        pane: 'pane_GoogleSatellite_3', minZoom: 1, maxZoom: 28, noWrap: true, keepBuffer: 6, updateWhenIdle: false, updateInterval: 100
+    });
 
     map.createPane('pane_OpenStreetMap_4'); map.getPane('pane_OpenStreetMap_4').style.zIndex = 403;
-    var layer_OpenStreetMap_4 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { pane: 'pane_OpenStreetMap_4', minZoom: 1, maxZoom: 28,noWrap: true, keepBuffer: 6, updateWhenIdle: false,
-        updateInterval: 100 });
+    var layer_OpenStreetMap_4 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        pane: 'pane_OpenStreetMap_4', minZoom: 1, maxZoom: 28, noWrap: true, keepBuffer: 6, updateWhenIdle: false, updateInterval: 100
+    });
     map.addLayer(layer_OpenStreetMap_4);
 
     window.atlasCategories = {};
@@ -758,11 +1125,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const puntiPerTavolo = {};
-    json_puntiprimavolta_5.features.forEach(f => {
-        const t = f.properties['Tematica'] || 'Altro';
-        if (!puntiPerTavolo[t]) puntiPerTavolo[t] = [];
-        puntiPerTavolo[t].push(f);
-    });
+    if (typeof json_puntiprimavolta_5 !== 'undefined' && Array.isArray(json_puntiprimavolta_5.features)) {
+        json_puntiprimavolta_5.features.forEach(f => {
+            const t = f.properties['Tematica'] || 'Altro';
+            if (!puntiPerTavolo[t]) puntiPerTavolo[t] = [];
+            puntiPerTavolo[t].push(f);
+        });
+    }
 
     map.createPane('pane_puntiprimavolta_5'); map.getPane('pane_puntiprimavolta_5').style.zIndex = 405;
     for (const [tavolo, features] of Object.entries(puntiPerTavolo)) {
@@ -771,12 +1140,12 @@ document.addEventListener('DOMContentLoaded', () => {
             interactive: true, pane: 'pane_puntiprimavolta_5',
             onEachFeature: function(feature, layer) {
                 registerItem(feature, layer);
-                layer.on({ 
-                    mouseout: function(e) { 
+                layer.on({
+                    mouseout: function(e) {
                         if (selectedLayer !== layer) {
-                            resetFeatureStyle(e); 
+                            resetFeatureStyle(e);
                         }
-                    }, 
+                    },
                     mouseover: highlightFeature,
                     click: function(e) {
                         L.DomEvent.stopPropagation(e);
@@ -784,19 +1153,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
             },
-            pointToLayer: function (feature, latlng) { 
-                return L.circleMarker(latlng, { radius: 8.0, opacity: 1, color: 'rgba(35,35,35,1.0)', weight: 1, fill: true, fillOpacity: 1, fillColor: catColor }); 
+            pointToLayer: function (feature, latlng) {
+                return L.circleMarker(latlng, { radius: 8.0, opacity: 1, color: 'rgba(35,35,35,1.0)', weight: 1, fill: true, fillOpacity: 1, fillColor: catColor });
             }
         });
         allTavoloLayers.push(layerPuntiTavolo);
     }
 
     const poligoniPerTavolo = {};
-    json_poligoniprimavolta_6.features.forEach(f => {
-        const t = f.properties['Tematica'] || 'Altro';
-        if (!poligoniPerTavolo[t]) poligoniPerTavolo[t] = [];
-        poligoniPerTavolo[t].push(f);
-    });
+    if (typeof json_poligoniprimavolta_6 !== 'undefined' && Array.isArray(json_poligoniprimavolta_6.features)) {
+        json_poligoniprimavolta_6.features.forEach(f => {
+            const t = f.properties['Tematica'] || 'Altro';
+            if (!poligoniPerTavolo[t]) poligoniPerTavolo[t] = [];
+            poligoniPerTavolo[t].push(f);
+        });
+    }
 
     map.createPane('pane_poligoniprimavolta_6'); map.getPane('pane_poligoniprimavolta_6').style.zIndex = 406;
     for (const [tavolo, features] of Object.entries(poligoniPerTavolo)) {
@@ -806,12 +1177,12 @@ document.addEventListener('DOMContentLoaded', () => {
             style: function(feature) { return { opacity: 1, color: 'rgba(35,35,35,1.0)', weight: 1.0, fill: true, fillOpacity: 0.6, fillColor: catColor }; },
             onEachFeature: function(feature, layer) {
                 registerItem(feature, layer);
-                layer.on({ 
-                    mouseout: function(e) { 
+                layer.on({
+                    mouseout: function(e) {
                         if (selectedLayer !== layer) {
-                            resetFeatureStyle(e); 
+                            resetFeatureStyle(e);
                         }
-                    }, 
+                    },
                     mouseover: highlightFeature,
                     click: function(e) {
                         L.DomEvent.stopPropagation(e);
@@ -825,7 +1196,205 @@ document.addEventListener('DOMContentLoaded', () => {
 
     checkZoomVisibility();
 
-   let searchMarker = null;
+    // ==================== PANNELLO A SCOMPARSA LEAFLET.DRAW (NUOVO POLIGONO / NUOVO PUNTO) ====================
+    var drawnItems = new L.FeatureGroup();
+    map.addLayer(drawnItems);
+
+    const drawPanel = document.createElement('div');
+    drawPanel.id = 'custom-draw-panel';
+    drawPanel.innerHTML = `
+        <div class="draw-panel-header" id="draw-panel-toggle">
+            <b style="color:#2c3e50;">✏️ Aggiungi alla mappa</b>
+            <span id="draw-panel-arrow" style="font-size:11px; font-weight:bold; color:#3498db;">▼</span>
+        </div>
+        <div class="draw-panel-body">
+            <button type="button" class="draw-tool-btn" id="btn-draw-polygon">⬟ Nuova area/edificio</button>
+            <button type="button" class="draw-tool-btn" id="btn-draw-marker">📍 Nuovo punto</button>
+            <button type="button" class="draw-tool-btn" id="btn-edit-drawn">🛠️ Modifica area</button>
+            <button type="button" class="draw-tool-btn" id="btn-delete-drawn">🗑️ Elimina disegno</button>
+        </div>
+    `;
+    document.body.appendChild(drawPanel);
+
+    L.DomEvent.disableClickPropagation(drawPanel);
+    L.DomEvent.disableScrollPropagation(drawPanel);
+    L.DomEvent.on(drawPanel, 'mousewheel touchstart pointerdown', (e) => {
+        L.DomEvent.stopPropagation(e);
+    });
+
+    let activeDrawHandler = null;
+    let activeEditHandler = null;
+    let activeDeleteHandler = null;
+
+    function resetDrawToolButtons() {
+        drawPanel.querySelectorAll('.draw-tool-btn').forEach(b => b.classList.remove('active-tool'));
+    }
+
+    function stopActiveDrawModes() {
+        if (activeDrawHandler) {
+            activeDrawHandler.disable();
+            activeDrawHandler = null;
+        }
+        if (activeEditHandler) {
+            activeEditHandler.disable();
+            activeEditHandler = null;
+        }
+        if (activeDeleteHandler) {
+            activeDeleteHandler.disable();
+            activeDeleteHandler = null;
+        }
+        resetDrawToolButtons();
+    }
+
+    document.getElementById('draw-panel-toggle').addEventListener('click', () => {
+        const isOpen = drawPanel.classList.toggle('open');
+        const arrow = document.getElementById('draw-panel-arrow');
+        if (arrow) arrow.textContent = isOpen ? '▲' : '▼';
+        if (!isOpen) stopActiveDrawModes();
+    });
+
+    document.getElementById('btn-draw-polygon').addEventListener('click', () => {
+        const wasActive = activeDrawHandler instanceof L.Draw.Polygon;
+        stopActiveDrawModes();
+        if (!wasActive) {
+            activeDrawHandler = new L.Draw.Polygon(map, {
+                allowIntersection: false,
+                showArea: true
+            });
+            activeDrawHandler.enable();
+            document.getElementById('btn-draw-polygon').classList.add('active-tool');
+        }
+    });
+
+    document.getElementById('btn-draw-marker').addEventListener('click', () => {
+        const wasActive = activeDrawHandler instanceof L.Draw.Marker;
+        stopActiveDrawModes();
+        if (!wasActive) {
+            activeDrawHandler = new L.Draw.Marker(map);
+            activeDrawHandler.enable();
+            document.getElementById('btn-draw-marker').classList.add('active-tool');
+        }
+    });
+
+    document.getElementById('btn-edit-drawn').addEventListener('click', () => {
+        const wasActive = !!activeEditHandler;
+        stopActiveDrawModes();
+        if (!wasActive && drawnItems.getLayers().length > 0 && L.EditToolbar && L.EditToolbar.Edit) {
+            activeEditHandler = new L.EditToolbar.Edit(map, {
+                featureGroup: drawnItems
+            });
+            activeEditHandler.enable();
+            document.getElementById('btn-edit-drawn').classList.add('active-tool');
+        } else if (!wasActive && drawnItems.getLayers().length === 0) {
+            alert("Disegna prima un punto o un poligono da modificare.");
+        }
+    });
+
+    document.getElementById('btn-delete-drawn').addEventListener('click', () => {
+        const wasActive = !!activeDeleteHandler;
+        stopActiveDrawModes();
+        if (!wasActive && drawnItems.getLayers().length > 0 && L.EditToolbar && L.EditToolbar.Delete) {
+            activeDeleteHandler = new L.EditToolbar.Delete(map, {
+                featureGroup: drawnItems
+            });
+            activeDeleteHandler.enable();
+            document.getElementById('btn-delete-drawn').classList.add('active-tool');
+        } else if (!wasActive && drawnItems.getLayers().length === 0) {
+            alert("Non ci sono geometrie disegnate da eliminare.");
+        }
+    });
+
+    map.on('draw:drawstop draw:editstop draw:deletestop', () => {
+        activeDrawHandler = null;
+        activeEditHandler = null;
+        activeDeleteHandler = null;
+        resetDrawToolButtons();
+    });
+
+    map.on(L.Draw.Event.CREATED, function (e) {
+        stopActiveDrawModes();
+        var layer = e.layer;
+        drawnItems.addLayer(layer);
+        var geojson = layer.toGeoJSON();
+
+        var formHtml = `
+            <div id="popup-form" style="width: 240px; font-family: sans-serif;">
+                <h4 style="margin: 0 0 8px 0; color: #2c3e50;">Nuova Segnalazione</h4>
+                <label style="font-size:11px; font-weight:bold;">Nome:*</label><br><input type="text" id="f-nome" style="width:100%; margin-bottom:5px;" required><br>
+                <label style="font-size:11px; font-weight:bold;">Criticità:*</label><br><textarea id="f-criticita" style="width:100%; height:50px; margin-bottom:5px;" required></textarea><br>
+                <label style="font-size:11px; font-weight:bold;">Proposta:</label><br><textarea id="f-proposta" style="width:100%; height:40px; margin-bottom:5px;"></textarea><br>
+                <label style="font-size:11px; font-weight:bold;">Stato proposta:</label><br><input type="text" id="f-statoprop" style="width:100%; margin-bottom:5px;"><br>
+                <label style="font-size:11px; font-weight:bold;">Tematica:*</label><br>
+                <select id="f-tematica" style="width:100%; margin-bottom:5px;">
+                    <option value="Spazi pubblici">Spazi pubblici</option>
+                    <option value="Ambiente">Ambiente</option>
+                    <option value="Cultura">Cultura</option>
+                    <option value="Salute">Salute</option>
+                    <option value="Servizi urbani">Servizi urbani</option>
+                </select><br>
+                <label style="font-size:11px; font-weight:bold;">Quartiere:*</label><br>
+                <select id="f-quartiere" style="width:100%; margin-bottom:8px;">
+                    <option value="Centro Storico">Centro Storico</option>
+                    <option value="Carmine">Carmine</option>
+                    <option value="Torrione">Torrione</option>
+                    <option value="Pastena">Pastena</option>
+                    <option value="Fratte / Irno">Fratte / Irno</option>
+                    <option value="Altro">Altro</option>
+                </select><br>
+                <label style="font-size:11px; font-weight:bold;">Tua Email:*</label><br><input type="email" id="f-email" style="width:100%; margin-bottom:10px;" required><br>
+                <label style="font-size:11px; font-weight:bold;">Allegato (Link):</label><br><input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:10px;"><br>
+                <button id="btn-invia-segnalazione" style="background:#28a745; color:white; border:none; padding:8px 12px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
+            </div>
+        `;
+
+        layer.bindPopup(formHtml).openPopup();
+
+        setTimeout(function() {
+            var btnInvia = document.getElementById('btn-invia-segnalazione');
+            if (btnInvia) {
+                btnInvia.onclick = function() {
+                    var payload = {
+                        nome: document.getElementById('f-nome').value,
+                        criticita: document.getElementById('f-criticita').value,
+                        proposta: document.getElementById('f-proposta').value,
+                        stato_proposta: document.getElementById('f-statoprop').value,
+                        tematica: document.getElementById('f-tematica').value,
+                        quartiere: document.getElementById('f-quartiere').value,
+                        email: document.getElementById('f-email').value,
+                        allegato: document.getElementById('f-allegato').value,
+                        geometry: geojson.geometry
+                    };
+
+                    if (!payload.nome || !payload.criticita || !payload.email) {
+                        alert("Compila i campi obbligatori (Nome, Criticità, Email).");
+                        return;
+                    }
+
+                    btnInvia.innerText = "Invio in corso...";
+                    btnInvia.disabled = true;
+
+                    fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }).then(function() {
+                        layer.closePopup();
+                        alert("Segnalazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.");
+                        drawnItems.removeLayer(layer);
+                    }).catch(function(error) {
+                        console.error("Errore:", error);
+                        alert("Errore durante l'invio.");
+                        btnInvia.innerText = "Invia Segnalazione";
+                        btnInvia.disabled = false;
+                    });
+                };
+            }
+        }, 300);
+    });
+    // =========================================================================================
+
+    let searchMarker = null;
 
     map.on('click', () => {
         if (selectedLayer) {
@@ -834,14 +1403,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         map.closePopup();
         const detailPanel = document.getElementById('feature-detail-panel');
-        if (detailPanel) detailPanel.style.display = 'none';
+        if (detailPanel) {
+            detailPanel.classList.remove('in-integrazione');
+            detailPanel.style.display = 'none';
+        }
 
         if (searchMarker) {
             map.removeLayer(searchMarker);
             searchMarker = null;
         }
 
-        // Svuota l'input se l'utente clicca sulla mappa
         const searchInput = document.getElementById('search-input');
         if (searchInput) searchInput.value = '';
     });
@@ -863,17 +1434,16 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
     document.body.appendChild(searchBoxContainer);
 
-    // --- AGGIUNTO: Gestione pulizia automatica alla chiusura tramite la crocetta ---
     document.getElementById('search-close').addEventListener('click', () => {
         searchBoxContainer.style.display = 'none';
-        document.getElementById('search-input').value = ''; // Pulisce la casella
+        document.getElementById('search-input').value = '';
         if (searchMarker) {
             map.removeLayer(searchMarker);
             searchMarker = null;
         }
     });
 
-   function executeSearch() {
+    function executeSearch() {
         const query = document.getElementById('search-input').value.trim();
         if (!query) return;
 
@@ -888,7 +1458,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     const lon = parseFloat(data[0].lon);
                     const displayName = data[0].display_name;
 
-                    // Centratura coerente con offset (evita che il pannello copra il marker)
                     map.setView([lat, lon], 18, { animate: false });
                     if (window.innerWidth < 768) {
                         map.panBy([0, 150], { animate: false });
@@ -916,15 +1485,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('search-input').onkeypress = (e) => {
         if (e.key === 'Enter') executeSearch();
     };
-    document.getElementById('search-close').onclick = () => {
-        searchBoxContainer.style.display = 'none';
-        if (searchMarker) {
-            map.removeLayer(searchMarker);
-            searchMarker = null;
-        }
-    };
 
     window.closeFeaturePanel = function() {
+        featureDetailPanel.classList.remove('in-integrazione');
         featureDetailPanel.style.display = 'none';
         if (selectedLayer) {
             resetFeatureStyle({ target: selectedLayer });
@@ -932,13 +1495,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-   window.renderPanelContent = function() {
+    window.renderPanelContent = function() {
         const isOpen = bottomPanel.classList.contains('open');
         const checkMobile = window.innerWidth < 768;
 
-        // Logica frecce esatta:
-        // - Mobile: Chiuso = ▲ (punta in su), Aperto = ▼ (punta in giù)
-        // - Desktop: Chiuso = ▼ (punta in giù), Aperto = ▲ (punta in su)
         let arrowSymbol;
         if (checkMobile) {
             arrowSymbol = isOpen ? '▼' : '▲';
@@ -978,10 +1538,9 @@ document.addEventListener('DOMContentLoaded', () => {
         html += `<div class="mobile-content-container" style="display: flex; flex-direction: column; gap: 6px; flex-grow: 1; overflow: hidden; height: 210px;">`;
 
         if (checkMobile) {
-            // ==================== LAYOUT MOBILE ====================
             html += `
                 <div style="display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e1e1e1; padding-bottom: 5px; margin-bottom: 2px; flex-shrink: 0; width: 100%; box-sizing: border-box;">
-                    
+
                     <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap;">
                         <span class="sub-section-title" style="margin:0; font-size:11px;">Base Map:</span>
                         <label style="display:inline-flex; align-items:center; gap:2px; cursor:pointer; font-size:11px;">
@@ -998,7 +1557,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="sub-section-title" style="margin:0; flex-shrink:0; font-size:11px;">Altro:</span>
                         <div style="display: flex; align-items: center; gap: 8px; overflow-x: auto; white-space: nowrap; flex-grow: 1; min-width: 0; padding-bottom: 2px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: none;">
             `;
-            
+
             contextLayers.forEach((ctx, idx) => {
                 const isChecked = map.hasLayer(ctx.layer);
                 html += `<label style="display:inline-flex; align-items:center; gap:3px; cursor:pointer; font-size:11px; flex-shrink:0;"><input type="checkbox" class="custom-context-chk" data-index="${idx}" ${isChecked ? 'checked' : ''}> ${ctx.name}</label>`;
@@ -1040,7 +1599,6 @@ document.addEventListener('DOMContentLoaded', () => {
             html += `</div></div>`;
 
         } else {
-            // ==================== LAYOUT DESKTOP OTTIMIZZATO ====================
             html = `
                 <div class="panel-main-header" onclick="
                     const panel = document.getElementById('custom-bottom-panel');
@@ -1110,7 +1668,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cleanKey = tavolo.replace(/\s+/g, '');
                 const items = atlasCategories[tavolo];
                 const isActive = (tavolo === currentActiveTab);
-                
+
                 const itemsPerColumn = 5;
                 const columns = [];
                 for (let i = 0; i < items.length; i += itemsPerColumn) {
@@ -1160,7 +1718,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     tabBtns.forEach(b => { b.classList.remove('active'); b.style.background = '#f1f2f6'; b.style.color = '#57606f'; b.style.borderColor = '#dcdde1'; });
                     tabContents.forEach(c => c.classList.remove('active'));
                     btn.classList.add('active');
-                    
+
                     currentActiveTab = btn.getAttribute('data-tavolo-name');
 
                     const catColor = btn.getAttribute('data-color');
@@ -1171,15 +1729,14 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         });
 
-  bottomPanel.querySelectorAll('.vola-btn').forEach(btn => {
+        bottomPanel.querySelectorAll('.vola-btn').forEach(btn => {
             btn.onclick = (e) => {
                 e.stopPropagation();
-                // Usiamo currentTarget per catturare sempre il bottone ed evitare errori sul target interno (emoji)
                 const targetBtn = e.currentTarget;
                 const tavolo = targetBtn.getAttribute('data-tavolo');
                 const idx = parseInt(targetBtn.getAttribute('data-index'));
                 const targetItem = atlasCategories[tavolo] ? atlasCategories[tavolo][idx] : null;
-                
+
                 if (!targetItem || !targetItem.layer) return;
 
                 if (selectedLayer && selectedLayer !== targetItem.layer) {
@@ -1194,20 +1751,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (geom.type === 'Point') {
                     const latlng = [geom.coordinates[1], geom.coordinates[0]];
                     map.setView(latlng, 18, { animate: false });
-                    
+
                     if (checkMobile) {
-                        map.panBy([0, 150], { animate: false }); 
+                        map.panBy([0, 150], { animate: false });
                     } else {
-                        // Sposta l'elemento nella porzione destra dello schermo su desktop
                         map.panBy([-300, 0], { animate: false });
                     }
                 } else {
                     const bounds = layer.getBounds();
-                    
+
                     if (checkMobile) {
                         map.fitBounds(bounds, {
                             paddingTopLeft: [20, 20],
-                            paddingBottomRight: [20, 300],
+                            paddingBottomRight: [20, 280],
                             maxZoom: 19,
                             animate: false
                         });
@@ -1218,7 +1774,6 @@ document.addEventListener('DOMContentLoaded', () => {
                             maxZoom: 19,
                             animate: false
                         });
-                        // Centra il poligono nella parte destra dello schermo su desktop
                         map.panBy([-250, 0], { animate: false });
                     }
                 }
@@ -1230,7 +1785,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         bottomPanel.querySelectorAll('input[name="baseMapChoice"]').forEach(radio => {
             radio.onchange = (e) => {
-                if (e.target.value === 'osm') { map.addLayer(layer_OpenStreetMap_4); map.removeLayer(layer_GoogleSatellite_3); } 
+                if (e.target.value === 'osm') { map.addLayer(layer_OpenStreetMap_4); map.removeLayer(layer_GoogleSatellite_3); }
                 else { map.addLayer(layer_GoogleSatellite_3); map.removeLayer(layer_OpenStreetMap_4); }
             };
         });
@@ -1247,11 +1802,11 @@ document.addEventListener('DOMContentLoaded', () => {
     renderPanelContent();
 
     function setVh() {
-        const mapEl = document.getElementById('map');
-        if (!mapEl || !map) return;
+        const currentMapEl = document.getElementById('map');
+        if (!currentMapEl || !map) return;
         const runResize = () => {
-            mapEl.style.width = window.innerWidth + 'px';
-            mapEl.style.height = window.innerHeight + 'px';
+            currentMapEl.style.width = window.innerWidth + 'px';
+            currentMapEl.style.height = window.innerHeight + 'px';
             map.invalidateSize({ animate: false });
         };
         runResize();
@@ -1261,63 +1816,61 @@ document.addEventListener('DOMContentLoaded', () => {
     setVh();
     window.addEventListener('resize', setVh);
 
-   map.on('locationfound', function(e) {
-    var radius = e.accuracy / 2;
-    
-    // Se l'accuratezza è pessima (es. da desktop/IP con raggio enorme), evitiamo il cerchio gigante
-    if (e.accuracy > 30000) {
-        L.marker(e.latlng).addTo(map)
-            .bindPopup("Posizione approssimativa stimata da rete").openPopup();
-        
-        map.setView(e.latlng, 16, { animate: false });
-        if (window.innerWidth < 768) {
-            map.panBy([0, 150], { animate: false });
-        } else {
-            map.panBy([-300, 0], { animate: false });
-        }
-    } else {
-        // --- EFFETTO PUNTO AZZURRO STILE GOOGLE ---
-        L.circle(e.latlng, radius, {
-            color: '#1a73e8',      
-            fillColor: '#1a73e8',  
-            fillOpacity: 0.15,     
-            weight: 1,
-            interactive: false     
-        }).addTo(map);
+    map.on('locationfound', function(e) {
+        var radius = e.accuracy / 2;
 
-        L.circleMarker(e.latlng, {
-            radius: 8,             
-            color: '#ffffff',      
-            fillColor: '#1a73e8',  
-            fillOpacity: 1,
-            weight: 3
-        }).addTo(map)
-          .bindPopup("Ti trovi qui (entro " + Math.round(radius) + " metri)");
-        
-        // Centriamo la mappa direttamente a zoom 18 con l'offset corretto (come la ricerca)
-        map.setView(e.latlng, 18, { animate: false });
-        if (window.innerWidth < 768) {
-            map.panBy([0, 150], { animate: false }); // Sposta in alto su mobile
-        } else {
-            map.panBy([-300, 0], { animate: false }); // Sposta a destra su desktop
-        }
-    }
-});
+        if (e.accuracy > 30000) {
+            L.marker(e.latlng).addTo(map)
+                .bindPopup("Posizione approssimativa stimata da rete").openPopup();
 
-    map.on('locationerror', function(e) { 
-        alert("Impossibile determinare la posizione: " + e.message); 
+            map.setView(e.latlng, 16, { animate: false });
+            if (window.innerWidth < 768) {
+                map.panBy([0, 150], { animate: false });
+            } else {
+                map.panBy([-300, 0], { animate: false });
+            }
+        } else {
+            L.circle(e.latlng, radius, {
+                color: '#1a73e8',
+                fillColor: '#1a73e8',
+                fillOpacity: 0.15,
+                weight: 1,
+                interactive: false
+            }).addTo(map);
+
+            L.circleMarker(e.latlng, {
+                radius: 8,
+                color: '#ffffff',
+                fillColor: '#1a73e8',
+                fillOpacity: 1,
+                weight: 3
+            }).addTo(map)
+              .bindPopup("Ti trovi qui (entro " + Math.round(radius) + " metri)");
+
+            map.setView(e.latlng, 18, { animate: false });
+            if (window.innerWidth < 768) {
+                map.panBy([0, 150], { animate: false });
+            } else {
+                map.panBy([-300, 0], { animate: false });
+            }
+        }
     });
 
+    map.on('locationerror', function(e) {
+        alert("Impossibile determinare la posizione: " + e.message);
+    });
+
+    // --- I TUOI TRE PULSANTI ESISTENTI IN ALTO A SINISTRA ---
     const btnControl = L.control({ position: 'topleft' });
     btnControl.onAdd = function(map) {
         const container = L.DomUtil.create('div', 'leaflet-bar');
-        container.style.marginTop = '0px'; 
-        container.style.marginRight = '0px'; 
-        container.style.display = 'flex'; 
-        container.style.flexDirection = 'row'; 
-        container.style.background = 'transparent'; 
+        container.style.marginTop = '0px';
+        container.style.marginRight = '0px';
+        container.style.display = 'flex';
+        container.style.flexDirection = 'row';
+        container.style.background = 'transparent';
         container.style.border = 'none';
-        
+
         L.DomEvent.disableClickPropagation(container);
         L.DomEvent.on(container, 'mousewheel', L.DomEvent.stopPropagation);
         L.DomEvent.on(container, 'touchstart', L.DomEvent.stopPropagation);
@@ -1325,25 +1878,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const createBtn = (html, title, onClick, className) => {
             const btn = L.DomUtil.create('a', className || '', container);
-            btn.innerHTML = html; 
-            btn.title = title; 
-            btn.href = '#'; 
-            btn.style.width = '36px'; 
-            btn.style.height = '36px'; 
-            btn.style.lineHeight = '36px'; 
-            btn.style.textAlign = 'center'; 
-            btn.style.display = 'flex'; 
-            btn.style.alignItems = 'center'; 
-            btn.style.justifyContent = 'center'; 
-            btn.style.fontSize = '18px'; 
-            btn.style.backgroundColor = 'white'; 
-            btn.style.color = '#333'; 
-            btn.style.borderBottom = '1px solid #ccc'; 
+            btn.innerHTML = html;
+            btn.title = title;
+            btn.href = '#';
+            btn.style.width = '36px';
+            btn.style.height = '36px';
+            btn.style.lineHeight = '36px';
+            btn.style.textAlign = 'center';
+            btn.style.display = 'flex';
+            btn.style.alignItems = 'center';
+            btn.style.justifyContent = 'center';
+            btn.style.fontSize = '18px';
+            btn.style.backgroundColor = 'white';
+            btn.style.color = '#333';
+            btn.style.borderBottom = '1px solid #ccc';
             btn.style.textDecoration = 'none';
-            btn.style.border = '1px solid #b0b0b0';        
-            btn.style.borderRadius = '4px';                
-            btn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.15)'; 
-            
+            btn.style.border = '1px solid #b0b0b0';
+            btn.style.borderRadius = '4px';
+            btn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.15)';
+
             L.DomEvent.on(btn, 'click', e => { L.DomEvent.stopPropagation(e); L.DomEvent.preventDefault(e); onClick(); });
             return btn;
         };
@@ -1354,7 +1907,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (bottomPanel) bottomPanel.classList.remove('open');
 
             const detailPanel = document.getElementById('feature-detail-panel');
-            if (detailPanel) detailPanel.style.display = 'none';
+            if (detailPanel) {
+                detailPanel.classList.remove('in-integrazione');
+                detailPanel.style.display = 'none';
+            }
 
             if (selectedLayer) {
                 resetFeatureStyle({ target: selectedLayer });
