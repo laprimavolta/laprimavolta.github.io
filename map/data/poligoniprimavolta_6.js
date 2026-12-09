@@ -2716,47 +2716,6 @@ var json_poligoniprimavolta_6 = {
           ]
         ]
       }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "Data immissione": "2026-12-09T12:13:04.000Z",
-        "Nome": "aaaa",
-        "Criticità": "aaaaa",
-        "Proposta": "",
-        "Stato proposta": "",
-        "Tematica": "Spazi pubblici",
-        "Quartiere": "Centro Storico",
-        "Allegato": "",
-        "ID": "segnalazione_091226_039"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              14.755084,
-              40.680142
-            ],
-            [
-              14.755052,
-              40.67958
-            ],
-            [
-              14.755647,
-              40.679556
-            ],
-            [
-              14.755701,
-              40.680146
-            ],
-            [
-              14.755084,
-              40.680142
-            ]
-          ]
-        ]
-      }
     }
   ]
 };
