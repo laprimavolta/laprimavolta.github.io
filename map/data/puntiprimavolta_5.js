@@ -176,7 +176,7 @@ var json_puntiprimavolta_5 = {
         "Data immissione": "2026-10-18T00:00:00.000Z",
         "Nome": "Centro Storico",
         "Criticità": "Parte alta abbandonata",
-        "Proposta": "",
+        "Proposta": "Festa di quartiere",
         "Stato proposta": "Comitato CS",
         "Tematica": "Spazi pubblici",
         "Quartiere": "",
