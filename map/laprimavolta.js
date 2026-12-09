@@ -5,7 +5,7 @@ let allTavoloLayers = [];
 let currentActiveTab = null;
 
 // URL della Web App di Google Apps Script
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzrMO2aMBoOrnjUAzuLG406TYNuUPhzQH0ZgwBYe0fneOUU420gz8GbnrBtAx2WOLeV/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXCIXZZmxFYL4oiqtYJBhm_2R3MudJYMWE74_RcTEIDy2Gt6JpB_eFYqvHpgJtnHrP1w/exec";
 
 const isMobile = window.innerWidth < 768;
 const MIN_ZOOM_VISIBLE = isMobile ? 2 : 13;
