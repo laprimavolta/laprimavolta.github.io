@@ -1444,6 +1444,3 @@ document.addEventListener('DOMContentLoaded', () => {
         L.DomEvent.stopPropagation(e);
     });
 });
-```[cite: 1]
-
-Se provi questo blocco sulla pagina, dimmi pure se l'apertura di **✏️ Aggiungi alla mappa** con la sola matita da chiuso e la scritta da aperto funziona come ti aspetti, o se c'è qualche interazione con gli altri pannelli che vuoi rifinire.
