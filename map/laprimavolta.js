@@ -66,17 +66,19 @@ customStyleTag.innerHTML = `
         object-fit: contain;
     }
 
-    /* Popup form più ampio, leggibile, con font 14px e senza rimbalzo */
+    /* Popup form con scorrimento interno fermo, senza rimbalzo e senza spazi extra */
     .leaflet-popup-content-wrapper {
-        padding: 10px !important;
+        padding: 8px !important;
         max-width: 350px !important;
         border-radius: 8px !important;
+        overflow: hidden !important;
     }
 
     .leaflet-popup-content {
         margin: 0 !important;
         width: auto !important;
-        max-width: 330px !important;
+        max-width: 334px !important;
+        overflow: hidden !important;
     }
 
     .popup-form-scroll-wrap {
@@ -84,8 +86,10 @@ customStyleTag.innerHTML = `
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        margin-top: 4px;
-        overscroll-behavior: contain;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
     }
 
     #popup-form {
@@ -94,21 +98,34 @@ customStyleTag.innerHTML = `
         max-height: 55vh !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
-        overscroll-behavior: contain !important;
+        overscroll-behavior: none !important;
+        touch-action: pan-y !important;
         -webkit-overflow-scrolling: auto !important;
-        padding-right: 6px !important;
+        margin: 0 !important;
+        padding: 0 6px 2px 0 !important;
         box-sizing: border-box !important;
         font-size: 14px !important;
         scrollbar-width: thick !important;
         scrollbar-color: #64748b #e2e8f0 !important;
     }
 
-    #popup-form label,
+    #popup-form label {
+        display: block;
+        margin-top: 4px;
+        margin-bottom: 2px;
+        font-size: 14px !important;
+    }
+
+    #popup-form label:first-of-type {
+        margin-top: 0;
+    }
+
     #popup-form input,
     #popup-form textarea,
     #popup-form select,
     #popup-form button {
         font-size: 14px !important;
+        box-sizing: border-box !important;
     }
 
     #popup-form::-webkit-scrollbar {
@@ -127,7 +144,7 @@ customStyleTag.innerHTML = `
     }
 
     .popup-scroll-down-btn {
-        margin-top: 6px;
+        margin-top: 5px !important;
         width: 100%;
         padding: 4px 8px;
         background: #f1f5f9;
@@ -141,6 +158,7 @@ customStyleTag.innerHTML = `
         align-items: center;
         justify-content: center;
         gap: 6px;
+        flex-shrink: 0;
     }
 
     .popup-scroll-down-btn:hover {
@@ -150,10 +168,15 @@ customStyleTag.innerHTML = `
     /* Tooltip Leaflet.Draw */
     .leaflet-draw-tooltip,
     #map .leaflet-draw-tooltip {
-        background: rgba(30, 41, 59, 0.95) !important;
+        background: rgba(30, 41, 59, 0.96) !important;
         color: #ffffff !important;
         border: 1px solid rgba(255, 255, 255, 0.28) !important;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+        font-size: 13px !important;
+        line-height: 1.35 !important;
+        padding: 6px 10px !important;
+        border-radius: 6px !important;
+        z-index: 4000 !important;
     }
 
     .leaflet-draw-tooltip:before,
@@ -163,12 +186,11 @@ customStyleTag.innerHTML = `
     }
 
     @media (min-width: 768px) {
-        .leaflet-draw-tooltip {
-            opacity: 0 !important;
-            transition: opacity 0.08s ease;
-        }
-        .leaflet-draw-tooltip.tooltip-ready {
-            opacity: 1 !important;
+        .leaflet-draw-tooltip,
+        #map .leaflet-draw-tooltip {
+            opacity: 0.96 !important;
+            visibility: visible !important;
+            pointer-events: none !important;
         }
     }
 
@@ -214,9 +236,6 @@ customStyleTag.innerHTML = `
             bottom: auto !important;
             transform: none !important;
             pointer-events: none !important;
-            display: block !important;
-            visibility: visible !important;
-            opacity: 1 !important;
             width: auto !important;
             min-width: 180px !important;
             max-width: calc(100vw - 32px) !important;
@@ -254,7 +273,8 @@ customStyleTag.innerHTML = `
             max-height: 46vh !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
-            overscroll-behavior: contain !important;
+            overscroll-behavior: none !important;
+            touch-action: pan-y !important;
             -webkit-overflow-scrolling: auto !important;
             padding-right: 4px !important;
         }
@@ -1168,7 +1188,7 @@ const initialBounds = [
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
-    const isMobileDevice = window.innerWidth < 768 || ('ontouchstart' in window);
+    const isMobileDevice = window.innerWidth < 768;
 
     const mapEl = document.getElementById('map');
     if (mapEl) {
@@ -1489,26 +1509,20 @@ document.addEventListener('DOMContentLoaded', () => {
         L.Draw.Polygon.prototype._hasAncestor = function () {
             return false;
         };
-        L.Draw.Polygon.prototype._showErrorTooltip = function () {
-            // Nessun messaggio di errore sui bordi durante il disegno
-        };
+        L.Draw.Polygon.prototype._showErrorTooltip = function () {};
         if (L.Draw.Polygon.prototype.options) {
             L.Draw.Polygon.prototype.options.showLength = false;
         }
     }
 
     if (window.L && L.Draw && L.Draw.Feature && L.Draw.Feature.prototype) {
-        L.Draw.Feature.prototype._showErrorTooltip = function () {
-            // Disattiva qualsiasi tooltip di errore nativo
-        };
+        L.Draw.Feature.prototype._showErrorTooltip = function () {};
     }
 
     let activeDrawHandler = null;
     let activeEditHandler = null;
     let activeDeleteHandler = null;
-    let mobileTooltipInterval = null;
 
-    // Su mobile: blocca o sblocca lo spostamento della mappa durante disegno o modifica poligoni
     function setMobileMapPanLock(locked) {
         if (!isMobileDevice || !map) return;
         if (locked) {
@@ -1522,10 +1536,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function isPolygonEditOrDrawActive() {
-        const isDrawingPoly = activeDrawHandler instanceof L.Draw.Polygon;
-        const isEditing = !!activeEditHandler;
-        return isDrawingPoly || isEditing;
+    function clearMobileTooltips() {
+        document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => errEl.remove());
+        if (isMobileDevice) {
+            document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+                if (el.parentElement === document.body) {
+                    el.remove();
+                } else {
+                    el.style.display = 'none';
+                }
+            });
+        }
     }
 
     function sanitizeMobileTooltipText(el) {
@@ -1542,92 +1563,80 @@ document.addEventListener('DOMContentLoaded', () => {
         return raw;
     }
 
-    // Su mobile: tooltip fisso in alto a sinistra anche dopo spostamenti o pan della mappa
+    // Su mobile: un solo tooltip pulito e fisso in alto a sinistra quando un tool è attivo
     function syncMobileDrawTooltip() {
         if (!isMobileDevice) return;
 
-        document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => {
-            errEl.remove();
-        });
+        document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => errEl.remove());
 
         const hasActiveTool = !!(activeDrawHandler || activeEditHandler || activeDeleteHandler);
+        const allTooltips = Array.from(document.querySelectorAll('.leaflet-draw-tooltip'));
 
-        document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
-            const cleanText = sanitizeMobileTooltipText(el);
-            if (cleanText && el.textContent !== cleanText) {
-                el.textContent = cleanText;
+        if (!hasActiveTool) {
+            allTooltips.forEach(el => {
+                if (el.parentElement === document.body) {
+                    el.remove();
+                } else {
+                    el.style.display = 'none';
+                }
+            });
+            return;
+        }
+
+        const activeEl = allTooltips[allTooltips.length - 1];
+        allTooltips.forEach(el => {
+            if (el !== activeEl) {
+                if (el.parentElement === document.body) {
+                    el.remove();
+                } else {
+                    el.style.display = 'none';
+                }
             }
-
-            if (!hasActiveTool && !cleanText) {
-                el.style.setProperty('display', 'none', 'important');
-                return;
-            }
-
-            if (el.parentElement !== document.body) {
-                document.body.appendChild(el);
-            }
-
-            el.style.setProperty('position', 'fixed', 'important');
-            el.style.setProperty('left', '16px', 'important');
-            el.style.setProperty('top', '68px', 'important');
-            el.style.setProperty('right', 'auto', 'important');
-            el.style.setProperty('bottom', 'auto', 'important');
-            el.style.setProperty('margin', '0', 'important');
-            el.style.setProperty('transform', 'none', 'important');
-            el.style.setProperty('max-width', 'calc(100vw - 32px)', 'important');
-            el.style.setProperty('pointer-events', 'none', 'important');
-            el.style.setProperty('display', 'block', 'important');
-            el.style.setProperty('visibility', 'visible', 'important');
-            el.style.setProperty('opacity', '1', 'important');
-            el.style.setProperty('z-index', '4000', 'important');
         });
+
+        if (!activeEl) return;
+
+        const cleanText = sanitizeMobileTooltipText(activeEl);
+        if (cleanText && activeEl.textContent !== cleanText) {
+            activeEl.textContent = cleanText;
+        }
+
+        if (activeEl.parentElement !== document.body) {
+            document.body.appendChild(activeEl);
+        }
+
+        activeEl.style.setProperty('position', 'fixed', 'important');
+        activeEl.style.setProperty('left', '16px', 'important');
+        activeEl.style.setProperty('top', '68px', 'important');
+        activeEl.style.setProperty('right', 'auto', 'important');
+        activeEl.style.setProperty('bottom', 'auto', 'important');
+        activeEl.style.setProperty('margin', '0', 'important');
+        activeEl.style.setProperty('transform', 'none', 'important');
+        activeEl.style.setProperty('max-width', 'calc(100vw - 32px)', 'important');
+        activeEl.style.setProperty('pointer-events', 'none', 'important');
+        activeEl.style.setProperty('display', 'block', 'important');
+        activeEl.style.setProperty('visibility', 'visible', 'important');
+        activeEl.style.setProperty('opacity', '1', 'important');
+        activeEl.style.setProperty('z-index', '4000', 'important');
     }
 
     function startMobileTooltipSync() {
         if (!isMobileDevice) return;
         syncMobileDrawTooltip();
         requestAnimationFrame(syncMobileDrawTooltip);
-        setTimeout(syncMobileDrawTooltip, 40);
-        setTimeout(syncMobileDrawTooltip, 150);
+        setTimeout(syncMobileDrawTooltip, 60);
     }
 
     if (isMobileDevice) {
-        const tooltipObserver = new MutationObserver(() => {
-            syncMobileDrawTooltip();
-        });
-        tooltipObserver.observe(document.body, {
-            childList: true,
-            subtree: true,
-            characterData: true,
-            attributes: true,
-            attributeFilter: ['style', 'class']
-        });
-
         map.on('draw:drawstart draw:drawvertex draw:editstart draw:editvertex draw:deletestart moveend zoomend', () => {
-            setMobileMapPanLock(isPolygonEditOrDrawActive());
+            const lockPan = (activeDrawHandler instanceof L.Draw.Polygon) || !!activeEditHandler;
+            setMobileMapPanLock(lockPan);
             startMobileTooltipSync();
         });
 
         map.on('draw:drawstop draw:editstop draw:deletestop', () => {
             setMobileMapPanLock(false);
-            syncMobileDrawTooltip();
-        });
-
-        document.addEventListener('touchstart', syncMobileDrawTooltip, { passive: true });
-        document.addEventListener('touchmove', syncMobileDrawTooltip, { passive: true });
-        document.addEventListener('pointerdown', syncMobileDrawTooltip, { passive: true });
-    } else {
-        // Su desktop: evita il flash iniziale a sinistra prima che il cursore si muova
-        map.on('mousemove', () => {
-            document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
-                el.classList.add('tooltip-ready');
-            });
-        });
-
-        map.on('draw:drawstop draw:editstop draw:deletestop', () => {
-            document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
-                el.classList.remove('tooltip-ready');
-            });
+            clearMobileTooltips();
         });
     }
 
@@ -1680,24 +1689,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function stopActiveDrawModes() {
         if (activeDrawHandler) {
-            activeDrawHandler.disable();
+            const h = activeDrawHandler;
             activeDrawHandler = null;
+            h.disable();
         }
         if (activeEditHandler) {
-            if (typeof activeEditHandler.save === 'function') {
-                activeEditHandler.save();
-            }
-            activeEditHandler.disable();
+            const h = activeEditHandler;
             activeEditHandler = null;
+            h.disable();
         }
         if (activeDeleteHandler) {
-            if (typeof activeDeleteHandler.save === 'function') {
-                activeDeleteHandler.save();
-            }
-            activeDeleteHandler.disable();
+            const h = activeDeleteHandler;
             activeDeleteHandler = null;
+            h.disable();
         }
         setMobileMapPanLock(false);
+        clearMobileTooltips();
         resetDrawToolButtons();
     }
 
@@ -1734,48 +1741,50 @@ document.addEventListener('DOMContentLoaded', () => {
         var geojson = layer.toGeoJSON();
         const isSmallScreen = window.innerWidth < 768;
 
-        // Chiude il pannello "Aggiungi alla mappa" quando si apre il form "Nuova Segnalazione"
         closeDrawPanel();
 
         var formHtml = `
             <div class="popup-form-scroll-wrap">
                 <div id="popup-form" style="width: ${isSmallScreen ? '254px' : '290px'}; font-family: sans-serif;">
                     <h4 style="margin: 0 0 6px 0; color: #2c3e50; text-align: center; font-size: ${isSmallScreen ? '14px' : '15px'};">Nuova Segnalazione</h4>
-                    <label style="font-weight:bold;">Nome:*</label><br><input type="text" id="f-nome" style="width:100%; margin-bottom:5px;" required><br>
-                    <label style="font-weight:bold;">Criticità:*</label><br><textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:5px;" required></textarea><br>
-                    <label style="font-weight:bold;">Proposta:</label><br><textarea id="f-proposta" style="width:100%; height:36px; margin-bottom:5px;"></textarea><br>
-                    <label style="font-weight:bold;">Stato proposta:</label><br><input type="text" id="f-statoprop" style="width:100%; margin-bottom:5px;"><br>
-                    <label style="font-weight:bold;">Tematica:*</label><br>
-                    <select id="f-tematica" style="width:100%; margin-bottom:5px;">
+                    <label style="font-weight:bold;">Nome:*</label>
+                    <input type="text" id="f-nome" style="width:100%; margin-bottom:4px;" required>
+                    <label style="font-weight:bold;">Criticità:*</label>
+                    <textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:4px;" required></textarea>
+                    <label style="font-weight:bold;">Proposta:</label>
+                    <textarea id="f-proposta" style="width:100%; height:36px; margin-bottom:4px;"></textarea>
+                    <label style="font-weight:bold;">Stato proposta:</label>
+                    <input type="text" id="f-statoprop" style="width:100%; margin-bottom:4px;">
+                    <label style="font-weight:bold;">Tematica:*</label>
+                    <select id="f-tematica" style="width:100%; margin-bottom:4px;">
                         <option value="Spazi pubblici">Spazi pubblici</option>
                         <option value="Ambiente">Ambiente</option>
                         <option value="Cultura">Cultura</option>
                         <option value="Salute">Salute</option>
                         <option value="Servizi urbani">Servizi urbani</option>
-                    </select><br>
-                    <label style="font-weight:bold;">Quartiere:*</label><br>
-                    <select id="f-quartiere" style="width:100%; margin-bottom:6px;">
+                    </select>
+                    <label style="font-weight:bold;">Quartiere:*</label>
+                    <select id="f-quartiere" style="width:100%; margin-bottom:4px;">
                         <option value="Centro Storico">Centro Storico</option>
                         <option value="Carmine">Carmine</option>
                         <option value="Torrione">Torrione</option>
                         <option value="Pastena">Pastena</option>
                         <option value="Fratte / Irno">Fratte / Irno</option>
                         <option value="Altro">Altro</option>
-                    </select><br>
-                    <label style="font-weight:bold;">Tua Email:*</label><br><input type="email" id="f-email" style="width:100%; margin-bottom:6px;" required><br>
-                    <label style="font-weight:bold;">Allegato (Link):</label><br><input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:8px;"><br>
+                    </select>
+                    <label style="font-weight:bold;">Tua Email:*</label>
+                    <input type="email" id="f-email" style="width:100%; margin-bottom:4px;" required>
+                    <label style="font-weight:bold;">Allegato (Link):</label>
+                    <input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:6px;">
                     <button id="btn-invia-segnalazione" style="background:#28a745; color:white; border:none; padding:7px 10px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
                 </div>
                 <button type="button" id="popup-scroll-down-btn" class="popup-scroll-down-btn" title="Scorri in basso">⬇️ Scorri in basso</button>
             </div>
         `;
 
-        // Margine destro maggiore così la "x" di chiusura resta lontana dal pulsante/pannello in alto a destra
         layer.bindPopup(formHtml, {
-            autoPan: true,
-            keepInView: true,
-            autoPanPaddingTopLeft: isSmallScreen ? [16, 65] : [20, 120],
-            autoPanPaddingBottomRight: isSmallScreen ? [95, 50] : [130, 50],
+            autoPan: false,
+            keepInView: false,
             maxWidth: isSmallScreen ? 310 : 350
         }).openPopup();
 
@@ -1842,6 +1851,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-draw-polygon').addEventListener('click', () => {
         const wasActive = activeDrawHandler instanceof L.Draw.Polygon;
         stopActiveDrawModes();
+        closeDrawPanel();
         if (!wasActive) {
             const mobileVertexIcon = L.divIcon({
                 iconSize: new L.Point(10, 10),
@@ -1861,27 +1871,25 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('btn-draw-polygon').classList.add('active-tool');
             startMobileTooltipSync();
         }
-        closeDrawPanel();
     });
 
     document.getElementById('btn-draw-marker').addEventListener('click', () => {
         const wasActive = activeDrawHandler instanceof L.Draw.Marker;
         stopActiveDrawModes();
+        closeDrawPanel();
         if (!wasActive) {
             activeDrawHandler = new L.Draw.Marker(map);
             activeDrawHandler.enable();
             document.getElementById('btn-draw-marker').classList.add('active-tool');
             startMobileTooltipSync();
         }
-        closeDrawPanel();
     });
 
     document.getElementById('btn-edit-drawn').addEventListener('click', () => {
         const wasActive = !!activeEditHandler;
         stopActiveDrawModes();
+        closeDrawPanel();
         if (!wasActive && drawnItems.getLayers().length > 0 && L.EditToolbar && L.EditToolbar.Edit) {
-            map.invalidateSize({ animate: false });
-
             const editOptions = {
                 featureGroup: drawnItems,
                 selectedPathOptions: { maintainColor: true }
@@ -1901,10 +1909,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             activeEditHandler = new L.EditToolbar.Edit(map, editOptions);
             activeEditHandler.enable();
-            if (!activeEditHandler._enabled && typeof activeEditHandler.addHooks === 'function') {
-                activeEditHandler._enabled = true;
-                activeEditHandler.addHooks();
-            }
             if (isMobileDevice) {
                 setMobileMapPanLock(true);
             }
@@ -1915,12 +1919,12 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (!wasActive && drawnItems.getLayers().length === 0) {
             alert("Disegna prima un punto o un poligono da modificare.");
         }
-        closeDrawPanel();
     });
 
     document.getElementById('btn-delete-drawn').addEventListener('click', () => {
         const wasActive = !!activeDeleteHandler;
         stopActiveDrawModes();
+        closeDrawPanel();
         if (!wasActive && drawnItems.getLayers().length > 0 && L.EditToolbar && L.EditToolbar.Delete) {
             activeDeleteHandler = new L.EditToolbar.Delete(map, {
                 featureGroup: drawnItems
@@ -1931,7 +1935,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (!wasActive && drawnItems.getLayers().length === 0) {
             alert("Non ci sono geometrie disegnate da eliminare.");
         }
-        closeDrawPanel();
     });
 
     document.getElementById('btn-insert-info').addEventListener('click', () => {
@@ -1955,6 +1958,7 @@ document.addEventListener('DOMContentLoaded', () => {
         activeEditHandler = null;
         activeDeleteHandler = null;
         setMobileMapPanLock(false);
+        clearMobileTooltips();
         resetDrawToolButtons();
     });
 
@@ -1977,8 +1981,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     map.on(L.Draw.Event.CREATED, function (e) {
-        stopActiveDrawModes();
         var layer = e.layer;
+        drawnItems.addLayer(layer);
+        lastDrawnLayer = layer;
+        stopActiveDrawModes();
 
         if (layer.unbindPopup) {
             layer.unbindPopup();
@@ -1994,9 +2000,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 layer.closePopup();
             }
         });
-
-        drawnItems.addLayer(layer);
-        lastDrawnLayer = layer;
     });
     // =========================================================================================
 
