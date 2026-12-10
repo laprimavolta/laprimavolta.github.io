@@ -317,7 +317,6 @@ customStyleTag.innerHTML = `
     }
 
     * {
-        touch-action: manipulation;
         box-sizing: border-box;
     }
     .leaflet-pane svg path,
