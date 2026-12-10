@@ -82,9 +82,9 @@ customStyleTag.innerHTML = `
     .popup-form-scroll-wrap {
         position: relative;
         display: flex;
-        align-items: flex-start; /* non si allunga fino alla X in alto */
+        align-items: flex-start;
         gap: 6px;
-        margin-top: 6px; /* lascia respiro sotto il pulsante di chiusura X del popup */
+        margin-top: 6px;
     }
 
     #popup-form {
@@ -131,8 +131,8 @@ customStyleTag.innerHTML = `
     @media (max-width: 767px) {
         .win-scrollbar-track {
             display: block !important;
-            width: 12px;           /* larghezza barra */
-            height: 140px;         /* altezza fissa della traccia (es. 110px - 160px) */
+            width: 12px;
+            height: 140px;
             margin-top: 4px;
             background: #e5e7eb;
             border: 1px solid #9ca3af;
@@ -141,18 +141,19 @@ customStyleTag.innerHTML = `
             flex-shrink: 0;
             touch-action: none;
         }
-    }
-@media (max-width: 767px) {
+
         #popup-form {
             scrollbar-width: none !important;
             -ms-overflow-style: none !important;
         }
+
         #popup-form::-webkit-scrollbar {
             width: 0 !important;
             height: 0 !important;
             display: none !important;
         }
     }
+
     .win-scrollbar-thumb {
         width: 100%;
         background: #6b7280;
@@ -161,7 +162,7 @@ customStyleTag.innerHTML = `
         position: absolute;
         top: 0;
         left: 0;
-        min-height: 28px;
+        min-height: 18px;
         box-sizing: border-box;
     }
 
@@ -204,18 +205,18 @@ customStyleTag.innerHTML = `
         .leaflet-draw-tooltip,
         #map .leaflet-draw-tooltip {
             position: fixed !important;
-            left: 50% !important;
+            left: 16px !important;
             top: 68px !important;
             right: auto !important;
             bottom: auto !important;
-            transform: translate(-50%, 0) !important;
+            transform: none !important;
             pointer-events: none !important;
             display: block !important;
             visibility: visible !important;
             opacity: 1 !important;
-            width: max-content !important;
-            min-width: 210px !important;
-            max-width: 88vw !important;
+            width: auto !important;
+            min-width: 180px !important;
+            max-width: calc(100vw - 32px) !important;
             white-space: normal !important;
             text-align: center !important;
             z-index: 4000 !important;
@@ -266,7 +267,7 @@ customStyleTag.innerHTML = `
     .leaflet-interactive {
         transition: none !important;
     }
-   .leaflet-top.leaflet-left .leaflet-control {
+    .leaflet-top.leaflet-left .leaflet-control {
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
@@ -1484,7 +1485,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeDeleteHandler = null;
     let mobileTooltipInterval = null;
 
-    // Su mobile: tooltip fisso visibile in alto al centro durante disegno, modifica o eliminazione
+    // Su mobile: tooltip fisso durante disegno, modifica o eliminazione
     function syncMobileDrawTooltip() {
         if (!isMobileDevice) return;
         const hasActiveTool = !!(activeDrawHandler || activeEditHandler || activeDeleteHandler);
@@ -1494,12 +1495,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.appendChild(el);
             }
             el.style.setProperty('position', 'fixed', 'important');
-            el.style.setProperty('left', '50%', 'important');
+            el.style.setProperty('left', '16px', 'important');
             el.style.setProperty('top', '68px', 'important');
             el.style.setProperty('right', 'auto', 'important');
             el.style.setProperty('bottom', 'auto', 'important');
             el.style.setProperty('margin', '0', 'important');
-            el.style.setProperty('transform', 'translate(-50%, 0)', 'important');
+            el.style.setProperty('transform', 'none', 'important');
+            el.style.setProperty('max-width', 'calc(100vw - 32px)', 'important');
             el.style.setProperty('pointer-events', 'none', 'important');
             el.style.setProperty('display', 'block', 'important');
             el.style.setProperty('visibility', 'visible', 'important');
@@ -1715,6 +1717,9 @@ document.addEventListener('DOMContentLoaded', () => {
         var geojson = layer.toGeoJSON();
         const isSmallScreen = window.innerWidth < 768;
 
+        // Chiude il pannello "Aggiungi alla mappa" quando si apre il form "Nuova Segnalazione"
+        closeDrawPanel();
+
         var formHtml = `
             <div class="popup-form-scroll-wrap">
                 <div id="popup-form" style="width: ${isSmallScreen ? '254px' : '290px'}; font-family: sans-serif;">
@@ -1795,6 +1800,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         body: JSON.stringify(payload)
                     }).then(function() {
                         layer.closePopup();
+                        layer.unbindPopup();
                         alert("Segnalazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.");
                         drawnItems.removeLayer(layer);
                         if (lastDrawnLayer === layer) lastDrawnLayer = null;
@@ -1889,7 +1895,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('btn-insert-info').addEventListener('click', () => {
         stopActiveDrawModes();
-        openDrawPanel();
+        closeDrawPanel();
 
         const layers = drawnItems.getLayers();
         if (layers.length === 0) {
@@ -1930,6 +1936,22 @@ document.addEventListener('DOMContentLoaded', () => {
     map.on(L.Draw.Event.CREATED, function (e) {
         stopActiveDrawModes();
         var layer = e.layer;
+
+        if (layer.unbindPopup) {
+            layer.unbindPopup();
+        }
+        if (layer.off) {
+            layer.off('click');
+        }
+
+        layer.on('click', function (ev) {
+            if (activeEditHandler || activeDeleteHandler) return;
+            L.DomEvent.stopPropagation(ev);
+            if (layer.closePopup) {
+                layer.closePopup();
+            }
+        });
+
         drawnItems.addLayer(layer);
         lastDrawnLayer = layer;
     });
