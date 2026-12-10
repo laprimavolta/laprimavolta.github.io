@@ -1814,27 +1814,45 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(updateArrowVisibility, 120);
     }
 
-    function getSafeMapAnchorLatLng() {
-        const size = map.getSize();
+    function ensureInfoPanelFitsInMap(formPopup) {
+        if (!formPopup || !map) return;
+        const mapEl = document.getElementById('map');
+        const popupEl = formPopup.getElement ? formPopup.getElement() : null;
+        if (!mapEl || !popupEl) return;
+
+        const mapRect = mapEl.getBoundingClientRect();
+        const popRect = popupEl.getBoundingClientRect();
         const isSmallScreen = window.innerWidth < 768;
-        const bottomEl = document.getElementById('custom-bottom-panel');
-        const bottomOpen = !!(bottomEl && bottomEl.classList.contains('open'));
 
-        let x = size.x * 0.5;
-        let y = size.y * 0.45;
+        const padTop = isSmallScreen ? 56 : 44;
+        const padBottom = isSmallScreen ? 60 : 24;
+        const padLeft = 14;
+        const padRight = isSmallScreen ? 14 : 65;
 
-        if (isSmallScreen) {
-            y = bottomOpen ? size.y * 0.34 : size.y * 0.44;
-        } else if (bottomOpen) {
-            x = Math.min(size.x * 0.65, size.x * 0.5 + 120);
+        let panX = 0;
+        let panY = 0;
+
+        if (popRect.left < mapRect.left + padLeft) {
+            panX += (popRect.left - (mapRect.left + padLeft));
+        }
+        if (popRect.right > mapRect.right - padRight) {
+            panX += (popRect.right - (mapRect.right - padRight));
+        }
+        if (popRect.top < mapRect.top + padTop) {
+            panY += (popRect.top - (mapRect.top + padTop));
+        }
+        if (popRect.bottom > mapRect.bottom - padBottom) {
+            panY += (popRect.bottom - (mapRect.bottom - padBottom));
         }
 
-        const marginX = Math.min(160, size.x * 0.25);
-        const marginY = Math.min(160, size.y * 0.25);
-        x = Math.max(marginX, Math.min(size.x - marginX, x));
-        y = Math.max(marginY, Math.min(size.y - marginY, y));
-
-        return map.containerPointToLatLng(L.point(x, y));
+        if (Math.abs(panX) > 1 || Math.abs(panY) > 1) {
+            const currentAnchor = formPopup.getLatLng();
+            map.panBy([panX, panY], { animate: false });
+            if (currentAnchor) {
+                formPopup.setLatLng(currentAnchor);
+                if (formPopup.update) formPopup.update();
+            }
+        }
     }
 
     function openInfoFormForLayer(layer) {
@@ -1889,7 +1907,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </span>
         `;
 
-        const anchorLatLng = getSafeMapAnchorLatLng();
+        const anchorLatLng = map.getCenter();
         const formPopup = L.popup({
             autoPan: false,
             keepInView: false,
@@ -1905,6 +1923,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const scrollBtnEl = document.getElementById('popup-scroll-down-btn');
             if (formEl) formEl.scrollTop = 0;
             initPopupScrollArrow(formEl, scrollBtnEl);
+            ensureInfoPanelFitsInMap(formPopup);
+            requestAnimationFrame(() => ensureInfoPanelFitsInMap(formPopup));
 
             var btnInvia = document.getElementById('btn-invia-segnalazione');
             if (btnInvia) {
