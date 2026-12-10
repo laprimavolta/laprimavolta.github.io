@@ -255,7 +255,7 @@ customStyleTag.innerHTML = `
         #custom-draw-panel {
             top: 56px !important;
         }
-        /* Conservato solo posizionamento tooltip e grandezza vertici su mobile */
+        /* Posizionamento fisso tooltip su mobile */
         .leaflet-draw-tooltip,
         #map .leaflet-draw-tooltip {
             position: fixed !important;
@@ -278,6 +278,7 @@ customStyleTag.innerHTML = `
             border-radius: 8px !important;
             opacity: 1 !important;
         }
+        /* Grandezza vertici su mobile */
         .leaflet-editing-icon {
             width: 16px !important;
             height: 16px !important;
@@ -1562,6 +1563,36 @@ document.addEventListener('DOMContentLoaded', () => {
         return window.innerWidth < 768;
     }
 
+    function hasPolygonInDrawnItems() {
+        if (!drawnItems || typeof drawnItems.getLayers !== 'function') return false;
+        let found = false;
+        drawnItems.eachLayer(layer => {
+            if (layer instanceof L.Polygon && !(layer instanceof L.Rectangle)) {
+                found = true;
+            }
+        });
+        return found;
+    }
+
+    function setPolygonMapLock(locked) {
+        if (!map) return;
+        if (locked) {
+            if (map.dragging) map.dragging.disable();
+            if (map.touchZoom) map.touchZoom.disable();
+            if (map.doubleClickZoom) map.doubleClickZoom.disable();
+        } else {
+            if (map.dragging) map.dragging.enable();
+            if (map.touchZoom) map.touchZoom.enable();
+            if (map.doubleClickZoom) map.doubleClickZoom.enable();
+        }
+    }
+
+    function syncPolygonMapLock() {
+        const drawingPolygon = activeDrawHandler instanceof L.Draw.Polygon;
+        const editingPolygon = !!activeEditHandler && hasPolygonInDrawnItems();
+        setPolygonMapLock(drawingPolygon || editingPolygon);
+    }
+
     function armDesktopTooltipNoFlash() {
         document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
             el.classList.add('tooltip-awaiting-move');
@@ -1615,11 +1646,13 @@ document.addEventListener('DOMContentLoaded', () => {
     map.on('mousemove', revealDesktopTooltipOnMove);
 
     map.on('draw:drawstart draw:editstart draw:deletestart', () => {
+        syncPolygonMapLock();
         armDesktopTooltipNoFlash();
         ensureTooltipVisible();
     });
 
     map.on('draw:drawvertex draw:editvertex moveend zoomend', () => {
+        syncPolygonMapLock();
         revealDesktopTooltipOnMove();
     });
 
@@ -1695,6 +1728,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 h.disable();
             }
         }
+        setPolygonMapLock(false);
         clearDrawTooltips();
         resetDrawToolButtons();
     }
@@ -1940,6 +1974,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showArea: false
             });
             activeDrawHandler.enable();
+            syncPolygonMapLock();
             document.getElementById('btn-draw-polygon').classList.add('active-tool');
             startTooltipSync();
         }
@@ -1952,6 +1987,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!wasActive) {
             activeDrawHandler = new L.Draw.Marker(map);
             activeDrawHandler.enable();
+            syncPolygonMapLock();
             document.getElementById('btn-draw-marker').classList.add('active-tool');
             startTooltipSync();
         }
@@ -1969,6 +2005,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             activeEditHandler = new L.EditToolbar.Edit(map, editOptions);
             activeEditHandler.enable();
+            syncPolygonMapLock();
             const editBtn = document.getElementById('btn-edit-drawn');
             editBtn.classList.add('active-tool');
             editBtn.textContent = '🛠️ Modifica attiva (clicca per salvare)';
@@ -1989,6 +2026,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 activeDeleteHandler.enable();
             }
+            syncPolygonMapLock();
             document.getElementById('btn-delete-drawn').classList.add('active-tool');
             startTooltipSync();
         } else if (!wasActive && drawnItems.getLayers().length === 0) {
@@ -2014,18 +2052,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     map.on('draw:drawstop', () => {
         activeDrawHandler = null;
+        syncPolygonMapLock();
         clearDrawTooltips();
         resetDrawToolButtons();
     });
 
     map.on('draw:editstop', () => {
         activeEditHandler = null;
+        syncPolygonMapLock();
         clearDrawTooltips();
         resetDrawToolButtons();
     });
 
     map.on('draw:deletestop', () => {
         activeDeleteHandler = null;
+        syncPolygonMapLock();
         clearDrawTooltips();
         resetDrawToolButtons();
     });
@@ -2036,6 +2077,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 lastDrawnLayer = l;
             });
         }
+        syncPolygonMapLock();
     });
 
     map.on('draw:deleted', (e) => {
@@ -2050,6 +2092,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (drawnItems.getLayers().length === 0) {
             stopActiveDrawModes(false);
+        } else {
+            syncPolygonMapLock();
         }
     });
 
@@ -2058,6 +2102,7 @@ document.addEventListener('DOMContentLoaded', () => {
         drawnItems.addLayer(layer);
         lastDrawnLayer = layer;
         activeDrawHandler = null;
+        syncPolygonMapLock();
         clearDrawTooltips();
         resetDrawToolButtons();
 
