@@ -202,12 +202,21 @@ customStyleTag.innerHTML = `
         font-weight: bold;
         transition: gap 0.2s ease;
     }
+.draw-panel-pencil {
+        font-size: 18px !important;
+        line-height: 1 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
 
     .draw-panel-label {
         max-width: 0;
         opacity: 0;
         overflow: hidden;
         white-space: nowrap;
+        font-size: 12px !important;
+        line-height: 1.2 !important;
         transition: max-width 0.25s ease, opacity 0.2s ease;
     }
 
@@ -1404,10 +1413,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const drawPanel = document.createElement('div');
     drawPanel.id = 'custom-draw-panel';
-    drawPanel.innerHTML = `
+  drawPanel.innerHTML = `
         <div class="draw-panel-header" id="draw-panel-toggle">
             <span class="draw-panel-title-wrap">
-                <span>✏️</span>
+                <span class="draw-panel-pencil">✏️</span>
                 <span class="draw-panel-label">Aggiungi alla mappa</span>
             </span>
             <span id="draw-panel-arrow" style="font-size:11px; font-weight:bold; color:#3498db;">▼</span>
@@ -1415,7 +1424,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="draw-panel-body">
             <button type="button" class="draw-tool-btn" id="btn-draw-polygon">⬟ Nuova area/edificio</button>
             <button type="button" class="draw-tool-btn" id="btn-draw-marker">📍 Nuovo punto</button>
-            <button type="button" class="draw-tool-btn" id="btn-edit-drawn">🛠️ Modifica area</button>
+            <button type="button" class="draw-tool-btn" id="btn-edit-drawn">🛠️ Modifica area/punto</button>
             <button type="button" class="draw-tool-btn" id="btn-delete-drawn">🗑️ Elimina disegno</button>
             <button type="button" class="draw-tool-btn" id="btn-insert-info">📝 Inserisci info</button>
         </div>
