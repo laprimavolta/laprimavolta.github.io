@@ -1265,7 +1265,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tooltip: {
                 start: 'Clicca sul primo punto per iniziare a disegnare l’area.',
                 cont: 'Continua a cliccare per aggiungere vertici all’area.',
-                end: 'Clicca sul primo punto (oppure tocca "Termina") per chiudere l’area.'
+                end: 'Clicca sul primo punto per chiudere l’area.'
             }
         };
         L.drawLocal.draw.handlers.polyline = {
@@ -1310,8 +1310,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             L.drawLocal.edit.handlers.edit = {
                 tooltip: {
-                    text: 'Trascina i vertici o i punti per modificare.',
-                    subtext: 'Clicca su Annulla per tornare indietro.'
+                    text: 'Trascina i vertici o i punti per modificare.'
                 }
             };
             L.drawLocal.edit.handlers.remove = {
