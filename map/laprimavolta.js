@@ -269,6 +269,10 @@ customStyleTag.innerHTML = `
             border-radius: 8px !important;
             opacity: 1 !important;
         }
+        .leaflet-editing-icon,
+        .leaflet-marker-icon {
+            touch-action: none !important;
+        }
         .leaflet-editing-icon {
             width: 14px !important;
             height: 14px !important;
@@ -1463,7 +1467,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     checkZoomVisibility();
 
-    // ==================== DRAW RESETTATO IN BASE ALLA LOGICA DESKTOP + SPOSTAMENTO TOOLTIP MOBILE ====================
+    // ==================== DRAW (DESKTOP INVARIATO + SOLO MOBILE AGGIORNATO) ====================
     if (window.L && L.Draw && L.Draw.Polygon) {
         L.Draw.Polygon.prototype._hasAncestor = function () {
             return false;
@@ -1549,6 +1553,43 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(syncMobileDrawTooltip);
         setTimeout(syncMobileDrawTooltip, 60);
     }
+
+    function unlockMobileEditHandles() {
+        if (!isMobileNow()) return;
+        document.querySelectorAll('.leaflet-editing-icon, .leaflet-marker-icon').forEach(el => {
+            el.style.setProperty('touch-action', 'none', 'important');
+        });
+    }
+
+    const drawControl = new L.Control.Draw({
+        position: 'topright',
+        draw: {
+            polygon: {
+                allowIntersection: true,
+                showArea: false,
+                shapeOptions: {
+                    color: '#2c3e50',
+                    weight: 2,
+                    fillOpacity: 0.35
+                }
+            },
+            marker: true,
+            polyline: false,
+            rectangle: false,
+            circle: false,
+            circlemarker: false
+        },
+        edit: {
+            featureGroup: drawnItems,
+            edit: {
+                selectedPathOptions: {
+                    maintainColor: true
+                }
+            },
+            remove: true
+        }
+    });
+    map.addControl(drawControl);
 
     const drawPanel = document.createElement('div');
     drawPanel.id = 'custom-draw-panel';
@@ -1855,10 +1896,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stopActiveDrawModes(true);
         closeDrawPanel();
         if (!wasActive) {
-            activeDrawHandler = new L.Draw.Polygon(map, {
-                allowIntersection: true,
-                showArea: false
-            });
+            activeDrawHandler = new L.Draw.Polygon(map, drawControl.options.draw.polygon);
             activeDrawHandler.enable();
             document.getElementById('btn-draw-polygon').classList.add('active-tool');
             startTooltipSync();
@@ -1870,7 +1908,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stopActiveDrawModes(true);
         closeDrawPanel();
         if (!wasActive) {
-            activeDrawHandler = new L.Draw.Marker(map);
+            activeDrawHandler = new L.Draw.Marker(map, drawControl.options.draw.marker);
             activeDrawHandler.enable();
             document.getElementById('btn-draw-marker').classList.add('active-tool');
             startTooltipSync();
@@ -1889,13 +1927,19 @@ document.addEventListener('DOMContentLoaded', () => {
             if (L.EditToolbar && L.EditToolbar.Edit) {
                 activeEditHandler = new L.EditToolbar.Edit(map, {
                     featureGroup: drawnItems,
-                    selectedPathOptions: { maintainColor: true }
+                    selectedPathOptions: drawControl.options.edit.edit.selectedPathOptions
                 });
                 activeEditHandler.enable();
                 const editBtn = document.getElementById('btn-edit-drawn');
                 editBtn.classList.add('active-tool');
                 editBtn.textContent = '🛠️ Modifica attiva (clicca per salvare)';
-                startTooltipSync();
+
+                if (isMobileNow()) {
+                    unlockMobileEditHandles();
+                    requestAnimationFrame(unlockMobileEditHandles);
+                    setTimeout(unlockMobileEditHandles, 80);
+                    startTooltipSync();
+                }
             }
         }
     });
@@ -1932,6 +1976,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     map.on('draw:drawstart draw:editstart draw:deletestart draw:drawvertex draw:editvertex moveend zoomend', () => {
         if (isMobileNow()) {
+            unlockMobileEditHandles();
             startTooltipSync();
         }
     });
@@ -1995,6 +2040,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let searchMarker = null;
 
     map.on('click', () => {
+        if (isMobileNow() && (activeDrawHandler || isDeleteModeActive)) {
+            return;
+        }
         if (selectedLayer) {
             resetFeatureStyle({ target: selectedLayer });
             selectedLayer = null;
