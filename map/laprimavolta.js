@@ -119,7 +119,7 @@ customStyleTag.innerHTML = `
         max-height: min(62vh, calc(100dvh - 105px)) !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
-        overscroll-behavior: none !important;
+        overscroll-behavior: contain !important;
         touch-action: pan-y !important;
         -webkit-overflow-scrolling: touch !important;
         margin: 0 !important;
@@ -172,7 +172,7 @@ customStyleTag.innerHTML = `
         .popup-scroll-down-btn {
             margin-top: 5px !important;
             width: 100%;
-            padding: 5px 8px;
+            padding: 6px 8px;
             background: #f1f5f9;
             color: #2c3e50;
             border: 1px solid #cbd5e1;
@@ -304,16 +304,22 @@ customStyleTag.innerHTML = `
         .leaflet-popup {
             transition: none !important;
         }
+        .leaflet-popup-close-button {
+            top: 6px !important;
+            right: 8px !important;
+            z-index: 25 !important;
+        }
         #popup-form {
-            width: min(254px, calc(100vw - 44px)) !important;
+            width: min(244px, calc(100vw - 56px)) !important;
             max-width: 100% !important;
-            max-height: min(46vh, calc(100dvh - 150px)) !important;
+            max-height: min(42vh, calc(100dvh - 175px)) !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
-            overscroll-behavior: none !important;
+            overscroll-behavior: contain !important;
             touch-action: pan-y !important;
             -webkit-overflow-scrolling: touch !important;
-            padding-right: 4px !important;
+            margin-top: 22px !important;
+            padding: 2px 6px 4px 0 !important;
         }
     }
 
@@ -1577,20 +1583,22 @@ document.addEventListener('DOMContentLoaded', () => {
     function setPolygonMapLock(locked) {
         if (!map) return;
         const container = map.getContainer();
+        if (container) {
+            container.style.removeProperty('touch-action');
+        }
+
+        if (!isMobileNow()) {
+            if (map.dragging && !map.dragging.enabled()) map.dragging.enable();
+            if (map.touchZoom && !map.touchZoom.enabled()) map.touchZoom.enable();
+            return;
+        }
+
         if (locked) {
             if (map.dragging && map.dragging.enabled()) map.dragging.disable();
             if (map.touchZoom && map.touchZoom.enabled()) map.touchZoom.disable();
-            if (map.doubleClickZoom && map.doubleClickZoom.enabled()) map.doubleClickZoom.disable();
-            if (container) {
-                container.style.setProperty('touch-action', 'none', 'important');
-            }
         } else {
             if (map.dragging && !map.dragging.enabled()) map.dragging.enable();
             if (map.touchZoom && !map.touchZoom.enabled()) map.touchZoom.enable();
-            if (map.doubleClickZoom && !map.doubleClickZoom.enabled()) map.doubleClickZoom.enable();
-            if (container) {
-                container.style.removeProperty('touch-action');
-            }
         }
     }
 
@@ -1600,9 +1608,22 @@ document.addEventListener('DOMContentLoaded', () => {
         setPolygonMapLock(drawingPolygon || editingPolygon);
     }
 
+    function applyMobileTooltipLock(el) {
+        if (!el || !isMobileNow()) return;
+        el.style.setProperty('position', 'fixed', 'important');
+        el.style.setProperty('left', '16px', 'important');
+        el.style.setProperty('top', '68px', 'important');
+        el.style.setProperty('right', 'auto', 'important');
+        el.style.setProperty('bottom', 'auto', 'important');
+        el.style.setProperty('transform', 'none', 'important');
+        el.style.setProperty('max-width', 'calc(100vw - 32px)', 'important');
+        el.style.setProperty('opacity', '1', 'important');
+    }
+
     function armDesktopTooltipNoFlash() {
         document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
             el.classList.add('tooltip-awaiting-move');
+            applyMobileTooltipLock(el);
         });
     }
 
@@ -1618,22 +1639,32 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
             el.style.setProperty('display', 'block', 'important');
             el.style.setProperty('visibility', 'visible', 'important');
+            el.style.setProperty('z-index', '4000', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+
             if (!isMobileNow()) {
                 el.style.setProperty('opacity', el.classList.contains('tooltip-awaiting-move') ? '0' : '0.96', 'important');
             } else {
-                el.style.setProperty('position', 'fixed', 'important');
-                el.style.setProperty('left', '16px', 'important');
-                el.style.setProperty('top', '68px', 'important');
-                el.style.setProperty('right', 'auto', 'important');
-                el.style.setProperty('bottom', 'auto', 'important');
-                el.style.setProperty('transform', 'none', 'important');
-                el.style.setProperty('max-width', 'calc(100vw - 32px)', 'important');
-                el.style.setProperty('opacity', '1', 'important');
+                applyMobileTooltipLock(el);
             }
-            el.style.setProperty('z-index', '4000', 'important');
-            el.style.setProperty('pointer-events', 'none', 'important');
         });
     }
+
+    const tooltipObserver = new MutationObserver(() => {
+        if (isMobileNow()) {
+            document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+                if (el.style.display !== 'none') {
+                    applyMobileTooltipLock(el);
+                }
+            });
+        }
+    });
+    tooltipObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style', 'class']
+    });
 
     function clearDrawTooltips() {
         document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => errEl.remove());
@@ -1646,8 +1677,14 @@ document.addEventListener('DOMContentLoaded', () => {
     function startTooltipSync() {
         armDesktopTooltipNoFlash();
         ensureTooltipVisible();
-        requestAnimationFrame(armDesktopTooltipNoFlash);
-        setTimeout(armDesktopTooltipNoFlash, 60);
+        requestAnimationFrame(() => {
+            armDesktopTooltipNoFlash();
+            ensureTooltipVisible();
+        });
+        setTimeout(() => {
+            armDesktopTooltipNoFlash();
+            ensureTooltipVisible();
+        }, 60);
     }
 
     map.on('mousemove', revealDesktopTooltipOnMove);
@@ -1761,7 +1798,7 @@ document.addEventListener('DOMContentLoaded', () => {
             scrollBtnEl.style.display = (maxScroll > 2 && !isAtBottom) ? 'flex' : 'none';
         }
 
-        const triggerScrollDown = function(e) {
+        scrollBtnEl.onclick = function(e) {
             e.preventDefault();
             e.stopPropagation();
             const maxScroll = getMaxScrollTop();
@@ -1769,17 +1806,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateArrowVisibility();
                 return;
             }
-            const step = Math.max(95, Math.round(formEl.clientHeight * 0.75));
-            const nextPos = Math.min(maxScroll, formEl.scrollTop + step);
-            formEl.scrollTop = nextPos;
-            requestAnimationFrame(() => {
-                formEl.scrollTop = nextPos;
-                updateArrowVisibility();
-            });
+            const step = Math.max(90, Math.round(formEl.clientHeight * 0.7));
+            formEl.scrollTop = Math.min(maxScroll, formEl.scrollTop + step);
+            updateArrowVisibility();
         };
-
-        scrollBtnEl.addEventListener('click', triggerScrollDown, { passive: false });
-        scrollBtnEl.addEventListener('touchend', triggerScrollDown, { passive: false });
 
         formEl.addEventListener('scroll', updateArrowVisibility, { passive: true });
         window.addEventListener('resize', updateArrowVisibility, { passive: true });
@@ -1803,10 +1833,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const popRect = popupEl.getBoundingClientRect();
         const isSmallScreen = isMobileNow();
 
-        const padTop = isSmallScreen ? 56 : 44;
-        const padBottom = isSmallScreen ? 60 : 24;
-        const padLeft = 14;
-        const padRight = isSmallScreen ? 14 : 65;
+        const padTop = isSmallScreen ? 62 : 44;
+        const padBottom = isSmallScreen ? 64 : 24;
+        const padLeft = isSmallScreen ? 10 : 14;
+        const padRight = isSmallScreen ? 42 : 65;
 
         let panX = 0;
         let panY = 0;
@@ -1839,8 +1869,8 @@ document.addEventListener('DOMContentLoaded', () => {
         var geojson = layer.toGeoJSON();
         const isSmallScreen = isMobileNow();
         const mapSize = map.getSize();
-        const maxFormWidth = Math.max(210, Math.min(isSmallScreen ? 254 : 290, mapSize.x - 44));
-        const maxFormHeight = Math.max(160, Math.min(isSmallScreen ? Math.round(mapSize.y * 0.44) : Math.round(mapSize.y * 0.62), mapSize.y - 125));
+        const maxFormWidth = Math.max(200, Math.min(isSmallScreen ? 244 : 290, mapSize.x - 56));
+        const maxFormHeight = Math.max(150, Math.min(isSmallScreen ? Math.round(mapSize.y * 0.42) : Math.round(mapSize.y * 0.62), mapSize.y - 165));
 
         closeDrawPanel();
         map.closePopup();
@@ -1890,13 +1920,21 @@ document.addEventListener('DOMContentLoaded', () => {
             </span>
         `;
 
-        const anchorLatLng = map.getCenter();
+        let anchorLatLng = map.getCenter();
+        if (isSmallScreen && map.containerPointToLatLng) {
+            const shiftedPoint = L.point(
+                Math.max(115, Math.round(mapSize.x * 0.42)),
+                Math.round(mapSize.y * 0.46)
+            );
+            anchorLatLng = map.containerPointToLatLng(shiftedPoint);
+        }
+
         const formPopup = L.popup({
             autoPan: false,
             keepInView: false,
             closeOnClick: false,
             className: 'no-tip-popup',
-            maxWidth: Math.max(230, mapSize.x - 24)
+            maxWidth: Math.max(220, mapSize.x - 24)
         })
             .setLatLng(anchorLatLng)
             .setContent(formHtml)
