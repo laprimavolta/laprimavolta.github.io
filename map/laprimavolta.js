@@ -66,19 +66,32 @@ customStyleTag.innerHTML = `
         object-fit: contain;
     }
 
+    /* Span di contenimento per mantenere il pannello "aggiungi info" entro la mappa */
+    #info-panel-viewport-span {
+        display: inline-block;
+        max-width: calc(100vw - 28px);
+        max-height: calc(100dvh - 84px);
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
     /* Popup form con scorrimento interno fermo, senza rimbalzo e senza spazi extra */
     .leaflet-popup-content-wrapper {
         padding: 8px !important;
-        max-width: 350px !important;
+        max-width: calc(100vw - 24px) !important;
+        max-height: calc(100dvh - 76px) !important;
         border-radius: 8px !important;
         overflow: hidden !important;
+        box-sizing: border-box !important;
     }
 
     .leaflet-popup-content {
         margin: 0 !important;
         width: auto !important;
-        max-width: 334px !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
         overflow: hidden !important;
+        box-sizing: border-box !important;
     }
 
     .popup-form-scroll-wrap {
@@ -88,14 +101,17 @@ customStyleTag.innerHTML = `
         align-items: stretch;
         margin: 0 !important;
         padding: 0 !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
         overflow: hidden !important;
         overscroll-behavior: none !important;
+        box-sizing: border-box !important;
     }
 
     #popup-form {
         width: 290px !important;
         max-width: 100% !important;
-        max-height: 55vh !important;
+        max-height: min(55vh, calc(100dvh - 135px)) !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         overscroll-behavior: none !important;
@@ -255,23 +271,28 @@ customStyleTag.innerHTML = `
             margin-left: -5px !important;
             margin-top: -5px !important;
         }
+        #info-panel-viewport-span {
+            max-width: calc(100vw - 24px);
+            max-height: calc(100dvh - 110px);
+        }
         .leaflet-popup-content-wrapper {
             padding: 8px !important;
-            max-width: 310px !important;
+            max-width: calc(100vw - 20px) !important;
+            max-height: calc(100dvh - 96px) !important;
             transition: none !important;
         }
         .leaflet-popup-content {
             margin: 0 !important;
             width: auto !important;
-            max-width: 294px !important;
+            max-width: 100% !important;
         }
         .leaflet-popup {
             transition: none !important;
         }
         #popup-form {
-            width: 254px !important;
-            max-width: 254px !important;
-            max-height: 46vh !important;
+            width: min(254px, calc(100vw - 44px)) !important;
+            max-width: 100% !important;
+            max-height: min(46vh, calc(100dvh - 150px)) !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
             overscroll-behavior: none !important;
@@ -1793,60 +1814,87 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(updateArrowVisibility, 120);
     }
 
+    function getSafeMapAnchorLatLng() {
+        const size = map.getSize();
+        const isSmallScreen = window.innerWidth < 768;
+        const bottomEl = document.getElementById('custom-bottom-panel');
+        const bottomOpen = !!(bottomEl && bottomEl.classList.contains('open'));
+
+        let x = size.x * 0.5;
+        let y = size.y * 0.45;
+
+        if (isSmallScreen) {
+            y = bottomOpen ? size.y * 0.34 : size.y * 0.44;
+        } else if (bottomOpen) {
+            x = Math.min(size.x * 0.65, size.x * 0.5 + 120);
+        }
+
+        const marginX = Math.min(160, size.x * 0.25);
+        const marginY = Math.min(160, size.y * 0.25);
+        x = Math.max(marginX, Math.min(size.x - marginX, x));
+        y = Math.max(marginY, Math.min(size.y - marginY, y));
+
+        return map.containerPointToLatLng(L.point(x, y));
+    }
+
     function openInfoFormForLayer(layer) {
         if (!layer || !map) return;
         var geojson = layer.toGeoJSON();
         const isSmallScreen = window.innerWidth < 768;
+        const mapSize = map.getSize();
+        const maxFormWidth = Math.max(210, Math.min(isSmallScreen ? 254 : 290, mapSize.x - 44));
+        const maxFormHeight = Math.max(180, Math.min(isSmallScreen ? Math.round(mapSize.y * 0.46) : Math.round(mapSize.y * 0.55), mapSize.y - 140));
 
         closeDrawPanel();
         map.closePopup();
 
         var formHtml = `
-            <div class="popup-form-scroll-wrap">
-                <div id="popup-form" style="width: ${isSmallScreen ? '254px' : '290px'}; font-family: sans-serif;">
-                    <h4 style="margin: 0 0 6px 0; color: #2c3e50; text-align: center; font-size: ${isSmallScreen ? '14px' : '15px'};">Nuova Segnalazione</h4>
-                    <label style="font-weight:bold;">Nome:*</label>
-                    <input type="text" id="f-nome" style="width:100%; margin-bottom:4px;" required>
-                    <label style="font-weight:bold;">Criticità:*</label>
-                    <textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:4px;" required></textarea>
-                    <label style="font-weight:bold;">Proposta:</label>
-                    <textarea id="f-proposta" style="width:100%; height:36px; margin-bottom:4px;"></textarea>
-                    <label style="font-weight:bold;">Stato proposta:</label>
-                    <input type="text" id="f-statoprop" style="width:100%; margin-bottom:4px;">
-                    <label style="font-weight:bold;">Tematica:*</label>
-                    <select id="f-tematica" style="width:100%; margin-bottom:4px;">
-                        <option value="Spazi pubblici">Spazi pubblici</option>
-                        <option value="Ambiente">Ambiente</option>
-                        <option value="Cultura">Cultura</option>
-                        <option value="Salute">Salute</option>
-                        <option value="Servizi urbani">Servizi urbani</option>
-                    </select>
-                    <label style="font-weight:bold;">Quartiere:*</label>
-                    <select id="f-quartiere" style="width:100%; margin-bottom:4px;">
-                        <option value="Centro Storico">Centro Storico</option>
-                        <option value="Carmine">Carmine</option>
-                        <option value="Torrione">Torrione</option>
-                        <option value="Pastena">Pastena</option>
-                        <option value="Fratte / Irno">Fratte / Irno</option>
-                        <option value="Altro">Altro</option>
-                    </select>
-                    <label style="font-weight:bold;">Tua Email:*</label>
-                    <input type="email" id="f-email" style="width:100%; margin-bottom:4px;" required>
-                    <label style="font-weight:bold;">Allegato (Link):</label>
-                    <input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:6px;">
-                    <button id="btn-invia-segnalazione" style="background:#28a745; color:white; border:none; padding:7px 10px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
+            <span id="info-panel-viewport-span">
+                <div class="popup-form-scroll-wrap">
+                    <div id="popup-form" style="width: ${maxFormWidth}px; max-height: ${maxFormHeight}px; font-family: sans-serif;">
+                        <h4 style="margin: 0 0 6px 0; color: #2c3e50; text-align: center; font-size: ${isSmallScreen ? '14px' : '15px'};">Nuova Segnalazione</h4>
+                        <label style="font-weight:bold;">Nome:*</label>
+                        <input type="text" id="f-nome" style="width:100%; margin-bottom:4px;" required>
+                        <label style="font-weight:bold;">Criticità:*</label>
+                        <textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:4px;" required></textarea>
+                        <label style="font-weight:bold;">Proposta:</label>
+                        <textarea id="f-proposta" style="width:100%; height:36px; margin-bottom:4px;"></textarea>
+                        <label style="font-weight:bold;">Stato proposta:</label>
+                        <input type="text" id="f-statoprop" style="width:100%; margin-bottom:4px;">
+                        <label style="font-weight:bold;">Tematica:*</label>
+                        <select id="f-tematica" style="width:100%; margin-bottom:4px;">
+                            <option value="Spazi pubblici">Spazi pubblici</option>
+                            <option value="Ambiente">Ambiente</option>
+                            <option value="Cultura">Cultura</option>
+                            <option value="Salute">Salute</option>
+                            <option value="Servizi urbani">Servizi urbani</option>
+                        </select>
+                        <label style="font-weight:bold;">Quartiere:*</label>
+                        <select id="f-quartiere" style="width:100%; margin-bottom:4px;">
+                            <option value="Centro Storico">Centro Storico</option>
+                            <option value="Carmine">Carmine</option>
+                            <option value="Torrione">Torrione</option>
+                            <option value="Pastena">Pastena</option>
+                            <option value="Fratte / Irno">Fratte / Irno</option>
+                            <option value="Altro">Altro</option>
+                        </select>
+                        <label style="font-weight:bold;">Tua Email:*</label>
+                        <input type="email" id="f-email" style="width:100%; margin-bottom:4px;" required>
+                        <label style="font-weight:bold;">Allegato (Link):</label>
+                        <input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:6px;">
+                        <button id="btn-invia-segnalazione" style="background:#28a745; color:white; border:none; padding:7px 10px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
+                    </div>
+                    <button type="button" id="popup-scroll-down-btn" class="popup-scroll-down-btn" title="Scorri in basso">⬇️ Scorri in basso</button>
                 </div>
-                <button type="button" id="popup-scroll-down-btn" class="popup-scroll-down-btn" title="Scorri in basso">⬇️ Scorri in basso</button>
-            </div>
+            </span>
         `;
 
-        // Ancora il popup al centro visibile della mappa per mantenerlo sempre dentro i bordi su desktop e mobile
-        const anchorLatLng = map.getCenter();
+        const anchorLatLng = getSafeMapAnchorLatLng();
         const formPopup = L.popup({
             autoPan: false,
             keepInView: false,
             closeOnClick: false,
-            maxWidth: isSmallScreen ? 310 : 350
+            maxWidth: Math.max(230, mapSize.x - 24)
         })
             .setLatLng(anchorLatLng)
             .setContent(formHtml)
