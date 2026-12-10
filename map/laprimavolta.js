@@ -32,6 +32,15 @@ customStyleTag.innerHTML = `
         padding: 0 !important;
     }
 
+    /* Nasconde eventuali linee guida o righe nere temporanee di Leaflet.Draw */
+    .leaflet-draw-guide-dash,
+    .leaflet-draw-intersection-mark,
+    .leaflet-pane.leaflet-overlay-pane svg path.leaflet-draw-guide {
+        display: none !important;
+        opacity: 0 !important;
+        stroke: none !important;
+    }
+
     /* Stile per il logo sulla mappa */
     .leaflet-top.leaflet-right {
         z-index: 2060 !important;
@@ -61,6 +70,25 @@ customStyleTag.innerHTML = `
         object-fit: contain;
     }
 
+    /* Popup form più ampio e leggibile */
+    .leaflet-popup-content-wrapper {
+        padding: 10px !important;
+        max-width: 340px !important;
+        border-radius: 8px !important;
+    }
+
+    .leaflet-popup-content {
+        margin: 0 !important;
+        width: auto !important;
+        max-width: 320px !important;
+    }
+
+    #popup-form {
+        width: 300px !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
     @media (max-width: 768px) {
         #map-custom-logo {
             width: 48px !important;
@@ -78,34 +106,38 @@ customStyleTag.innerHTML = `
         #map .leaflet-draw-tooltip {
             position: fixed !important;
             left: 50% !important;
-            top: 42% !important;
+            top: 50% !important;
             right: auto !important;
             bottom: auto !important;
             transform: translate(-50%, -50%) !important;
             pointer-events: none !important;
-            max-width: 82vw !important;
+            max-width: 86vw !important;
             white-space: normal !important;
             text-align: center !important;
             z-index: 3200 !important;
             margin: 0 !important;
+            font-size: 12px !important;
+            line-height: 1.3 !important;
+            padding: 6px 10px !important;
+            border-radius: 6px !important;
         }
         .leaflet-popup-content-wrapper {
             padding: 8px !important;
-            max-width: 245px !important;
+            max-width: 300px !important;
         }
         .leaflet-popup-content {
             margin: 0 !important;
             width: auto !important;
-            max-width: 225px !important;
+            max-width: 284px !important;
         }
         #popup-form {
-            width: 215px !important;
-            max-width: 215px !important;
-            max-height: 40vh !important;
+            width: 268px !important;
+            max-width: 268px !important;
+            max-height: 52vh !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
             padding-right: 4px !important;
-            font-size: 11px !important;
+            font-size: 12px !important;
         }
     }
 
@@ -139,7 +171,7 @@ customStyleTag.innerHTML = `
         position: fixed;
         top: 62px;
         right: 6px;
-        width: 185px;
+        width: 205px;
         background: rgba(255, 255, 255, 0.98);
         backdrop-filter: blur(10px);
         box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
@@ -239,7 +271,7 @@ customStyleTag.innerHTML = `
         #custom-draw-panel {
             top: 86px;
             right: 8px;
-            width: 220px;
+            width: 240px;
             font-size: 14px;
         }
         #custom-draw-panel:not(.open) {
@@ -1016,7 +1048,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     map = L.map('map', {
         zoomControl: false,
-        maxZoom: 20,
+        maxZoom: 19,
         minZoom: 4,
         zoomSnap: 0.20,
         zoomDelta: 0.50,
@@ -1166,7 +1198,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     map.createPane('pane_GoogleSatellite_3'); map.getPane('pane_GoogleSatellite_3').style.zIndex = 402;
     var layer_GoogleSatellite_3 = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
-        pane: 'pane_GoogleSatellite_3', minZoom: 1, maxZoom: 20, noWrap: true, keepBuffer: 6, updateWhenIdle: false, updateInterval: 100
+        pane: 'pane_GoogleSatellite_3', minZoom: 1, maxZoom: 19, noWrap: true, keepBuffer: 6, updateWhenIdle: false, updateInterval: 100
     });
 
     map.createPane('pane_OpenStreetMap_4'); map.getPane('pane_OpenStreetMap_4').style.zIndex = 403;
@@ -1174,35 +1206,6 @@ document.addEventListener('DOMContentLoaded', () => {
         pane: 'pane_OpenStreetMap_4', minZoom: 1, maxZoom: 19, noWrap: true, keepBuffer: 6, updateWhenIdle: false, updateInterval: 100
     });
     map.addLayer(layer_OpenStreetMap_4);
-
-    let autoSwitchedToSatellite = false;
-
-    function syncBaseMapRadioUI(mode) {
-        const panel = document.getElementById('custom-bottom-panel');
-        if (!panel) return;
-        const radio = panel.querySelector(`input[name="baseMapChoice"][value="${mode}"]`);
-        if (radio) radio.checked = true;
-    }
-
-    map.on('zoomend', () => {
-        const currentZoom = map.getZoom();
-
-        if (currentZoom > 19) {
-            if (!map.hasLayer(layer_GoogleSatellite_3)) {
-                map.addLayer(layer_GoogleSatellite_3);
-                map.removeLayer(layer_OpenStreetMap_4);
-                autoSwitchedToSatellite = true;
-                syncBaseMapRadioUI('Satellite');
-            }
-        } else if (autoSwitchedToSatellite) {
-            if (!map.hasLayer(layer_OpenStreetMap_4)) {
-                map.addLayer(layer_OpenStreetMap_4);
-                map.removeLayer(layer_GoogleSatellite_3);
-                syncBaseMapRadioUI('osm');
-            }
-            autoSwitchedToSatellite = false;
-        }
-    });
 
     window.atlasCategories = {};
     function registerItem(feature, layer) {
@@ -1351,53 +1354,46 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Evita falsi positivi di auto-intersezione sui poligoni durante tocco/chiusura su mobile
+    // Evita falsi positivi di auto-intersezione sui poligoni e rimuove linee guida verticali/intersezione
     if (window.L && L.Draw && L.Draw.Polygon) {
         L.Draw.Polygon.prototype._hasAncestor = function () {
             return false;
         };
-        if (typeof L.Draw.Polygon.prototype._onTouch === 'function') {
-            const origOnTouch = L.Draw.Polygon.prototype._onTouch;
-            L.Draw.Polygon.prototype._onTouch = function (e) {
-                const prevAllow = this.options.allowIntersection;
-                this.options.allowIntersection = true;
-                try {
-                    return origOnTouch.call(this, e);
-                } finally {
-                    this.options.allowIntersection = prevAllow;
-                }
-            };
+        if (typeof L.Draw.Polygon.prototype._createGuide === 'function') {
+            L.Draw.Polygon.prototype._createGuide = function () {};
+        }
+        if (typeof L.Draw.Polygon.prototype._updateGuide === 'function') {
+            L.Draw.Polygon.prototype._updateGuide = function () {};
+        }
+        if (typeof L.Draw.Polygon.prototype._clearGuides === 'function') {
+            L.Draw.Polygon.prototype._clearGuides = function () {};
         }
     }
 
-    // Forza il tooltip di disegno al centro della mappa su mobile in qualsiasi aggiornamento
-    if (isMobileDevice && window.L && L.Draw && L.Draw.Tooltip) {
-        function centerTooltipElement(tooltipInstance) {
-            if (!tooltipInstance || !tooltipInstance._container) return;
-            const el = tooltipInstance._container;
-            el.style.position = 'fixed';
-            el.style.left = '50%';
-            el.style.top = '42%';
-            el.style.right = 'auto';
-            el.style.bottom = 'auto';
-            el.style.margin = '0';
-            el.style.transform = 'translate(-50%, -50%)';
-            el.style.pointerEvents = 'none';
-            el.style.zIndex = '3200';
+    // Centra il tooltip su mobile anche in senso verticale ogni volta che appare o cambia testo
+    if (isMobileDevice) {
+        function centerMobileTooltips() {
+            document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+                el.style.position = 'fixed';
+                el.style.left = '50%';
+                el.style.top = '50%';
+                el.style.right = 'auto';
+                el.style.bottom = 'auto';
+                el.style.margin = '0';
+                el.style.transform = 'translate(-50%, -50%)';
+                el.style.pointerEvents = 'none';
+                el.style.zIndex = '3200';
+            });
         }
 
-        L.Draw.Tooltip.prototype.updatePosition = function () {
-            centerTooltipElement(this);
-        };
-
-        const origUpdateContent = L.Draw.Tooltip.prototype.updateContent;
-        if (typeof origUpdateContent === 'function') {
-            L.Draw.Tooltip.prototype.updateContent = function (labelText) {
-                const res = origUpdateContent.call(this, labelText);
-                centerTooltipElement(this);
-                return res;
-            };
-        }
+        const tooltipObserver = new MutationObserver(() => {
+            centerMobileTooltips();
+        });
+        tooltipObserver.observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
     }
 
     // ==================== PANNELLO A SCOMPARSA LEAFLET.DRAW (SOLO NUOVO POLIGONO / NUOVO PUNTO) ====================
@@ -1444,6 +1440,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function resetDrawToolButtons() {
         drawPanel.querySelectorAll('.draw-tool-btn').forEach(b => b.classList.remove('active-tool'));
+        const editBtn = document.getElementById('btn-edit-drawn');
+        if (editBtn) editBtn.textContent = '🛠️ Modifica area';
     }
 
     function stopActiveDrawModes() {
@@ -1452,10 +1450,16 @@ document.addEventListener('DOMContentLoaded', () => {
             activeDrawHandler = null;
         }
         if (activeEditHandler) {
+            if (typeof activeEditHandler.save === 'function') {
+                activeEditHandler.save();
+            }
             activeEditHandler.disable();
             activeEditHandler = null;
         }
         if (activeDeleteHandler) {
+            if (typeof activeDeleteHandler.save === 'function') {
+                activeDeleteHandler.save();
+            }
             activeDeleteHandler.disable();
             activeDeleteHandler = null;
         }
@@ -1468,7 +1472,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isSmallScreen = window.innerWidth < 768;
 
         var formHtml = `
-            <div id="popup-form" style="width: ${isSmallScreen ? '215px' : '240px'}; font-family: sans-serif;">
+            <div id="popup-form" style="width: ${isSmallScreen ? '268px' : '300px'}; font-family: sans-serif;">
                 <h4 style="margin: 0 0 6px 0; color: #2c3e50; font-size: ${isSmallScreen ? '13px' : '15px'};">Nuova Segnalazione</h4>
                 <label style="font-size:11px; font-weight:bold;">Nome:*</label><br><input type="text" id="f-nome" style="width:100%; margin-bottom:5px;" required><br>
                 <label style="font-size:11px; font-weight:bold;">Criticità:*</label><br><textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:5px;" required></textarea><br>
@@ -1501,7 +1505,7 @@ document.addEventListener('DOMContentLoaded', () => {
             autoPan: true,
             autoPanPaddingTopLeft: [12, 68],
             autoPanPaddingBottomRight: [12, 30],
-            maxWidth: isSmallScreen ? 240 : 280
+            maxWidth: isSmallScreen ? 300 : 340
         }).openPopup();
 
         setTimeout(function() {
@@ -1554,7 +1558,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const isOpen = drawPanel.classList.toggle('open');
         const arrow = document.getElementById('draw-panel-arrow');
         if (arrow) arrow.textContent = isOpen ? '▲' : '▼';
-        if (!isOpen) stopActiveDrawModes();
     });
 
     document.getElementById('btn-draw-polygon').addEventListener('click', () => {
@@ -1563,7 +1566,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!wasActive) {
             activeDrawHandler = new L.Draw.Polygon(map, {
                 allowIntersection: true,
-                showArea: true
+                showArea: false,
+                guidelineDistance: 0
             });
             activeDrawHandler.enable();
             document.getElementById('btn-draw-polygon').classList.add('active-tool');
@@ -1595,7 +1599,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 activeEditHandler._enabled = true;
                 activeEditHandler.addHooks();
             }
-            document.getElementById('btn-edit-drawn').classList.add('active-tool');
+            const editBtn = document.getElementById('btn-edit-drawn');
+            editBtn.classList.add('active-tool');
+            editBtn.textContent = '🛠️ Modifica attiva (trascina vertici)';
         } else if (!wasActive && drawnItems.getLayers().length === 0) {
             alert("Disegna prima un punto o un poligono da modificare.");
         }
@@ -1659,6 +1665,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 lastDrawnLayer = l;
             });
         }
+        const editBtn = document.getElementById('btn-edit-drawn');
+        if (editBtn) editBtn.textContent = '🛠️ Modifica area (aggiornata)';
     });
 
     map.on('draw:deleted', () => {
@@ -1671,6 +1679,15 @@ document.addEventListener('DOMContentLoaded', () => {
     map.on(L.Draw.Event.CREATED, function (e) {
         stopActiveDrawModes();
         var layer = e.layer;
+        layer.on('click', function (ev) {
+            if (activeEditHandler || activeDeleteHandler) {
+                L.DomEvent.stopPropagation(ev);
+                return;
+            }
+            L.DomEvent.stopPropagation(ev);
+            lastDrawnLayer = layer;
+            openInfoFormForLayer(layer);
+        });
         drawnItems.addLayer(layer);
         lastDrawnLayer = layer;
     });
@@ -2067,7 +2084,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         bottomPanel.querySelectorAll('input[name="baseMapChoice"]').forEach(radio => {
             radio.onchange = (e) => {
-                autoSwitchedToSatellite = false;
                 if (e.target.value === 'osm') {
                     map.addLayer(layer_OpenStreetMap_4);
                     map.removeLayer(layer_GoogleSatellite_3);
