@@ -983,7 +983,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     map = L.map('map', {
         zoomControl: false,
-        maxZoom: 21,
+        maxZoom: 20,
         minZoom: 4,
         zoomSnap: 0.20,
         zoomDelta: 0.50,
@@ -1133,12 +1133,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     map.createPane('pane_GoogleSatellite_3'); map.getPane('pane_GoogleSatellite_3').style.zIndex = 402;
     var layer_GoogleSatellite_3 = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
-        pane: 'pane_GoogleSatellite_3', minZoom: 1, maxZoom: 21, noWrap: true, keepBuffer: 6, updateWhenIdle: false, updateInterval: 100
+        pane: 'pane_GoogleSatellite_3', minZoom: 1, maxZoom: 20, noWrap: true, keepBuffer: 6, updateWhenIdle: false, updateInterval: 100
     });
 
     map.createPane('pane_OpenStreetMap_4'); map.getPane('pane_OpenStreetMap_4').style.zIndex = 403;
     var layer_OpenStreetMap_4 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        pane: 'pane_OpenStreetMap_4', minZoom: 1, maxZoom: 21, noWrap: true, keepBuffer: 6, updateWhenIdle: false, updateInterval: 100
+        pane: 'pane_OpenStreetMap_4', minZoom: 1, maxZoom: 20, noWrap: true, keepBuffer: 6, updateWhenIdle: false, updateInterval: 100
     });
     map.addLayer(layer_OpenStreetMap_4);
 
