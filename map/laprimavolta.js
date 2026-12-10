@@ -10,19 +10,6 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXCIXZZmxFYL
 const isMobile = window.innerWidth < 768;
 const MIN_ZOOM_VISIBLE = isMobile ? 2 : 13;
 
-function checkZoomVisibility() {
-    if (!map || !Array.isArray(allTavoloLayers)) return;
-    const minZoom = window.innerWidth < 768 ? 2 : MIN_ZOOM_VISIBLE;
-    const shouldShow = map.getZoom() >= minZoom;
-    allTavoloLayers.forEach((layer) => {
-        if (shouldShow) {
-            if (!map.hasLayer(layer)) map.addLayer(layer);
-        } else {
-            if (map.hasLayer(layer)) map.removeLayer(layer);
-        }
-    });
-}
-
 const customStyleTag = document.createElement('style');
 customStyleTag.innerHTML = `
     /* ==================== RESET PER ELIMINARE BORDI BIANCHI ==================== */
@@ -89,7 +76,59 @@ customStyleTag.innerHTML = `
         }
     }
 
-    /* Titolo pannello disegno: chiuso solo matita, aperto anche scritta */
+    * {
+        touch-action: manipulation;
+        box-sizing: border-box;
+    }
+    .leaflet-pane svg path,
+    .leaflet-tile-pane .leaflet-layer {
+        transition: none !important;
+    }
+    .leaflet-control-layers-toggle { width: 44px !important; height: 44px !important; }
+    .leaflet-zoom-animated {
+        transition: none !important;
+    }
+    .leaflet-pane > svg {
+        transition: none !important;
+    }
+    .leaflet-interactive {
+        transition: none !important;
+    }
+   .leaflet-top.leaflet-left .leaflet-control {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+    }
+
+    /* ==================== PANNELLO A SCOMPARSA DISEGNO / MODIFICA (DESTRA, SOTTO LOGO) ==================== */
+    #custom-draw-panel {
+        position: fixed;
+        top: 62px;
+        right: 6px;
+        width: 185px;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        z-index: 2050;
+        padding: 6px 10px;
+        font-family: sans-serif;
+        font-size: 12px;
+        color: #333;
+        transition: width 0.25s ease, padding 0.25s ease;
+    }
+
+    #custom-draw-panel:not(.open) {
+        width: auto !important;
+        padding: 6px 8px;
+    }
+
+    #custom-draw-panel:not(.open) .draw-panel-body {
+        display: none !important;
+    }
+
     .draw-panel-title-wrap {
         display: inline-flex;
         align-items: center;
@@ -116,32 +155,656 @@ customStyleTag.innerHTML = `
         opacity: 1;
     }
 
-    * {
-        touch-action: manipulation;
+    .draw-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+        gap: 6px;
+    }
+
+    #custom-draw-panel.open .draw-panel-header {
+        padding-bottom: 5px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid #e1e1e1;
+    }
+
+    .draw-panel-body {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .draw-tool-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        padding: 6px 8px;
+        background: #f8f9fa;
+        color: #2c3e50;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .draw-tool-btn:hover {
+        background: #eef2f7;
+    }
+
+    .draw-tool-btn.active-tool {
+        background: #2c3e50;
+        color: #ffffff;
+        border-color: #2c3e50;
+    }
+
+    @media (min-width: 768px) {
+        #custom-draw-panel {
+            top: 86px;
+            right: 8px;
+            width: 220px;
+            font-size: 14px;
+        }
+        #custom-draw-panel:not(.open) {
+            width: auto !important;
+        }
+        .draw-tool-btn {
+            font-size: 14px;
+        }
+    }
+
+    /* ==================== STILE MOBILE ==================== */
+    #custom-bottom-panel {
+        position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+        width: 100%; max-width: 1000px; max-height: 225px;
+        background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px);
+        box-shadow: 0 -5px 25px rgba(0,0,0,0.3); transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out;
+        z-index: 2000; padding: 10px 12px; box-sizing: border-box; text-align: left;
+        font-family: sans-serif; font-size: 12px; color: #333;
+        border-top-left-radius: 14px; border-top-right-radius: 14px;
+        border: 1px solid rgba(0,0,0,0.1); display: flex; flex-direction: column;
+    }
+
+    #custom-bottom-panel:not(.open) {
+        max-height: 44px !important;
+        overflow: hidden !important;
+        padding: 10px 12px !important;
+    }
+
+    #custom-bottom-panel:not(.open) .mobile-content-container {
+        display: none !important;
+    }
+
+    .comune-label {
+        background: #ffffff;
+        border: 1px solid #333333;
+        padding: 3px 7px;
+        font-weight: bold;
+        font-size: 10px;
+        text-transform: uppercase;
+        color: #000000;
+        white-space: nowrap;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        text-align: center;
+        display: inline-block;
+        box-sizing: border-box;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+    }
+
+    /* ==================== DESKTOP STYLES ==================== */
+    @media (min-width: 768px) {
+        #custom-bottom-panel {
+            position: fixed;
+            top: 37px;
+            left: 0px;
+            bottom: auto;
+            transform: none;
+            width: 600px !important;
+            height: 260px !important;
+            max-height: 260px !important;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            z-index: 2000;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.1);
+            box-sizing: border-box;
+            transition: max-height 0.3s ease-in-out, width 0.3s ease-in-out, padding 0.3s ease-in-out;
+        }
+
+        #custom-bottom-panel:not(.open) {
+            position: fixed !important;
+            top: 37px !important;
+            left: 0px !important;
+            bottom: auto !important;
+            transform: none !important;
+            width: 200px !important;
+            height: 36px !important;
+            max-height: 36px !important;
+            border-radius: 8px !important;
+            padding: 4px 12px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: #ffffff !important;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15) !important;
+            cursor: pointer !important;
+            overflow: hidden !important;
+        }
+
+        #custom-bottom-panel:not(.open) .panel-main-header {
+            writing-mode: horizontal-tb !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            height: 100% !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            position: relative !important;
+        }
+
+        #custom-bottom-panel:not(.open) .panel-main-header b {
+            font-size: 14px !important;
+            color: #2c3e50 !important;
+            padding: 0 !important;
+            white-space: nowrap;
+        }
+
+        #custom-bottom-panel.open .panel-main-header b {
+            font-size: 14px !important;
+            padding: 0 !important;
+        }
+        #custom-bottom-panel:not(.open) .panel-main-header div {
+            display: flex !important;
+        }
+
+        #custom-bottom-panel .desktop-main-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-grow: 1;
+            height: calc(100% - 30px);
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        #custom-bottom-panel .sub-section-title {
+            font-size: 14px !important;
+        }
+
+        #custom-bottom-panel .sidebar-tab-btn {
+            font-size: 14px !important;
+        }
+
+        #feature-detail-panel {
+            position: fixed !important;
+            top: 297px !important;
+            left: 0px !important;
+            width: 500px !important;
+            min-height: 230px !important;
+            max-height: 230px !important;
+            border-radius: 12px;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: none !important;
+            z-index: 2100;
+            padding: 10px 12px;
+            box-sizing: border-box;
+            font-family: sans-serif;
+            font-size: 14px;
+            color: #333;
+            display: none;
+            flex-direction: column;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+    }
+
+    @media (max-width: 767px) {
+        #feature-detail-panel {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 1000px; height: 225px !important;
+            background: rgba(255, 255, 255, 0.99); backdrop-filter: blur(10px);
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.4); z-index: 2100;
+            padding: 10px 14px; box-sizing: border-box; font-family: sans-serif;
+            font-size: 12px; color: #333; display: none; flex-direction: column;
+            border-top-left-radius: 14px; border-top-right-radius: 14px;
+            border: 1px solid rgba(0,0,0,0.1);
+            overflow-y: auto;
+            overscroll-behavior: none;
+        }
+    }
+
+    #feature-detail-panel.in-integrazione #detail-nav-controls,
+    #feature-detail-panel.in-integrazione #detail-body-content {
+        display: none !important;
+    }
+
+    #feature-detail-panel.in-integrazione {
+        overflow-y: hidden !important;
+    }
+
+    #integrazione-form-box {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+    .int-campo-row {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        margin-bottom: 5px;
+    }
+
+    .int-campo-col {
+        width: 50%;
+        flex: 0 0 50%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .int-campo-col #int-campo {
+        width: 100%;
+        padding: 4px 5px;
+        border: 1px solid #bbb;
+        border-radius: 4px;
+        font-size: 12px;
+        background: #fff;
         box-sizing: border-box;
     }
-    .leaflet-pane svg path,
-    .leaflet-tile-pane .leaflet-layer {
-        transition: none !important;
+
+    .int-attuale-col {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 13px;
+        color: #555;
+        background: #fff;
+        padding: 4px 6px;
+        border-radius: 4px;
+        border: 1px dashed #dcdde1;
+        max-height: 44px;
+        overflow-y: auto;
+        box-sizing: border-box;
+        line-height: 1.25;
     }
-    .leaflet-control-layers-toggle { width: 44px !important; height: 44px !important; }
-    .leaflet-zoom-animated {
-        transition: none !important;
+
+    .int-email-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 0px;
     }
-    .leaflet-pane > svg {
-        transition: none !important;
+
+    .int-email-row #int-email {
+        width: 50% !important;
+        flex: 0 0 50% !important;
+        margin-bottom: 0 !important;
+        box-sizing: border-box;
     }
-    .leaflet-interactive {
-        transition: none !important;
+
+    .int-email-row #int-invia {
+        flex: 1 1 auto !important;
+        white-space: nowrap;
+        box-sizing: border-box;
     }
-    .leaflet-top.leaflet-left .leaflet-control {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        margin: 0 !important;
+
+    #custom-bottom-panel:not(.open) .desktop-main-container { display: none !important; }
+
+    .panel-main-header { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding-bottom: 4px; border-bottom: 1px solid #e1e1e1; margin-bottom: 4px; cursor: pointer; user-select: none; width: 100%; position: relative; z-index: 2005; }
+    #custom-bottom-panel:not(.open) .panel-main-header { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .sub-section-title { font-weight: bold; color: #555; margin-bottom: 3px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .sidebar-tab-btn { background: #f1f2f6; border: 1px solid #dcdde1; border-radius: 4px; padding: 4px 6px; font-size: 11px; cursor: pointer; font-weight: bold; color: #57606f; text-align: left; transition: all 0.2s ease; touch-action: manipulation; }
+    .sidebar-tab-content { display: none; flex-direction: column; flex-grow: 1; overflow: hidden; height: 100%; }
+    .sidebar-tab-content.active { display: flex; }
+
+    .panel-scrollable-grid { flex-grow: 1; overflow-x: auto; overflow-y: hidden; display: flex; gap: 8px; padding-bottom: 4px; align-items: flex-start; overscroll-behavior-x: none; -webkit-overflow-scrolling: touch; }
+    .feature-vertical-column { display: flex; flex-direction: column; gap: 3px; min-width: 140px; flex-shrink: 0; }
+
+    .feature-detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e1e1e1;
+        padding-bottom: 4px;
+        margin-bottom: 4px;
+        flex-shrink: 0;
+    }
+
+    .close-feature-btn {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 22px;
+        height: 22px;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+    }
+
+    .detail-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 2px;
+    }
+
+    .detail-table tr {
+        border-bottom: 1px solid #e1e1e1;
+    }
+
+    .detail-table tr:last-child {
+        border-bottom: 1px solid #e1e1e1;
+    }
+
+    .detail-table th, .detail-table td {
+        padding: 5px 4px;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .detail-table th {
+        width: 30%;
+        color: #555;
+        font-weight: 600;
+        background-color: #f8f9fa;
+        border-right: 1px solid #e1e1e1;
+    }
+
+    .detail-table td {
+        width: 70%;
+        color: #2c3e50;
+    }
+
+    /* Stile per il box di ricerca indirizzi */
+    #search-box-container {
+        position: fixed;
+        top: 0px;
+        left: 110px;
+        height: 36px;
+        box-sizing: border-box;
+        background: white;
+        padding: 4px 8px;
+        border-radius: 6px;
+        box-shadow: none;
+        z-index: 3000;
+        display: none;
+        align-items: center;
+        gap: 5px;
+        font-family: sans-serif;
+    }
+
+    #search-input {
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 5px 8px;
+        font-size: 12px;
+        width: 220px;
+        outline: none;
+    }
+
+    #search-btn-submit {
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        padding: 5px 8px;
+        font-size: 12px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    #search-close {
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        color: #e74c3c;
+        margin-left: 2px;
+    }
+
+    @media (max-width: 480px) {
+        #search-box-container {
+            height: 36px;
+            width: auto;
+            justify-content: space-between;
+        }
+        #search-input {
+            flex-grow: 1;
+            width: auto;
+        }
     }
 `;
 document.head.appendChild(customStyleTag);
+
+const tavoloColors = {
+    'ambiente': '#2ecc71',
+    'cultura': '#e67e22',
+    'spazi pubblici': '#8e44ad',
+    'salute': '#d63031',
+    'servizi urbani': '#0984e3',
+};
+
+function getTavoloColor(tavoloName) {
+    if (!tavoloName) return '#3b71e6';
+    const key = tavoloName.toLowerCase().trim();
+    for (const [k, color] of Object.entries(tavoloColors)) {
+        if (key.includes(k)) return color;
+    }
+    let hash = 0;
+    for (let i = 0; i < tavoloName.length; i++) {
+        hash = tavoloName.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const palette = ['#3b71e6', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22', '#34495e'];
+    return palette[Math.abs(hash) % palette.length];
+}
+
+function highlightFeature(e) {
+    var layer = e.target;
+    if (layer.setStyle) {
+        layer.setStyle({ color: '#ff0000', weight: 2 });
+    }
+    if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge && layer.bringToFront) {
+        layer.bringToFront();
+    }
+}
+
+function resetFeatureStyle(e) {
+    var layer = e.target;
+    if (!layer.feature) return;
+    const prop = layer.feature.properties;
+    const tematica = prop['Tematica'] || 'Altro';
+    const catColor = getTavoloColor(tematica);
+    if (layer.feature.geometry.type === 'Point') {
+        layer.setStyle({ radius: 8.0, opacity: 1, color: 'rgba(35,35,35,1.0)', weight: 1, fill: true, fillOpacity: 1, fillColor: catColor });
+    } else {
+        layer.setStyle({ opacity: 1, color: 'rgba(35,35,35,1.0)', weight: 1.0, fill: true, fillOpacity: 0.6, fillColor: catColor });
+    }
+}
+
+function checkZoomVisibility() {
+    if (!map) return;
+    const currentZoom = map.getZoom();
+
+    if (currentZoom >= MIN_ZOOM_VISIBLE) {
+        allTavoloLayers.forEach(l => {
+            if (!map.hasLayer(l)) map.addLayer(l);
+        });
+    } else {
+        allTavoloLayers.forEach(l => {
+            if (map.hasLayer(l)) map.removeLayer(l);
+        });
+        map.closePopup();
+        if (selectedLayer) {
+            resetFeatureStyle({ target: selectedLayer });
+            selectedLayer = null;
+        }
+    }
+}
+
+function showFeatureDetailsOnly(layer, tavoloName) {
+    if (selectedLayer && selectedLayer !== layer) {
+        resetFeatureStyle({ target: selectedLayer });
+    }
+    selectedLayer = layer;
+    map.closePopup();
+
+    highlightFeature({ target: layer });
+
+    const props = layer.feature.properties;
+    const standardKeys = ['Nome', 'Criticità', 'Proposta', 'Stato proposta', 'Tematica'];
+
+    const extraFields = [];
+    for (const [key, value] of Object.entries(props)) {
+        if (!standardKeys.includes(key) && value !== null && value !== '') {
+            extraFields.push({ key, value });
+        }
+    }
+
+    window.currentDetailSlide = 1;
+    window.currentDetailExtraFields = extraFields;
+    window.currentDetailTableData = { props, tavoloName };
+
+    window.renderDetailSlide();
+}
+
+window.renderDetailSlide = function() {
+    const detailPanel = document.getElementById('feature-detail-panel');
+    if (!detailPanel || !window.currentDetailTableData) return;
+
+    detailPanel.classList.remove('in-integrazione');
+
+    const { props, tavoloName } = window.currentDetailTableData;
+
+    const allFields = [];
+    const mainKeys = ['Nome', 'Criticità', 'Proposta', 'Stato proposta'];
+
+    mainKeys.forEach(k => {
+        const val = props[k];
+        allFields.push({ key: k, value: (val !== null && val !== undefined && val !== '') ? val : 'N/D' });
+    });
+    const tematicaVal = props['Tematica'] || tavoloName;
+    allFields.push({ key: 'Tematica', value: (tematicaVal !== null && tematicaVal !== undefined && tematicaVal !== '') ? tematicaVal : 'N/D' });
+
+    const excludedKeys = [...mainKeys, 'Tematica'];
+    for (const [key, value] of Object.entries(props)) {
+        if (!excludedKeys.includes(key)) {
+            allFields.push({
+                key: key,
+                value: (value !== null && value !== undefined && value !== '') ? value : 'N/D'
+            });
+        }
+    }
+
+    if (allFields.length === 0) return;
+
+    const slides = [];
+    const testFieldsHeight = (fields) => {
+        let testHtml = `<table class="detail-table" style="width:100%;">`;
+        fields.forEach(item => {
+            testHtml += `<tr><th style="width:30%;">${item.key}</th><td style="width:70%; word-break:break-word;">${item.value}</td></tr>`;
+        });
+        testHtml += `</table>`;
+
+        const measureDiv = document.createElement('div');
+        measureDiv.style.cssText = 'position:absolute; visibility:hidden; width:296px; font-family:sans-serif; font-size:13px; box-sizing:border-box;';
+        measureDiv.innerHTML = testHtml;
+        document.body.appendChild(measureDiv);
+        const height = measureDiv.offsetHeight;
+        document.body.removeChild(measureDiv);
+
+        return height;
+    };
+
+    let tempFields = [];
+    for (let i = 0; i < allFields.length; i++) {
+        tempFields.push(allFields[i]);
+        if (testFieldsHeight(tempFields) > 175) {
+            if (tempFields.length > 1) {
+                const lastItem = tempFields.pop();
+                slides.push([...tempFields]);
+                tempFields = [lastItem];
+            } else {
+                slides.push([...tempFields]);
+                tempFields = [];
+            }
+        }
+    }
+    if (tempFields.length > 0) {
+        slides.push(tempFields);
+    }
+
+    const totalPages = slides.length;
+    if (!window.currentDetailSlide || window.currentDetailSlide > totalPages) {
+        window.currentDetailSlide = 1;
+    }
+    const slide = window.currentDetailSlide;
+    const activeSlideFields = slides[slide - 1] || slides[0];
+
+    let contentHtml = `<table class="detail-table">`;
+    activeSlideFields.forEach(item => {
+        contentHtml += `<tr><th>${item.key}</th><td>${item.value}</td></tr>`;
+    });
+    contentHtml += `</table>`;
+
+    let leftArrowStyle = (slide > 1) ? "cursor:pointer; opacity:1;" : "cursor:default; opacity:0.3;";
+    let rightArrowStyle = (slide < totalPages) ? "cursor:pointer; opacity:1;" : "cursor:default; opacity:0.3;";
+
+    let leftAction = (slide > 1) ? `onclick="window.changeDetailSlide(${slide - 1})"` : "";
+    let rightAction = (slide < totalPages) ? `onclick="window.changeDetailSlide(${slide + 1})"` : "";
+
+    let navControls = '';
+    if (totalPages > 1) {
+        navControls = `
+            <div id="detail-nav-controls" style="display:flex; justify-content:center; align-items:center; gap:8px; margin-top:auto; padding-top:2px;">
+                <span ${leftAction} title="Pagina precedente" style="${leftArrowStyle} font-size:12px;">⬅️</span>
+                <span style="font-size:11px; color:#666; font-weight:normal;">${slide}/${totalPages}</span>
+                <span ${rightAction} title="Pagina successiva" style="${rightArrowStyle} font-size:12px;">➡️</span>
+            </div>
+        `;
+    }
+
+    const elementoId = props.ID || (selectedLayer && selectedLayer.feature && selectedLayer.feature.id) || '';
+    const integraBtnHtml = elementoId
+        ? `<button type="button" onclick="window.apriFormIntegrazioneScheda()" style="background:#ffffff; color:#000000; border:1px solid #e74c3c; border-radius:6px; padding:2px 4px; font-size:12px; font-weight:bold; cursor:pointer;">✏️ Partecipa alla mappatura</button>`
+        : '';
+
+    detailPanel.innerHTML = `
+        <div class="feature-detail-header">
+            <b style="font-size:14px; color:#2c3e50;">📋 Dettaglio Elemento</b>
+            <div style="display:flex; align-items:center; gap:6px;">
+                ${integraBtnHtml}
+                <button class="close-feature-btn" onclick="closeFeaturePanel()">✕</button>
+            </div>
+        </div>
+        <div id="detail-body-content" style="flex-grow:1; overflow:auto;">
+            ${contentHtml}
+        </div>
+        ${navControls}
+    `;
+    detailPanel.style.display = 'flex';
+};
+
+window.changeDetailSlide = function(targetSlide) {
+    window.currentDetailSlide = targetSlide;
+    window.renderDetailSlide();
+};
 
 // ==================== INTEGRAZIONE SINGOLA SCHEDA CON SCELTA CAMPO ====================
 const CAMPI_MODIFICABILI = ['Criticità', 'Proposta', 'Stato proposta', 'Allegato'];
@@ -659,7 +1322,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // ==================== PANNELLO A SCOMPARSA LEAFLET.DRAW ====================
+    // ==================== PANNELLO A SCOMPARSA LEAFLET.DRAW (NUOVO POLIGONO / NUOVO PUNTO) ====================
     var drawnItems = new L.FeatureGroup();
     map.addLayer(drawnItems);
 
@@ -668,9 +1331,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const drawPanel = document.createElement('div');
     drawPanel.id = 'custom-draw-panel';
     drawPanel.innerHTML = `
-        <div class="draw-panel-header" id="draw-panel-toggle" aria-expanded="false">
+        <div class="draw-panel-header" id="draw-panel-toggle">
             <span class="draw-panel-title-wrap">
-                <span class="draw-panel-icon" aria-hidden="true">✏️</span>
+                <span>✏️</span>
                 <span class="draw-panel-label">Aggiungi alla mappa</span>
             </span>
             <span id="draw-panel-arrow" style="font-size:11px; font-weight:bold; color:#3498db;">▼</span>
@@ -715,19 +1378,11 @@ document.addEventListener('DOMContentLoaded', () => {
         resetDrawToolButtons();
     }
 
-    function getTargetLayerForInfo() {
-        const layers = drawnItems.getLayers();
-        if (layers.length === 0) return null;
-        if (lastDrawnLayer && drawnItems.hasLayer(lastDrawnLayer)) {
-            return lastDrawnLayer;
-        }
-        return layers[layers.length - 1];
-    }
-
     function openInfoFormForLayer(layer) {
         if (!layer) return;
+        var geojson = layer.toGeoJSON();
 
-        const formHtml = `
+        var formHtml = `
             <div id="popup-form" style="width: 240px; font-family: sans-serif;">
                 <h4 style="margin: 0 0 8px 0; color: #2c3e50;">Nuova Segnalazione</h4>
                 <label style="font-size:11px; font-weight:bold;">Nome:*</label><br><input type="text" id="f-nome" style="width:100%; margin-bottom:5px;" required><br>
@@ -753,7 +1408,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </select><br>
                 <label style="font-size:11px; font-weight:bold;">Tua Email:*</label><br><input type="email" id="f-email" style="width:100%; margin-bottom:10px;" required><br>
                 <label style="font-size:11px; font-weight:bold;">Allegato (Link):</label><br><input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:10px;"><br>
-                <button id="btn-invia-segnalazione" type="button" style="background:#28a745; color:white; border:none; padding:8px 12px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
+                <button id="btn-invia-segnalazione" style="background:#28a745; color:white; border:none; padding:8px 12px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
             </div>
         `;
 
@@ -773,7 +1428,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         quartiere: document.getElementById('f-quartiere').value,
                         email: document.getElementById('f-email').value,
                         allegato: document.getElementById('f-allegato').value,
-                        geometry: currentGeojson.geometry
+                        geometry: (currentGeojson && currentGeojson.geometry) ? currentGeojson.geometry : geojson.geometry
                     };
 
                     if (!payload.nome || !payload.criticita || !payload.email) {
@@ -805,10 +1460,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 300);
     }
 
-    const drawPanelToggle = document.getElementById('draw-panel-toggle');
-    drawPanelToggle.addEventListener('click', () => {
+    document.getElementById('draw-panel-toggle').addEventListener('click', () => {
         const isOpen = drawPanel.classList.toggle('open');
-        drawPanelToggle.setAttribute('aria-expanded', String(isOpen));
         const arrow = document.getElementById('draw-panel-arrow');
         if (arrow) arrow.textContent = isOpen ? '▲' : '▼';
         if (!isOpen) stopActiveDrawModes();
@@ -867,11 +1520,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('btn-insert-info').addEventListener('click', () => {
         stopActiveDrawModes();
-        const targetLayer = getTargetLayerForInfo();
-        if (!targetLayer) {
-            alert("Disegna prima un'area o un punto sulla mappa.");
+        const layers = drawnItems.getLayers();
+        if (layers.length === 0) {
+            alert("Disegna prima un punto o un poligono sulla mappa.");
             return;
         }
+        const targetLayer = (lastDrawnLayer && drawnItems.hasLayer(lastDrawnLayer))
+            ? lastDrawnLayer
+            : layers[layers.length - 1];
         openInfoFormForLayer(targetLayer);
     });
 
@@ -880,6 +1536,14 @@ document.addEventListener('DOMContentLoaded', () => {
         activeEditHandler = null;
         activeDeleteHandler = null;
         resetDrawToolButtons();
+    });
+
+    map.on('draw:edited', (e) => {
+        if (e && e.layers) {
+            e.layers.eachLayer((l) => {
+                lastDrawnLayer = l;
+            });
+        }
     });
 
     map.on('draw:deleted', () => {
