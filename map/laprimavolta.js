@@ -1138,10 +1138,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     map.createPane('pane_OpenStreetMap_4'); map.getPane('pane_OpenStreetMap_4').style.zIndex = 403;
     var layer_OpenStreetMap_4 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        pane: 'pane_OpenStreetMap_4', minZoom: 1, maxZoom: 20, noWrap: true, keepBuffer: 6, updateWhenIdle: false, updateInterval: 100
+        pane: 'pane_OpenStreetMap_4', minZoom: 1, maxZoom: 19, noWrap: true, keepBuffer: 6, updateWhenIdle: false, updateInterval: 100
     });
     map.addLayer(layer_OpenStreetMap_4);
 
+let autoSwitchedToSatellite = false;
+
+    map.on('zoomend', () => {
+        const currentZoom = map.getZoom();
+        const osmRadio = document.querySelector('input[name="baseMapChoice"][value="osm"]');
+        const satRadio = document.querySelector('input[name="baseMapChoice"][value="Satellite"]');
+
+        if (currentZoom > 19) {
+            if (!map.hasLayer(layer_GoogleSatellite_3)) {
+                map.addLayer(layer_GoogleSatellite_3);
+                map.removeLayer(layer_OpenStreetMap_4);
+                autoSwitchedToSatellite = true;
+                if (satRadio) satRadio.checked = true;
+            }
+        } else if (autoSwitchedToSatellite) {
+            if (!map.hasLayer(layer_OpenStreetMap_4)) {
+                map.addLayer(layer_OpenStreetMap_4);
+                map.removeLayer(layer_GoogleSatellite_3);
+                if (osmRadio) osmRadio.checked = true;
+            }
+            autoSwitchedToSatellite = false;
+        }
+    });
     window.atlasCategories = {};
     function registerItem(feature, layer) {
         const tematica = feature.properties['Tematica'] || 'Altro';
@@ -1951,8 +1974,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         bottomPanel.querySelectorAll('input[name="baseMapChoice"]').forEach(radio => {
             radio.onchange = (e) => {
-                if (e.target.value === 'osm') { map.addLayer(layer_OpenStreetMap_4); map.removeLayer(layer_GoogleSatellite_3); }
-                else { map.addLayer(layer_GoogleSatellite_3); map.removeLayer(layer_OpenStreetMap_4); }
+                autoSwitchedToSatellite = false;
+                if (e.target.value === 'osm') {
+                    map.addLayer(layer_OpenStreetMap_4);
+                    map.removeLayer(layer_GoogleSatellite_3);
+                } else {
+                    map.addLayer(layer_GoogleSatellite_3);
+                    map.removeLayer(layer_OpenStreetMap_4);
+                }
             };
         });
 
