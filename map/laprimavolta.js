@@ -119,9 +119,10 @@ customStyleTag.innerHTML = `
         max-height: min(62vh, calc(100dvh - 105px)) !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
-        overscroll-behavior: contain !important;
+        overscroll-behavior: none !important;
+        scroll-behavior: auto !important;
         touch-action: pan-y !important;
-        -webkit-overflow-scrolling: touch !important;
+        -webkit-overflow-scrolling: auto !important;
         margin: 0 !important;
         padding: 0 6px 2px 0 !important;
         box-sizing: border-box !important;
@@ -315,9 +316,10 @@ customStyleTag.innerHTML = `
             max-height: min(42vh, calc(100dvh - 175px)) !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
-            overscroll-behavior: contain !important;
+            overscroll-behavior: none !important;
+            scroll-behavior: auto !important;
             touch-action: pan-y !important;
-            -webkit-overflow-scrolling: touch !important;
+            -webkit-overflow-scrolling: auto !important;
             margin-top: 22px !important;
             padding: 2px 6px 4px 0 !important;
         }
@@ -1784,6 +1786,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        let lastScrollTriggerAt = 0;
+
         function getMaxScrollTop() {
             return Math.max(0, formEl.scrollHeight - formEl.clientHeight);
         }
@@ -1798,18 +1802,35 @@ document.addEventListener('DOMContentLoaded', () => {
             scrollBtnEl.style.display = (maxScroll > 2 && !isAtBottom) ? 'flex' : 'none';
         }
 
-        scrollBtnEl.onclick = function(e) {
-            e.preventDefault();
-            e.stopPropagation();
+        function performScrollStep(e) {
+            if (e) {
+                if (e.cancelable) e.preventDefault();
+                e.stopPropagation();
+            }
+            const now = Date.now();
+            if (now - lastScrollTriggerAt < 250) return;
+            lastScrollTriggerAt = now;
+
             const maxScroll = getMaxScrollTop();
             if (maxScroll <= 0) {
                 updateArrowVisibility();
                 return;
             }
-            const step = Math.max(90, Math.round(formEl.clientHeight * 0.7));
-            formEl.scrollTop = Math.min(maxScroll, formEl.scrollTop + step);
-            updateArrowVisibility();
-        };
+
+            const step = Math.max(95, Math.round(formEl.clientHeight * 0.75));
+            const nextTop = Math.min(maxScroll, formEl.scrollTop + step);
+            formEl.scrollTop = nextTop;
+
+            requestAnimationFrame(() => {
+                formEl.scrollTop = nextTop;
+                updateArrowVisibility();
+            });
+            setTimeout(updateArrowVisibility, 80);
+        }
+
+        scrollBtnEl.addEventListener('pointerdown', performScrollStep, { passive: false });
+        scrollBtnEl.addEventListener('touchstart', performScrollStep, { passive: false });
+        scrollBtnEl.addEventListener('click', performScrollStep, { passive: false });
 
         formEl.addEventListener('scroll', updateArrowVisibility, { passive: true });
         window.addEventListener('resize', updateArrowVisibility, { passive: true });
