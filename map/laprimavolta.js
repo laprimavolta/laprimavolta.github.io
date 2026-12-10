@@ -183,6 +183,11 @@ customStyleTag.innerHTML = `
         pointer-events: none !important;
     }
 
+    .leaflet-draw-tooltip.tooltip-awaiting-move,
+    #map .leaflet-draw-tooltip.tooltip-awaiting-move {
+        opacity: 0 !important;
+    }
+
     .leaflet-draw-tooltip:before,
     .leaflet-error-draw-tooltip,
     .leaflet-draw-tooltip-single {
@@ -1532,13 +1537,28 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function armDesktopTooltipNoFlash() {
+        if (isMobileDevice) return;
+        document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+            el.classList.add('tooltip-awaiting-move');
+        });
+    }
+
+    function revealDesktopTooltipOnMove() {
+        if (isMobileDevice) return;
+        document.querySelectorAll('.leaflet-draw-tooltip.tooltip-awaiting-move').forEach(el => {
+            el.classList.remove('tooltip-awaiting-move');
+        });
+        ensureDesktopTooltipVisible();
+    }
+
     function ensureDesktopTooltipVisible() {
         if (isMobileDevice) return;
         document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => errEl.remove());
         document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
             el.style.setProperty('display', 'block', 'important');
             el.style.setProperty('visibility', 'visible', 'important');
-            el.style.setProperty('opacity', '0.96', 'important');
+            el.style.setProperty('opacity', el.classList.contains('tooltip-awaiting-move') ? '0' : '0.96', 'important');
             el.style.setProperty('z-index', '4000', 'important');
             el.style.setProperty('pointer-events', 'none', 'important');
         });
@@ -1546,6 +1566,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function clearMobileTooltips() {
         document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => errEl.remove());
+        document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+            el.classList.remove('tooltip-awaiting-move');
+        });
         if (isMobileDevice) {
             document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
                 if (el.parentElement === document.body) {
@@ -1636,19 +1659,33 @@ document.addEventListener('DOMContentLoaded', () => {
             requestAnimationFrame(syncMobileDrawTooltip);
             setTimeout(syncMobileDrawTooltip, 60);
         } else {
+            armDesktopTooltipNoFlash();
             ensureDesktopTooltipVisible();
-            requestAnimationFrame(ensureDesktopTooltipVisible);
-            setTimeout(ensureDesktopTooltipVisible, 60);
+            requestAnimationFrame(armDesktopTooltipNoFlash);
+            setTimeout(armDesktopTooltipNoFlash, 60);
         }
     }
 
-    map.on('mousemove draw:drawstart draw:drawvertex draw:editstart draw:editvertex draw:deletestart moveend zoomend', () => {
+    map.on('mousemove', revealDesktopTooltipOnMove);
+
+    map.on('draw:drawstart draw:editstart draw:deletestart', () => {
         if (isMobileDevice) {
             const lockPan = (activeDrawHandler instanceof L.Draw.Polygon) || !!activeEditHandler;
             setMapPanLock(lockPan);
             syncMobileDrawTooltip();
         } else {
+            armDesktopTooltipNoFlash();
             ensureDesktopTooltipVisible();
+        }
+    });
+
+    map.on('draw:drawvertex draw:editvertex moveend zoomend', () => {
+        if (isMobileDevice) {
+            const lockPan = (activeDrawHandler instanceof L.Draw.Polygon) || !!activeEditHandler;
+            setMapPanLock(lockPan);
+            syncMobileDrawTooltip();
+        } else {
+            revealDesktopTooltipOnMove();
         }
     });
 
