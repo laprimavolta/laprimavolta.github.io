@@ -66,6 +66,11 @@ customStyleTag.innerHTML = `
         object-fit: contain;
     }
 
+    /* Rimuove l'apice del popup quando il form è centrato senza puntare a una geometria */
+    .leaflet-popup.no-tip-popup .leaflet-popup-tip-container {
+        display: none !important;
+    }
+
     /* Span di contenimento per mantenere il pannello "aggiungi info" entro la mappa */
     #info-panel-viewport-span {
         display: inline-block;
@@ -111,7 +116,7 @@ customStyleTag.innerHTML = `
     #popup-form {
         width: 290px !important;
         max-width: 100% !important;
-        max-height: min(55vh, calc(100dvh - 135px)) !important;
+        max-height: min(62vh, calc(100dvh - 105px)) !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         overscroll-behavior: none !important;
@@ -160,25 +165,31 @@ customStyleTag.innerHTML = `
     }
 
     .popup-scroll-down-btn {
-        margin-top: 5px !important;
-        width: 100%;
-        padding: 4px 8px;
-        background: #f1f5f9;
-        color: #2c3e50;
-        border: 1px solid #cbd5e1;
-        border-radius: 5px;
-        font-size: 13px !important;
-        font-weight: bold;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        flex-shrink: 0;
+        display: none;
     }
 
-    .popup-scroll-down-btn:hover {
-        background: #e2e8f0;
+    @media (max-width: 767px) {
+        .popup-scroll-down-btn {
+            margin-top: 5px !important;
+            width: 100%;
+            padding: 4px 8px;
+            background: #f1f5f9;
+            color: #2c3e50;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 13px !important;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .popup-scroll-down-btn:hover {
+            background: #e2e8f0;
+        }
     }
 
     /* Tooltip Leaflet.Draw */
@@ -1788,12 +1799,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function initPopupScrollArrow(formEl, scrollBtnEl) {
         if (!formEl || !scrollBtnEl) return;
+        if (window.innerWidth >= 768) {
+            scrollBtnEl.style.display = 'none';
+            return;
+        }
 
         function getMaxScrollTop() {
             return Math.max(0, formEl.scrollHeight - formEl.clientHeight);
         }
 
         function updateArrowVisibility() {
+            if (window.innerWidth >= 768) {
+                scrollBtnEl.style.display = 'none';
+                return;
+            }
             const maxScroll = getMaxScrollTop();
             const isAtBottom = formEl.scrollTop >= maxScroll - 2;
             scrollBtnEl.style.display = (maxScroll > 2 && !isAtBottom) ? 'flex' : 'none';
@@ -1861,10 +1880,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const isSmallScreen = window.innerWidth < 768;
         const mapSize = map.getSize();
         const maxFormWidth = Math.max(210, Math.min(isSmallScreen ? 254 : 290, mapSize.x - 44));
-        const maxFormHeight = Math.max(180, Math.min(isSmallScreen ? Math.round(mapSize.y * 0.46) : Math.round(mapSize.y * 0.55), mapSize.y - 140));
+        const maxFormHeight = Math.max(180, Math.min(isSmallScreen ? Math.round(mapSize.y * 0.46) : Math.round(mapSize.y * 0.62), mapSize.y - 110));
 
         closeDrawPanel();
         map.closePopup();
+
+        const mobileScrollBtnHtml = isSmallScreen
+            ? `<button type="button" id="popup-scroll-down-btn" class="popup-scroll-down-btn" title="Scorri in basso">⬇️ Scorri in basso</button>`
+            : '';
 
         var formHtml = `
             <span id="info-panel-viewport-span">
@@ -1902,7 +1925,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:6px;">
                         <button id="btn-invia-segnalazione" style="background:#28a745; color:white; border:none; padding:7px 10px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
                     </div>
-                    <button type="button" id="popup-scroll-down-btn" class="popup-scroll-down-btn" title="Scorri in basso">⬇️ Scorri in basso</button>
+                    ${mobileScrollBtnHtml}
                 </div>
             </span>
         `;
@@ -1912,6 +1935,7 @@ document.addEventListener('DOMContentLoaded', () => {
             autoPan: false,
             keepInView: false,
             closeOnClick: false,
+            className: 'no-tip-popup',
             maxWidth: Math.max(230, mapSize.x - 24)
         })
             .setLatLng(anchorLatLng)
