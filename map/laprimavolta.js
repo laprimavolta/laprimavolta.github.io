@@ -1558,7 +1558,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeDrawHandler = null;
     let activeEditHandler = null;
     let activeDeleteHandler = null;
-    let isPolygonMapLocked = false;
 
     function isMobileNow() {
         return window.innerWidth < 768;
@@ -1575,46 +1574,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return found;
     }
 
-    function stopMapPanAndTouch(e) {
-        if (!isPolygonMapLocked) return;
-        const target = e.target;
-        if (target && (
-            target.closest('#custom-draw-panel') ||
-            target.closest('#custom-bottom-panel') ||
-            target.closest('#feature-detail-panel') ||
-            target.closest('#search-box-container') ||
-            target.closest('.leaflet-popup')
-        )) {
-            return;
-        }
-        if (e.cancelable) {
-            e.preventDefault();
-        }
-        e.stopPropagation();
-    }
-
-    const mapContainerEl = map.getContainer();
-    if (mapContainerEl) {
-        ['touchmove', 'pointermove'].forEach(evtName => {
-            mapContainerEl.addEventListener(evtName, stopMapPanAndTouch, { passive: false, capture: true });
-        });
-    }
-
     function setPolygonMapLock(locked) {
         if (!map) return;
-        isPolygonMapLocked = !!locked;
         const container = map.getContainer();
         if (locked) {
-            if (map.dragging) map.dragging.disable();
-            if (map.touchZoom) map.touchZoom.disable();
-            if (map.doubleClickZoom) map.doubleClickZoom.disable();
+            if (map.dragging && map.dragging.enabled()) map.dragging.disable();
+            if (map.touchZoom && map.touchZoom.enabled()) map.touchZoom.disable();
+            if (map.doubleClickZoom && map.doubleClickZoom.enabled()) map.doubleClickZoom.disable();
             if (container) {
                 container.style.setProperty('touch-action', 'none', 'important');
             }
         } else {
-            if (map.dragging) map.dragging.enable();
-            if (map.touchZoom) map.touchZoom.enable();
-            if (map.doubleClickZoom) map.doubleClickZoom.enable();
+            if (map.dragging && !map.dragging.enabled()) map.dragging.enable();
+            if (map.touchZoom && !map.touchZoom.enabled()) map.touchZoom.enable();
+            if (map.doubleClickZoom && !map.doubleClickZoom.enabled()) map.doubleClickZoom.enable();
             if (container) {
                 container.style.removeProperty('touch-action');
             }
