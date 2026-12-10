@@ -66,7 +66,7 @@ customStyleTag.innerHTML = `
         object-fit: contain;
     }
 
-    /* Popup form più ampio, leggibile, con font 14px e barra di scorrimento stile Windows */
+    /* Popup form più ampio, leggibile, con font 14px */
     .leaflet-popup-content-wrapper {
         padding: 10px !important;
         max-width: 350px !important;
@@ -122,14 +122,22 @@ customStyleTag.innerHTML = `
         border: 2px solid #e2e8f0 !important;
     }
 
+    /* Barra stile Windows: nascosta su desktop, visibile solo su mobile */
     .win-scrollbar-track {
-        width: 14px;
-        background: #e5e7eb;
-        border: 1px solid #9ca3af;
-        border-radius: 2px;
-        position: relative;
-        flex-shrink: 0;
-        touch-action: none;
+        display: none !important;
+    }
+
+    @media (max-width: 767px) {
+        .win-scrollbar-track {
+            display: block !important;
+            width: 14px;
+            background: #e5e7eb;
+            border: 1px solid #9ca3af;
+            border-radius: 2px;
+            position: relative;
+            flex-shrink: 0;
+            touch-action: none;
+        }
     }
 
     .win-scrollbar-thumb {
@@ -144,19 +152,27 @@ customStyleTag.innerHTML = `
         box-sizing: border-box;
     }
 
-    /* Tooltip centrato al centro della mappa su mobile */
+    /* Tooltip Leaflet.Draw */
     .leaflet-draw-tooltip,
     #map .leaflet-draw-tooltip {
-        background: rgba(30, 41, 59, 0.94) !important;
+        background: rgba(30, 41, 59, 0.95) !important;
         color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
-        visibility: visible !important;
-        opacity: 1 !important;
     }
 
     .leaflet-draw-tooltip:before {
         display: none !important;
+    }
+
+    @media (min-width: 768px) {
+        .leaflet-draw-tooltip {
+            opacity: 0 !important;
+            transition: opacity 0.08s ease;
+        }
+        .leaflet-draw-tooltip.tooltip-ready {
+            opacity: 1 !important;
+        }
     }
 
     @media (max-width: 768px) {
@@ -181,12 +197,15 @@ customStyleTag.innerHTML = `
             bottom: auto !important;
             transform: translate(-50%, -50%) !important;
             pointer-events: none !important;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
             width: max-content !important;
             min-width: 210px !important;
             max-width: 88vw !important;
             white-space: normal !important;
             text-align: center !important;
-            z-index: 3200 !important;
+            z-index: 4000 !important;
             margin: 0 !important;
             font-size: 13px !important;
             line-height: 1.35 !important;
@@ -203,8 +222,8 @@ customStyleTag.innerHTML = `
             max-width: 294px !important;
         }
         #popup-form {
-            width: 258px !important;
-            max-width: 258px !important;
+            width: 254px !important;
+            max-width: 254px !important;
             max-height: 46vh !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
@@ -1441,30 +1460,31 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // Centra il tooltip in verticale e orizzontale su mobile, mantenendo larghezza leggibile
-    function forceCenterTooltip(el) {
-        if (!el || !isMobileDevice) return;
-        el.style.setProperty('position', 'fixed', 'important');
-        el.style.setProperty('left', '50%', 'important');
-        el.style.setProperty('top', '50%', 'important');
-        el.style.setProperty('right', 'auto', 'important');
-        el.style.setProperty('bottom', 'auto', 'important');
-        el.style.setProperty('margin', '0', 'important');
-        el.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
-        el.style.setProperty('width', 'max-content', 'important');
-        el.style.setProperty('min-width', '210px', 'important');
-        el.style.setProperty('max-width', '88vw', 'important');
-        el.style.setProperty('white-space', 'normal', 'important');
-        el.style.setProperty('text-align', 'center', 'important');
-        el.style.setProperty('pointer-events', 'none', 'important');
-        el.style.setProperty('visibility', 'visible', 'important');
-        el.style.setProperty('opacity', '1', 'important');
-        el.style.setProperty('z-index', '3200', 'important');
+    // Su mobile: posizione fissa al centro (50% orizzontale, 50% verticale) e sempre visibile
+    function syncMobileDrawTooltip() {
+        if (!isMobileDevice) return;
+        document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+            if (el.parentElement && el.parentElement.classList.contains('leaflet-draw-tooltip-pane')) {
+                document.body.appendChild(el);
+            }
+            el.style.setProperty('position', 'fixed', 'important');
+            el.style.setProperty('left', '50%', 'important');
+            el.style.setProperty('top', '50%', 'important');
+            el.style.setProperty('right', 'auto', 'important');
+            el.style.setProperty('bottom', 'auto', 'important');
+            el.style.setProperty('margin', '0', 'important');
+            el.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.style.setProperty('display', 'block', 'important');
+            el.style.setProperty('visibility', 'visible', 'important');
+            el.style.setProperty('opacity', '1', 'important');
+            el.style.setProperty('z-index', '4000', 'important');
+        });
     }
 
     if (isMobileDevice) {
         const tooltipObserver = new MutationObserver(() => {
-            document.querySelectorAll('.leaflet-draw-tooltip').forEach(forceCenterTooltip);
+            syncMobileDrawTooltip();
         });
         tooltipObserver.observe(document.body, {
             childList: true,
@@ -1472,6 +1492,25 @@ document.addEventListener('DOMContentLoaded', () => {
             characterData: true,
             attributes: true,
             attributeFilter: ['style', 'class']
+        });
+
+        map.on('draw:drawstart draw:drawvertex', () => {
+            syncMobileDrawTooltip();
+            requestAnimationFrame(syncMobileDrawTooltip);
+            setTimeout(syncMobileDrawTooltip, 60);
+        });
+    } else {
+        // Su desktop: evita il flash iniziale a sinistra prima che il cursore si muova
+        map.on('mousemove', () => {
+            document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+                el.classList.add('tooltip-ready');
+            });
+        });
+
+        map.on('draw:drawstop draw:editstop draw:deletestop', () => {
+            document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+                el.classList.remove('tooltip-ready');
+            });
         });
     }
 
@@ -1546,7 +1585,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function initWinScrollbar(formEl, trackEl, thumbEl) {
-        if (!formEl || !trackEl || !thumbEl) return;
+        if (!formEl || !trackEl || !thumbEl || !isMobileDevice) return;
 
         function syncThumb() {
             const clientH = formEl.clientHeight;
@@ -1626,7 +1665,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         var formHtml = `
             <div class="popup-form-scroll-wrap">
-                <div id="popup-form" style="width: ${isSmallScreen ? '258px' : '290px'}; font-family: sans-serif;">
+                <div id="popup-form" style="width: ${isSmallScreen ? '254px' : '290px'}; font-family: sans-serif;">
                     <h4 style="margin: 0 0 6px 0; color: #2c3e50; font-size: ${isSmallScreen ? '14px' : '15px'};">Nuova Segnalazione</h4>
                     <label style="font-weight:bold;">Nome:*</label><br><input type="text" id="f-nome" style="width:100%; margin-bottom:5px;" required><br>
                     <label style="font-weight:bold;">Criticità:*</label><br><textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:5px;" required></textarea><br>
@@ -1746,7 +1785,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             activeDrawHandler.enable();
             document.getElementById('btn-draw-polygon').classList.add('active-tool');
-            document.querySelectorAll('.leaflet-draw-tooltip').forEach(forceCenterTooltip);
+            syncMobileDrawTooltip();
         }
         closeDrawPanel();
     });
@@ -1758,7 +1797,7 @@ document.addEventListener('DOMContentLoaded', () => {
             activeDrawHandler = new L.Draw.Marker(map);
             activeDrawHandler.enable();
             document.getElementById('btn-draw-marker').classList.add('active-tool');
-            document.querySelectorAll('.leaflet-draw-tooltip').forEach(forceCenterTooltip);
+            syncMobileDrawTooltip();
         }
         closeDrawPanel();
     });
