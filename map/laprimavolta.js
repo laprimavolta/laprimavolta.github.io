@@ -32,6 +32,11 @@ customStyleTag.innerHTML = `
         padding: 0 !important;
     }
 
+    /* Evita fessure/linee tra le tile su mobile */
+    .leaflet-tile-container img {
+        outline: 1px solid transparent;
+    }
+
     /* Stile per il logo sulla mappa */
     .leaflet-top.leaflet-right {
         z-index: 2060 !important;
@@ -61,26 +66,33 @@ customStyleTag.innerHTML = `
         object-fit: contain;
     }
 
-    /* Popup form più ampio, leggibile, con font 14px e barra di scorrimento spessa */
+    /* Popup form più ampio, leggibile, con font 14px e barra di scorrimento stile Windows */
     .leaflet-popup-content-wrapper {
         padding: 10px !important;
-        max-width: 340px !important;
+        max-width: 350px !important;
         border-radius: 8px !important;
     }
 
     .leaflet-popup-content {
         margin: 0 !important;
         width: auto !important;
-        max-width: 320px !important;
+        max-width: 330px !important;
+    }
+
+    .popup-form-scroll-wrap {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        gap: 6px;
     }
 
     #popup-form {
-        width: 300px !important;
+        width: 290px !important;
         max-width: 100% !important;
         max-height: 55vh !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
-        padding-right: 8px !important;
+        padding-right: 6px !important;
         box-sizing: border-box !important;
         font-size: 14px !important;
         scrollbar-width: thick !important;
@@ -108,6 +120,28 @@ customStyleTag.innerHTML = `
         background: #64748b !important;
         border-radius: 6px !important;
         border: 2px solid #e2e8f0 !important;
+    }
+
+    .win-scrollbar-track {
+        width: 14px;
+        background: #e5e7eb;
+        border: 1px solid #9ca3af;
+        border-radius: 2px;
+        position: relative;
+        flex-shrink: 0;
+        touch-action: none;
+    }
+
+    .win-scrollbar-thumb {
+        width: 100%;
+        background: #6b7280;
+        border: 1px solid #374151;
+        border-radius: 2px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        min-height: 28px;
+        box-sizing: border-box;
     }
 
     /* Tooltip centrato al centro della mappa su mobile */
@@ -147,7 +181,9 @@ customStyleTag.innerHTML = `
             bottom: auto !important;
             transform: translate(-50%, -50%) !important;
             pointer-events: none !important;
-            max-width: 84vw !important;
+            width: max-content !important;
+            min-width: 210px !important;
+            max-width: 88vw !important;
             white-space: normal !important;
             text-align: center !important;
             z-index: 3200 !important;
@@ -159,20 +195,20 @@ customStyleTag.innerHTML = `
         }
         .leaflet-popup-content-wrapper {
             padding: 8px !important;
-            max-width: 300px !important;
+            max-width: 310px !important;
         }
         .leaflet-popup-content {
             margin: 0 !important;
             width: auto !important;
-            max-width: 284px !important;
+            max-width: 294px !important;
         }
         #popup-form {
-            width: 268px !important;
-            max-width: 268px !important;
+            width: 258px !important;
+            max-width: 258px !important;
             max-height: 46vh !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
-            padding-right: 8px !important;
+            padding-right: 4px !important;
         }
     }
 
@@ -1095,7 +1131,7 @@ document.addEventListener('DOMContentLoaded', () => {
         zoomControl: false,
         maxZoom: 19,
         minZoom: 4,
-        zoomSnap: 0.20,
+        zoomSnap: 0.50,
         zoomDelta: 0.50,
         wheelDebounceTime: 80,
         wheelPxPerZoomLevel: 120,
@@ -1107,7 +1143,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (window.innerWidth < 768) {
-        map.setView([40.645, 14.805], 11.75, { animate: false });
+        map.setView([40.645, 14.805], 12, { animate: false });
     } else {
         map.fitBounds(initialBounds, { animate: false });
         if (map.getZoom() < 13) {
@@ -1405,31 +1441,37 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // Centra il tooltip in verticale e orizzontale su mobile ogni volta che appare o cambia testo
-    if (isMobileDevice) {
-        function centerMobileTooltips() {
-            document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
-                el.style.position = 'fixed';
-                el.style.left = '50%';
-                el.style.top = '50%';
-                el.style.right = 'auto';
-                el.style.bottom = 'auto';
-                el.style.margin = '0';
-                el.style.transform = 'translate(-50%, -50%)';
-                el.style.pointerEvents = 'none';
-                el.style.visibility = 'visible';
-                el.style.opacity = '1';
-                el.style.zIndex = '3200';
-            });
-        }
+    // Centra il tooltip in verticale e orizzontale su mobile, mantenendo larghezza leggibile
+    function forceCenterTooltip(el) {
+        if (!el || !isMobileDevice) return;
+        el.style.setProperty('position', 'fixed', 'important');
+        el.style.setProperty('left', '50%', 'important');
+        el.style.setProperty('top', '50%', 'important');
+        el.style.setProperty('right', 'auto', 'important');
+        el.style.setProperty('bottom', 'auto', 'important');
+        el.style.setProperty('margin', '0', 'important');
+        el.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+        el.style.setProperty('width', 'max-content', 'important');
+        el.style.setProperty('min-width', '210px', 'important');
+        el.style.setProperty('max-width', '88vw', 'important');
+        el.style.setProperty('white-space', 'normal', 'important');
+        el.style.setProperty('text-align', 'center', 'important');
+        el.style.setProperty('pointer-events', 'none', 'important');
+        el.style.setProperty('visibility', 'visible', 'important');
+        el.style.setProperty('opacity', '1', 'important');
+        el.style.setProperty('z-index', '3200', 'important');
+    }
 
+    if (isMobileDevice) {
         const tooltipObserver = new MutationObserver(() => {
-            centerMobileTooltips();
+            document.querySelectorAll('.leaflet-draw-tooltip').forEach(forceCenterTooltip);
         });
         tooltipObserver.observe(document.body, {
             childList: true,
             subtree: true,
-            characterData: true
+            characterData: true,
+            attributes: true,
+            attributeFilter: ['style', 'class']
         });
     }
 
@@ -1503,38 +1545,117 @@ document.addEventListener('DOMContentLoaded', () => {
         resetDrawToolButtons();
     }
 
+    function initWinScrollbar(formEl, trackEl, thumbEl) {
+        if (!formEl || !trackEl || !thumbEl) return;
+
+        function syncThumb() {
+            const clientH = formEl.clientHeight;
+            const scrollH = formEl.scrollHeight;
+            const trackH = trackEl.clientHeight;
+
+            if (scrollH <= clientH || trackH <= 0) {
+                thumbEl.style.height = trackH + 'px';
+                thumbEl.style.top = '0px';
+                return;
+            }
+
+            const thumbH = Math.max(28, Math.round((clientH / scrollH) * trackH));
+            const maxThumbTop = Math.max(0, trackH - thumbH);
+            const maxScrollTop = Math.max(1, scrollH - clientH);
+            const topPos = Math.round((formEl.scrollTop / maxScrollTop) * maxThumbTop);
+
+            thumbEl.style.height = thumbH + 'px';
+            thumbEl.style.top = Math.min(maxThumbTop, Math.max(0, topPos)) + 'px';
+        }
+
+        formEl.addEventListener('scroll', syncThumb, { passive: true });
+        setTimeout(syncThumb, 60);
+        setTimeout(syncThumb, 260);
+
+        let isDragging = false;
+        let startY = 0;
+        let startScrollTop = 0;
+
+        function onPointerDown(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            isDragging = true;
+            const pt = e.touches ? e.touches[0] : e;
+            startY = pt.clientY;
+            startScrollTop = formEl.scrollTop;
+        }
+
+        function onPointerMove(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            const pt = e.touches ? e.touches[0] : e;
+            const deltaY = pt.clientY - startY;
+            const trackH = trackEl.clientHeight;
+            const thumbH = thumbEl.clientHeight;
+            const maxThumbTop = Math.max(1, trackH - thumbH);
+            const maxScrollTop = Math.max(0, formEl.scrollHeight - formEl.clientHeight);
+            formEl.scrollTop = startScrollTop + (deltaY / maxThumbTop) * maxScrollTop;
+            syncThumb();
+        }
+
+        function onPointerUp() {
+            isDragging = false;
+        }
+
+        thumbEl.addEventListener('mousedown', onPointerDown);
+        thumbEl.addEventListener('touchstart', onPointerDown, { passive: false });
+        window.addEventListener('mousemove', onPointerMove, { passive: false });
+        window.addEventListener('touchmove', onPointerMove, { passive: false });
+        window.addEventListener('mouseup', onPointerUp);
+        window.addEventListener('touchend', onPointerUp);
+
+        trackEl.addEventListener('click', (e) => {
+            if (e.target === thumbEl) return;
+            const rect = trackEl.getBoundingClientRect();
+            const clickY = e.clientY - rect.top;
+            const ratio = Math.min(1, Math.max(0, clickY / rect.height));
+            formEl.scrollTop = ratio * Math.max(0, formEl.scrollHeight - formEl.clientHeight);
+            syncThumb();
+        });
+    }
+
     function openInfoFormForLayer(layer) {
         if (!layer) return;
         var geojson = layer.toGeoJSON();
         const isSmallScreen = window.innerWidth < 768;
 
         var formHtml = `
-            <div id="popup-form" style="width: ${isSmallScreen ? '268px' : '300px'}; font-family: sans-serif;">
-                <h4 style="margin: 0 0 6px 0; color: #2c3e50; font-size: ${isSmallScreen ? '14px' : '15px'};">Nuova Segnalazione</h4>
-                <label style="font-weight:bold;">Nome:*</label><br><input type="text" id="f-nome" style="width:100%; margin-bottom:5px;" required><br>
-                <label style="font-weight:bold;">Criticità:*</label><br><textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:5px;" required></textarea><br>
-                <label style="font-weight:bold;">Proposta:</label><br><textarea id="f-proposta" style="width:100%; height:36px; margin-bottom:5px;"></textarea><br>
-                <label style="font-weight:bold;">Stato proposta:</label><br><input type="text" id="f-statoprop" style="width:100%; margin-bottom:5px;"><br>
-                <label style="font-weight:bold;">Tematica:*</label><br>
-                <select id="f-tematica" style="width:100%; margin-bottom:5px;">
-                    <option value="Spazi pubblici">Spazi pubblici</option>
-                    <option value="Ambiente">Ambiente</option>
-                    <option value="Cultura">Cultura</option>
-                    <option value="Salute">Salute</option>
-                    <option value="Servizi urbani">Servizi urbani</option>
-                </select><br>
-                <label style="font-weight:bold;">Quartiere:*</label><br>
-                <select id="f-quartiere" style="width:100%; margin-bottom:6px;">
-                    <option value="Centro Storico">Centro Storico</option>
-                    <option value="Carmine">Carmine</option>
-                    <option value="Torrione">Torrione</option>
-                    <option value="Pastena">Pastena</option>
-                    <option value="Fratte / Irno">Fratte / Irno</option>
-                    <option value="Altro">Altro</option>
-                </select><br>
-                <label style="font-weight:bold;">Tua Email:*</label><br><input type="email" id="f-email" style="width:100%; margin-bottom:6px;" required><br>
-                <label style="font-weight:bold;">Allegato (Link):</label><br><input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:8px;"><br>
-                <button id="btn-invia-segnalazione" style="background:#28a745; color:white; border:none; padding:7px 10px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
+            <div class="popup-form-scroll-wrap">
+                <div id="popup-form" style="width: ${isSmallScreen ? '258px' : '290px'}; font-family: sans-serif;">
+                    <h4 style="margin: 0 0 6px 0; color: #2c3e50; font-size: ${isSmallScreen ? '14px' : '15px'};">Nuova Segnalazione</h4>
+                    <label style="font-weight:bold;">Nome:*</label><br><input type="text" id="f-nome" style="width:100%; margin-bottom:5px;" required><br>
+                    <label style="font-weight:bold;">Criticità:*</label><br><textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:5px;" required></textarea><br>
+                    <label style="font-weight:bold;">Proposta:</label><br><textarea id="f-proposta" style="width:100%; height:36px; margin-bottom:5px;"></textarea><br>
+                    <label style="font-weight:bold;">Stato proposta:</label><br><input type="text" id="f-statoprop" style="width:100%; margin-bottom:5px;"><br>
+                    <label style="font-weight:bold;">Tematica:*</label><br>
+                    <select id="f-tematica" style="width:100%; margin-bottom:5px;">
+                        <option value="Spazi pubblici">Spazi pubblici</option>
+                        <option value="Ambiente">Ambiente</option>
+                        <option value="Cultura">Cultura</option>
+                        <option value="Salute">Salute</option>
+                        <option value="Servizi urbani">Servizi urbani</option>
+                    </select><br>
+                    <label style="font-weight:bold;">Quartiere:*</label><br>
+                    <select id="f-quartiere" style="width:100%; margin-bottom:6px;">
+                        <option value="Centro Storico">Centro Storico</option>
+                        <option value="Carmine">Carmine</option>
+                        <option value="Torrione">Torrione</option>
+                        <option value="Pastena">Pastena</option>
+                        <option value="Fratte / Irno">Fratte / Irno</option>
+                        <option value="Altro">Altro</option>
+                    </select><br>
+                    <label style="font-weight:bold;">Tua Email:*</label><br><input type="email" id="f-email" style="width:100%; margin-bottom:6px;" required><br>
+                    <label style="font-weight:bold;">Allegato (Link):</label><br><input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:8px;"><br>
+                    <button id="btn-invia-segnalazione" style="background:#28a745; color:white; border:none; padding:7px 10px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
+                </div>
+                <div class="win-scrollbar-track" id="popup-win-track">
+                    <div class="win-scrollbar-thumb" id="popup-win-thumb"></div>
+                </div>
             </div>
         `;
 
@@ -1542,11 +1663,22 @@ document.addEventListener('DOMContentLoaded', () => {
             autoPan: true,
             keepInView: true,
             autoPanPaddingTopLeft: isSmallScreen ? [12, 65] : [12, 130],
-            autoPanPaddingBottomRight: isSmallScreen ? [12, 45] : [12, 40],
-            maxWidth: isSmallScreen ? 300 : 340
+            autoPanPaddingBottomRight: isSmallScreen ? [120, 45] : [12, 40],
+            maxWidth: isSmallScreen ? 310 : 350
         }).openPopup();
 
+        if (isSmallScreen) {
+            setTimeout(() => {
+                map.panBy([85, -15], { animate: true });
+            }, 80);
+        }
+
         setTimeout(function() {
+            const formEl = document.getElementById('popup-form');
+            const trackEl = document.getElementById('popup-win-track');
+            const thumbEl = document.getElementById('popup-win-thumb');
+            initWinScrollbar(formEl, trackEl, thumbEl);
+
             var btnInvia = document.getElementById('btn-invia-segnalazione');
             if (btnInvia) {
                 btnInvia.onclick = function() {
@@ -1602,12 +1734,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const wasActive = activeDrawHandler instanceof L.Draw.Polygon;
         stopActiveDrawModes();
         if (!wasActive) {
+            const touchVertexIcon = L.divIcon({
+                iconSize: new L.Point(22, 22),
+                className: 'leaflet-div-icon leaflet-editing-icon'
+            });
             activeDrawHandler = new L.Draw.Polygon(map, {
                 allowIntersection: true,
-                showArea: false
+                showArea: false,
+                icon: touchVertexIcon,
+                touchIcon: touchVertexIcon
             });
             activeDrawHandler.enable();
             document.getElementById('btn-draw-polygon').classList.add('active-tool');
+            document.querySelectorAll('.leaflet-draw-tooltip').forEach(forceCenterTooltip);
         }
         closeDrawPanel();
     });
@@ -1619,6 +1758,7 @@ document.addEventListener('DOMContentLoaded', () => {
             activeDrawHandler = new L.Draw.Marker(map);
             activeDrawHandler.enable();
             document.getElementById('btn-draw-marker').classList.add('active-tool');
+            document.querySelectorAll('.leaflet-draw-tooltip').forEach(forceCenterTooltip);
         }
         closeDrawPanel();
     });
@@ -2239,7 +2379,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const isMobileDevice = window.innerWidth < 768;
             if (isMobileDevice) {
-                map.setView([40.645, 14.805], 11.75, { animate: true });
+                map.setView([40.645, 14.805], 12, { animate: true });
             } else {
                 map.fitBounds(initialBounds, { animate: true });
             }
