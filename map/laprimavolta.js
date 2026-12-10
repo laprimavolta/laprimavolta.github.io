@@ -66,7 +66,7 @@ customStyleTag.innerHTML = `
         object-fit: contain;
     }
 
-    /* Popup form più ampio, leggibile, con font 14px */
+    /* Popup form più ampio, leggibile, con font 14px e senza rimbalzo */
     .leaflet-popup-content-wrapper {
         padding: 10px !important;
         max-width: 350px !important;
@@ -85,6 +85,7 @@ customStyleTag.innerHTML = `
         flex-direction: column;
         align-items: stretch;
         margin-top: 4px;
+        overscroll-behavior: contain;
     }
 
     #popup-form {
@@ -93,6 +94,8 @@ customStyleTag.innerHTML = `
         max-height: 55vh !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
+        overscroll-behavior: contain !important;
+        -webkit-overflow-scrolling: auto !important;
         padding-right: 6px !important;
         box-sizing: border-box !important;
         font-size: 14px !important;
@@ -227,10 +230,10 @@ customStyleTag.innerHTML = `
             border-radius: 8px !important;
         }
         .leaflet-editing-icon {
-            width: 16px !important;
-            height: 16px !important;
-            margin-left: -8px !important;
-            margin-top: -8px !important;
+            width: 10px !important;
+            height: 10px !important;
+            margin-left: -5px !important;
+            margin-top: -5px !important;
         }
         .leaflet-popup-content-wrapper {
             padding: 8px !important;
@@ -251,6 +254,8 @@ customStyleTag.innerHTML = `
             max-height: 46vh !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
+            overscroll-behavior: contain !important;
+            -webkit-overflow-scrolling: auto !important;
             padding-right: 4px !important;
         }
     }
@@ -1537,22 +1542,31 @@ document.addEventListener('DOMContentLoaded', () => {
         return raw;
     }
 
-    // Su mobile: tooltip fisso durante disegno, modifica o eliminazione
+    // Su mobile: tooltip fisso in alto a sinistra anche dopo spostamenti o pan della mappa
     function syncMobileDrawTooltip() {
         if (!isMobileDevice) return;
-        const hasActiveTool = !!(activeDrawHandler || activeEditHandler || activeDeleteHandler);
+
         document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => {
             errEl.remove();
         });
+
+        const hasActiveTool = !!(activeDrawHandler || activeEditHandler || activeDeleteHandler);
+
         document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
             const cleanText = sanitizeMobileTooltipText(el);
             if (cleanText && el.textContent !== cleanText) {
                 el.textContent = cleanText;
             }
-            if (!hasActiveTool && !cleanText) return;
-            if (el.parentElement && el.parentElement.classList.contains('leaflet-draw-tooltip-pane')) {
+
+            if (!hasActiveTool && !cleanText) {
+                el.style.setProperty('display', 'none', 'important');
+                return;
+            }
+
+            if (el.parentElement !== document.body) {
                 document.body.appendChild(el);
             }
+
             el.style.setProperty('position', 'fixed', 'important');
             el.style.setProperty('left', '16px', 'important');
             el.style.setProperty('top', '68px', 'important');
@@ -1573,18 +1587,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isMobileDevice) return;
         syncMobileDrawTooltip();
         requestAnimationFrame(syncMobileDrawTooltip);
-        setTimeout(syncMobileDrawTooltip, 50);
-        setTimeout(syncMobileDrawTooltip, 180);
-        if (!mobileTooltipInterval) {
-            mobileTooltipInterval = setInterval(() => {
-                if (activeDrawHandler || activeEditHandler || activeDeleteHandler) {
-                    syncMobileDrawTooltip();
-                } else {
-                    clearInterval(mobileTooltipInterval);
-                    mobileTooltipInterval = null;
-                }
-            }, 150);
-        }
+        setTimeout(syncMobileDrawTooltip, 40);
+        setTimeout(syncMobileDrawTooltip, 150);
     }
 
     if (isMobileDevice) {
@@ -1599,21 +1603,19 @@ document.addEventListener('DOMContentLoaded', () => {
             attributeFilter: ['style', 'class']
         });
 
-        map.on('draw:drawstart draw:drawvertex draw:editstart draw:editvertex draw:deletestart', () => {
+        map.on('draw:drawstart draw:drawvertex draw:editstart draw:editvertex draw:deletestart moveend zoomend', () => {
             setMobileMapPanLock(isPolygonEditOrDrawActive());
             startMobileTooltipSync();
         });
+
         map.on('draw:drawstop draw:editstop draw:deletestop', () => {
             setMobileMapPanLock(false);
-            if (mobileTooltipInterval) {
-                clearInterval(mobileTooltipInterval);
-                mobileTooltipInterval = null;
-            }
+            syncMobileDrawTooltip();
         });
+
         document.addEventListener('touchstart', syncMobileDrawTooltip, { passive: true });
         document.addEventListener('touchmove', syncMobileDrawTooltip, { passive: true });
         document.addEventListener('pointerdown', syncMobileDrawTooltip, { passive: true });
-        document.addEventListener('pointermove', syncMobileDrawTooltip, { passive: true });
     } else {
         // Su desktop: evita il flash iniziale a sinistra prima che il cursore si muova
         map.on('mousemove', () => {
@@ -1657,9 +1659,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     L.DomEvent.disableClickPropagation(drawPanel);
     L.DomEvent.disableScrollPropagation(drawPanel);
-    L.DomEvent.on(drawPanel, 'mousewheel touchstart pointerdown', (e) => {
-        L.DomEvent.stopPropagation(e);
-    });
 
     function openDrawPanel() {
         drawPanel.classList.add('open');
@@ -1705,23 +1704,29 @@ document.addEventListener('DOMContentLoaded', () => {
     function initPopupScrollArrow(formEl, scrollBtnEl) {
         if (!formEl || !scrollBtnEl) return;
 
+        function getMaxScrollTop() {
+            return Math.max(0, formEl.scrollHeight - formEl.clientHeight);
+        }
+
         function updateArrowVisibility() {
-            const hasOverflow = formEl.scrollHeight > formEl.clientHeight + 4;
-            const isAtBottom = formEl.scrollTop + formEl.clientHeight >= formEl.scrollHeight - 4;
-            scrollBtnEl.style.display = (hasOverflow && !isAtBottom) ? 'flex' : 'none';
+            const maxScroll = getMaxScrollTop();
+            const isAtBottom = formEl.scrollTop >= maxScroll - 2;
+            scrollBtnEl.style.display = (maxScroll > 2 && !isAtBottom) ? 'flex' : 'none';
         }
 
         scrollBtnEl.onclick = function(e) {
             e.preventDefault();
             e.stopPropagation();
-            const step = Math.max(90, Math.round(formEl.clientHeight * 0.75));
-            formEl.scrollBy({ top: step, behavior: 'smooth' });
-            setTimeout(updateArrowVisibility, 220);
+            const maxScroll = getMaxScrollTop();
+            const nextPos = Math.min(maxScroll, formEl.scrollTop + Math.max(85, Math.round(formEl.clientHeight * 0.7)));
+            formEl.scrollTop = nextPos;
+            updateArrowVisibility();
         };
 
-        formEl.addEventListener('scroll', updateArrowVisibility, { passive: true });
-        setTimeout(updateArrowVisibility, 60);
-        setTimeout(updateArrowVisibility, 250);
+        formEl.onscroll = updateArrowVisibility;
+        updateArrowVisibility();
+        requestAnimationFrame(updateArrowVisibility);
+        setTimeout(updateArrowVisibility, 120);
     }
 
     function openInfoFormForLayer(layer) {
@@ -1777,6 +1782,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(function() {
             const formEl = document.getElementById('popup-form');
             const scrollBtnEl = document.getElementById('popup-scroll-down-btn');
+            if (formEl) formEl.scrollTop = 0;
             initPopupScrollArrow(formEl, scrollBtnEl);
 
             var btnInvia = document.getElementById('btn-invia-segnalazione');
@@ -1825,7 +1831,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 120);
     }
 
-    document.getElementById('draw-panel-toggle').addEventListener('click', () => {
+    document.getElementById('draw-panel-toggle').addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         const isOpen = drawPanel.classList.toggle('open');
         const arrow = document.getElementById('draw-panel-arrow');
         if (arrow) arrow.textContent = isOpen ? '▲' : '▼';
@@ -1836,8 +1844,8 @@ document.addEventListener('DOMContentLoaded', () => {
         stopActiveDrawModes();
         if (!wasActive) {
             const mobileVertexIcon = L.divIcon({
-                iconSize: new L.Point(16, 16),
-                iconAnchor: new L.Point(8, 8),
+                iconSize: new L.Point(10, 10),
+                iconAnchor: new L.Point(5, 5),
                 className: 'leaflet-div-icon leaflet-editing-icon'
             });
             activeDrawHandler = new L.Draw.Polygon(map, {
@@ -1881,8 +1889,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (isMobileDevice) {
                 const mobileEditIcon = L.divIcon({
-                    iconSize: new L.Point(16, 16),
-                    iconAnchor: new L.Point(8, 8),
+                    iconSize: new L.Point(10, 10),
+                    iconAnchor: new L.Point(5, 5),
                     className: 'leaflet-div-icon leaflet-editing-icon'
                 });
                 editOptions.poly = {
