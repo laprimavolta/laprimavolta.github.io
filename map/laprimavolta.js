@@ -1471,7 +1471,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stopActiveDrawModes();
         if (!wasActive) {
             activeDrawHandler = new L.Draw.Polygon(map, {
-                allowIntersection: false,
+                allowIntersection: true,
                 showArea: true
             });
             activeDrawHandler.enable();
