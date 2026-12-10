@@ -82,8 +82,9 @@ customStyleTag.innerHTML = `
     .popup-form-scroll-wrap {
         position: relative;
         display: flex;
-        align-items: stretch;
+        align-items: flex-start; /* non si allunga fino alla X in alto */
         gap: 6px;
+        margin-top: 6px; /* lascia respiro sotto il pulsante di chiusura X del popup */
     }
 
     #popup-form {
@@ -130,7 +131,9 @@ customStyleTag.innerHTML = `
     @media (max-width: 767px) {
         .win-scrollbar-track {
             display: block !important;
-            width: 14px;
+            width: 12px;           /* larghezza barra */
+            height: 140px;         /* altezza fissa della traccia (es. 110px - 160px) */
+            margin-top: 4px;
             background: #e5e7eb;
             border: 1px solid #9ca3af;
             border-radius: 2px;
@@ -139,7 +142,17 @@ customStyleTag.innerHTML = `
             touch-action: none;
         }
     }
-
+@media (max-width: 767px) {
+        #popup-form {
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+        #popup-form::-webkit-scrollbar {
+            width: 0 !important;
+            height: 0 !important;
+            display: none !important;
+        }
+    }
     .win-scrollbar-thumb {
         width: 100%;
         background: #6b7280;
@@ -1637,7 +1650,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const thumbH = Math.max(28, Math.round((clientH / scrollH) * trackH));
+            const thumbH = Math.max(18, Math.round((clientH / scrollH) * trackH));
             const maxThumbTop = Math.max(0, trackH - thumbH);
             const maxScrollTop = Math.max(1, scrollH - clientH);
             const topPos = Math.round((formEl.scrollTop / maxScrollTop) * maxThumbTop);
