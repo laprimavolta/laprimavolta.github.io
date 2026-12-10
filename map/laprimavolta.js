@@ -10,6 +10,19 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXCIXZZmxFYL
 const isMobile = window.innerWidth < 768;
 const MIN_ZOOM_VISIBLE = isMobile ? 2 : 13;
 
+function checkZoomVisibility() {
+    if (!map || !Array.isArray(allTavoloLayers)) return;
+    const minZoom = window.innerWidth < 768 ? 2 : MIN_ZOOM_VISIBLE;
+    const shouldShow = map.getZoom() >= minZoom;
+    allTavoloLayers.forEach((layer) => {
+        if (shouldShow) {
+            if (!map.hasLayer(layer)) map.addLayer(layer);
+        } else {
+            if (map.hasLayer(layer)) map.removeLayer(layer);
+        }
+    });
+}
+
 const customStyleTag = document.createElement('style');
 customStyleTag.innerHTML = `
     /* ==================== RESET PER ELIMINARE BORDI BIANCHI ==================== */
@@ -1444,3 +1457,4 @@ document.addEventListener('DOMContentLoaded', () => {
         L.DomEvent.stopPropagation(e);
     });
 });
+```[cite: 1]
