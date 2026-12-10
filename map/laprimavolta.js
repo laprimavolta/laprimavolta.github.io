@@ -192,10 +192,10 @@ customStyleTag.innerHTML = `
         #map .leaflet-draw-tooltip {
             position: fixed !important;
             left: 50% !important;
-            top: 50% !important;
+            top: 68px !important;
             right: auto !important;
             bottom: auto !important;
-            transform: translate(-50%, -50%) !important;
+            transform: translate(-50%, 0) !important;
             pointer-events: none !important;
             display: block !important;
             visibility: visible !important;
@@ -215,11 +215,15 @@ customStyleTag.innerHTML = `
         .leaflet-popup-content-wrapper {
             padding: 8px !important;
             max-width: 310px !important;
+            transition: none !important;
         }
         .leaflet-popup-content {
             margin: 0 !important;
             width: auto !important;
             max-width: 294px !important;
+        }
+        .leaflet-popup {
+            transition: none !important;
         }
         #popup-form {
             width: 254px !important;
@@ -987,6 +991,7 @@ function escapeHtmlText(str) {
     return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 }
@@ -1408,13 +1413,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         L.drawLocal.draw.handlers.marker = {
             tooltip: {
-                start: 'Tocca al centro della mappa per posizionare il punto.'
+                start: 'Tocca la mappa per posizionare il punto.'
             }
         };
         L.drawLocal.draw.handlers.polygon = {
             error: '',
             tooltip: {
-                start: 'Tocca al centro della mappa per iniziare l’area.',
+                start: 'Tocca la mappa per iniziare l’area.',
                 cont: 'Continua a toccare per aggiungere vertici all’area.',
                 end: 'Tocca il primo punto per chiudere l’area.'
             }
@@ -1443,7 +1448,8 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             L.drawLocal.edit.handlers.edit = {
                 tooltip: {
-                    text: 'Trascina i vertici per modificare.'
+                    text: 'Trascina i vertici per modificare.',
+                    subtext: ''
                 }
             };
             L.drawLocal.edit.handlers.remove = {
@@ -1460,26 +1466,51 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    // Su mobile: posizione fissa al centro (50% orizzontale, 50% verticale) e sempre visibile
+    let activeDrawHandler = null;
+    let activeEditHandler = null;
+    let activeDeleteHandler = null;
+    let mobileTooltipInterval = null;
+
+    // Su mobile: tooltip fisso visibile in alto al centro durante disegno, modifica o eliminazione
     function syncMobileDrawTooltip() {
         if (!isMobileDevice) return;
+        const hasActiveTool = !!(activeDrawHandler || activeEditHandler || activeDeleteHandler);
         document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+            if (!hasActiveTool && !el.textContent.trim()) return;
             if (el.parentElement && el.parentElement.classList.contains('leaflet-draw-tooltip-pane')) {
                 document.body.appendChild(el);
             }
             el.style.setProperty('position', 'fixed', 'important');
             el.style.setProperty('left', '50%', 'important');
-            el.style.setProperty('top', '50%', 'important');
+            el.style.setProperty('top', '68px', 'important');
             el.style.setProperty('right', 'auto', 'important');
             el.style.setProperty('bottom', 'auto', 'important');
             el.style.setProperty('margin', '0', 'important');
-            el.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+            el.style.setProperty('transform', 'translate(-50%, 0)', 'important');
             el.style.setProperty('pointer-events', 'none', 'important');
             el.style.setProperty('display', 'block', 'important');
             el.style.setProperty('visibility', 'visible', 'important');
             el.style.setProperty('opacity', '1', 'important');
             el.style.setProperty('z-index', '4000', 'important');
         });
+    }
+
+    function startMobileTooltipSync() {
+        if (!isMobileDevice) return;
+        syncMobileDrawTooltip();
+        requestAnimationFrame(syncMobileDrawTooltip);
+        setTimeout(syncMobileDrawTooltip, 50);
+        setTimeout(syncMobileDrawTooltip, 180);
+        if (!mobileTooltipInterval) {
+            mobileTooltipInterval = setInterval(() => {
+                if (activeDrawHandler || activeEditHandler || activeDeleteHandler) {
+                    syncMobileDrawTooltip();
+                } else {
+                    clearInterval(mobileTooltipInterval);
+                    mobileTooltipInterval = null;
+                }
+            }, 150);
+        }
     }
 
     if (isMobileDevice) {
@@ -1494,11 +1525,17 @@ document.addEventListener('DOMContentLoaded', () => {
             attributeFilter: ['style', 'class']
         });
 
-        map.on('draw:drawstart draw:drawvertex', () => {
-            syncMobileDrawTooltip();
-            requestAnimationFrame(syncMobileDrawTooltip);
-            setTimeout(syncMobileDrawTooltip, 60);
+        map.on('draw:drawstart draw:drawvertex draw:editstart draw:editvertex draw:deletestart', startMobileTooltipSync);
+        map.on('draw:drawstop draw:editstop draw:deletestop', () => {
+            if (mobileTooltipInterval) {
+                clearInterval(mobileTooltipInterval);
+                mobileTooltipInterval = null;
+            }
         });
+        document.addEventListener('touchstart', syncMobileDrawTooltip, { passive: true });
+        document.addEventListener('touchmove', syncMobileDrawTooltip, { passive: true });
+        document.addEventListener('pointerdown', syncMobileDrawTooltip, { passive: true });
+        document.addEventListener('pointermove', syncMobileDrawTooltip, { passive: true });
     } else {
         // Su desktop: evita il flash iniziale a sinistra prima che il cursore si muova
         map.on('mousemove', () => {
@@ -1546,9 +1583,11 @@ document.addEventListener('DOMContentLoaded', () => {
         L.DomEvent.stopPropagation(e);
     });
 
-    let activeDrawHandler = null;
-    let activeEditHandler = null;
-    let activeDeleteHandler = null;
+    function openDrawPanel() {
+        drawPanel.classList.add('open');
+        const arrow = document.getElementById('draw-panel-arrow');
+        if (arrow) arrow.textContent = '▲';
+    }
 
     function closeDrawPanel() {
         drawPanel.classList.remove('open');
@@ -1702,15 +1741,9 @@ document.addEventListener('DOMContentLoaded', () => {
             autoPan: true,
             keepInView: true,
             autoPanPaddingTopLeft: isSmallScreen ? [12, 65] : [12, 130],
-            autoPanPaddingBottomRight: isSmallScreen ? [120, 45] : [12, 40],
+            autoPanPaddingBottomRight: isSmallScreen ? [12, 45] : [12, 40],
             maxWidth: isSmallScreen ? 310 : 350
         }).openPopup();
-
-        if (isSmallScreen) {
-            setTimeout(() => {
-                map.panBy([85, -15], { animate: true });
-            }, 80);
-        }
 
         setTimeout(function() {
             const formEl = document.getElementById('popup-form');
@@ -1760,7 +1793,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 };
             }
-        }, 250);
+        }, 120);
     }
 
     document.getElementById('draw-panel-toggle').addEventListener('click', () => {
@@ -1785,7 +1818,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             activeDrawHandler.enable();
             document.getElementById('btn-draw-polygon').classList.add('active-tool');
-            syncMobileDrawTooltip();
+            startMobileTooltipSync();
         }
         closeDrawPanel();
     });
@@ -1797,7 +1830,7 @@ document.addEventListener('DOMContentLoaded', () => {
             activeDrawHandler = new L.Draw.Marker(map);
             activeDrawHandler.enable();
             document.getElementById('btn-draw-marker').classList.add('active-tool');
-            syncMobileDrawTooltip();
+            startMobileTooltipSync();
         }
         closeDrawPanel();
     });
@@ -1818,6 +1851,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const editBtn = document.getElementById('btn-edit-drawn');
             editBtn.classList.add('active-tool');
             editBtn.textContent = '🛠️ Modifica attiva (trascina vertici)';
+            startMobileTooltipSync();
         } else if (!wasActive && drawnItems.getLayers().length === 0) {
             alert("Disegna prima un punto o un poligono da modificare.");
         }
@@ -1833,6 +1867,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             activeDeleteHandler.enable();
             document.getElementById('btn-delete-drawn').classList.add('active-tool');
+            startMobileTooltipSync();
         } else if (!wasActive && drawnItems.getLayers().length === 0) {
             alert("Non ci sono geometrie disegnate da eliminare.");
         }
@@ -1841,7 +1876,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('btn-insert-info').addEventListener('click', () => {
         stopActiveDrawModes();
-        closeDrawPanel();
+        openDrawPanel();
 
         const layers = drawnItems.getLayers();
         if (layers.length === 0) {
