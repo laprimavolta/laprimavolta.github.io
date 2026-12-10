@@ -137,7 +137,7 @@ customStyleTag.innerHTML = `
             overflow-y: auto !important;
             overflow-x: hidden !important;
             padding-right: 4px !important;
-            font-size: 12px !important;
+            font-size: 14px !important;
         }
     }
 
