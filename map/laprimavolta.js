@@ -205,7 +205,15 @@ customStyleTag.innerHTML = `
         padding: 6px 10px !important;
         border-radius: 6px !important;
         z-index: 4000 !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 0.96 !important;
         pointer-events: none !important;
+    }
+
+    .leaflet-draw-tooltip.tooltip-awaiting-move,
+    #map .leaflet-draw-tooltip.tooltip-awaiting-move {
+        opacity: 0 !important;
     }
 
     .leaflet-draw-tooltip:before,
@@ -269,17 +277,12 @@ customStyleTag.innerHTML = `
             border-radius: 8px !important;
             opacity: 1 !important;
         }
-        .leaflet-editing-icon,
-        .leaflet-marker-icon {
-            touch-action: none !important;
-        }
         .leaflet-editing-icon {
-            width: 14px !important;
-            height: 14px !important;
-            margin-left: -7px !important;
-            margin-top: -7px !important;
+            width: 16px !important;
+            height: 16px !important;
+            margin-left: -8px !important;
+            margin-top: -8px !important;
             border-radius: 50% !important;
-            touch-action: none !important;
         }
         #info-panel-viewport-span {
             max-width: calc(100vw - 24px);
@@ -1220,6 +1223,8 @@ const initialBounds = [
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
+    const isMobileDevice = window.innerWidth < 768;
+
     const mapEl = document.getElementById('map');
     if (mapEl) {
         mapEl.style.width = window.innerWidth + 'px';
@@ -1467,7 +1472,74 @@ document.addEventListener('DOMContentLoaded', () => {
 
     checkZoomVisibility();
 
-    // ==================== DRAW (DESKTOP INVARIATO + SOLO MOBILE AGGIORNATO) ====================
+    // ==================== TRADUZIONE ITALIANA LEAFLET.DRAW (SOLO POLIGONO E PUNTO) ====================
+    if (window.L && L.drawLocal) {
+        L.drawLocal.draw.toolbar.actions = {
+            title: 'Annulla disegno',
+            text: 'Annulla'
+        };
+        L.drawLocal.draw.toolbar.finish = {
+            title: 'Termina disegno',
+            text: 'Termina'
+        };
+        L.drawLocal.draw.toolbar.undo = {
+            title: 'Elimina ultimo punto',
+            text: 'Elimina ultimo punto'
+        };
+        L.drawLocal.draw.toolbar.buttons = {
+            polygon: 'Disegna un poligono',
+            marker: 'Inserisci un punto'
+        };
+
+        L.drawLocal.draw.handlers.marker = {
+            tooltip: {
+                start: 'Fai clic o tocca la mappa per posizionare il punto.'
+            }
+        };
+        L.drawLocal.draw.handlers.polygon = {
+            error: '',
+            tooltip: {
+                start: 'Fai clic o tocca la mappa per iniziare l’area.',
+                cont: 'Continua a cliccare o toccare per aggiungere vertici.',
+                end: 'Fai clic o tocca il primo punto per chiudere l’area.'
+            }
+        };
+
+        if (L.drawLocal.edit) {
+            L.drawLocal.edit.toolbar.actions = {
+                save: {
+                    title: 'Salva modifiche',
+                    text: 'Salva'
+                },
+                cancel: {
+                    title: 'Annulla modifiche e ripristina',
+                    text: 'Annulla'
+                },
+                clearAll: {
+                    title: 'Elimina tutte le geometrie',
+                    text: 'Elimina tutto'
+                }
+            };
+            L.drawLocal.edit.toolbar.buttons = {
+                edit: 'Modifica geometrie',
+                editDisabled: 'Nessuna geometria da modificare',
+                remove: 'Elimina geometrie',
+                removeDisabled: 'Nessuna geometria da eliminare'
+            };
+            L.drawLocal.edit.handlers.edit = {
+                tooltip: {
+                    text: 'Trascina i vertici per modificare.',
+                    subtext: ''
+                }
+            };
+            L.drawLocal.edit.handlers.remove = {
+                tooltip: {
+                    text: 'Fai clic o tocca una geometria per rimuoverla.'
+                }
+            };
+        }
+    }
+
     if (window.L && L.Draw && L.Draw.Polygon) {
         L.Draw.Polygon.prototype._hasAncestor = function () {
             return false;
@@ -1482,21 +1554,58 @@ document.addEventListener('DOMContentLoaded', () => {
         L.Draw.Feature.prototype._showErrorTooltip = function () {};
     }
 
-    const drawnItems = new L.FeatureGroup();
-    map.addLayer(drawnItems);
-
     let activeDrawHandler = null;
     let activeEditHandler = null;
-    let isDeleteModeActive = false;
-    let lastDrawnLayer = null;
+    let activeDeleteHandler = null;
 
     function isMobileNow() {
         return window.innerWidth < 768;
     }
 
+    function setMapPanLock(locked) {
+        if (!map) return;
+        if (locked) {
+            if (map.dragging) map.dragging.disable();
+            if (map.touchZoom) map.touchZoom.disable();
+            if (map.doubleClickZoom) map.doubleClickZoom.disable();
+        } else {
+            if (map.dragging) map.dragging.enable();
+            if (map.touchZoom) map.touchZoom.enable();
+            if (map.doubleClickZoom) map.doubleClickZoom.enable();
+        }
+    }
+
+    function armDesktopTooltipNoFlash() {
+        if (isMobileNow()) return;
+        document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+            el.classList.add('tooltip-awaiting-move');
+        });
+    }
+
+    function revealDesktopTooltipOnMove() {
+        if (isMobileNow()) return;
+        document.querySelectorAll('.leaflet-draw-tooltip.tooltip-awaiting-move').forEach(el => {
+            el.classList.remove('tooltip-awaiting-move');
+        });
+        ensureDesktopTooltipVisible();
+    }
+
+    function ensureDesktopTooltipVisible() {
+        if (isMobileNow()) return;
+        document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => errEl.remove());
+        document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+            el.style.setProperty('display', 'block', 'important');
+            el.style.setProperty('visibility', 'visible', 'important');
+            el.style.setProperty('opacity', el.classList.contains('tooltip-awaiting-move') ? '0' : '0.96', 'important');
+            el.style.setProperty('z-index', '4000', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+        });
+    }
+
     function clearMobileTooltips() {
         document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => errEl.remove());
         document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+            el.classList.remove('tooltip-awaiting-move');
             if (el.parentElement === document.body) {
                 el.remove();
             } else {
@@ -1505,10 +1614,29 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function sanitizeMobileTooltipText(el) {
+        const raw = (el.textContent || '').trim();
+        if (!raw) return '';
+        const lower = raw.toLowerCase();
+        if (lower.includes('shape edges') || lower.includes('intersect') || lower.includes('error')) {
+            return activeDrawHandler instanceof L.Draw.Polygon
+                ? (L.drawLocal && L.drawLocal.draw && L.drawLocal.draw.handlers && L.drawLocal.draw.handlers.polygon && L.drawLocal.draw.handlers.polygon.tooltip
+                    ? L.drawLocal.draw.handlers.polygon.tooltip.cont
+                    : 'Continua a cliccare o toccare per aggiungere vertici.')
+                : '';
+        }
+        return raw;
+    }
+
     function syncMobileDrawTooltip() {
-        if (!isMobileNow()) return;
+        if (!isMobileNow()) {
+            ensureDesktopTooltipVisible();
+            return;
+        }
+
         document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => errEl.remove());
-        const hasActiveTool = !!(activeDrawHandler || activeEditHandler || isDeleteModeActive);
+
+        const hasActiveTool = !!(activeDrawHandler || activeEditHandler || activeDeleteHandler);
         const allTooltips = Array.from(document.querySelectorAll('.leaflet-draw-tooltip'));
 
         if (!hasActiveTool) {
@@ -1528,6 +1656,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (!activeEl) return;
+
+        const cleanText = sanitizeMobileTooltipText(activeEl);
+        if (cleanText && activeEl.textContent !== cleanText) {
+            activeEl.textContent = cleanText;
+        }
+
         if (activeEl.parentElement !== document.body) {
             document.body.appendChild(activeEl);
         }
@@ -1548,48 +1682,46 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function startTooltipSync() {
-        if (!isMobileNow()) return;
-        syncMobileDrawTooltip();
-        requestAnimationFrame(syncMobileDrawTooltip);
-        setTimeout(syncMobileDrawTooltip, 60);
+        if (isMobileNow()) {
+            syncMobileDrawTooltip();
+            requestAnimationFrame(syncMobileDrawTooltip);
+            setTimeout(syncMobileDrawTooltip, 60);
+        } else {
+            armDesktopTooltipNoFlash();
+            ensureDesktopTooltipVisible();
+            requestAnimationFrame(armDesktopTooltipNoFlash);
+            setTimeout(armDesktopTooltipNoFlash, 60);
+        }
     }
 
-    function unlockMobileEditHandles() {
-        if (!isMobileNow()) return;
-        document.querySelectorAll('.leaflet-editing-icon, .leaflet-marker-icon').forEach(el => {
-            el.style.setProperty('touch-action', 'none', 'important');
-        });
-    }
+    map.on('mousemove', revealDesktopTooltipOnMove);
 
-    const drawControl = new L.Control.Draw({
-        position: 'topright',
-        draw: {
-            polygon: {
-                allowIntersection: true,
-                showArea: false,
-                shapeOptions: {
-                    color: '#2c3e50',
-                    weight: 2,
-                    fillOpacity: 0.35
-                }
-            },
-            marker: true,
-            polyline: false,
-            rectangle: false,
-            circle: false,
-            circlemarker: false
-        },
-        edit: {
-            featureGroup: drawnItems,
-            edit: {
-                selectedPathOptions: {
-                    maintainColor: true
-                }
-            },
-            remove: true
+    map.on('draw:drawstart draw:editstart draw:deletestart', () => {
+        if (isMobileNow()) {
+            const lockPan = (activeDrawHandler instanceof L.Draw.Polygon) || !!activeEditHandler;
+            setMapPanLock(lockPan);
+            syncMobileDrawTooltip();
+        } else {
+            armDesktopTooltipNoFlash();
+            ensureDesktopTooltipVisible();
         }
     });
-    map.addControl(drawControl);
+
+    map.on('draw:drawvertex draw:editvertex moveend zoomend', () => {
+        if (isMobileNow()) {
+            const lockPan = (activeDrawHandler instanceof L.Draw.Polygon) || !!activeEditHandler;
+            setMapPanLock(lockPan);
+            syncMobileDrawTooltip();
+        } else {
+            revealDesktopTooltipOnMove();
+        }
+    });
+
+    // ==================== PANNELLO A SCOMPARSA LEAFLET.DRAW (SOLO POLIGONO E PUNTO) ====================
+    var drawnItems = new L.FeatureGroup();
+    map.addLayer(drawnItems);
+
+    let lastDrawnLayer = null;
 
     const drawPanel = document.createElement('div');
     drawPanel.id = 'custom-draw-panel';
@@ -1630,20 +1762,11 @@ document.addEventListener('DOMContentLoaded', () => {
         drawPanel.querySelectorAll('.draw-tool-btn').forEach(b => b.classList.remove('active-tool'));
         const editBtn = document.getElementById('btn-edit-drawn');
         if (editBtn) editBtn.textContent = '🛠️ Modifica area';
-        const delBtn = document.getElementById('btn-delete-drawn');
-        if (delBtn) delBtn.textContent = '🗑️ Elimina disegno';
     }
 
-    function stopActiveDrawModes(commitEdit = true) {
-        if (activeDrawHandler) {
-            const h = activeDrawHandler;
-            activeDrawHandler = null;
-            if (h._enabled && typeof h.disable === 'function') {
-                h.disable();
-            }
-        }
+    function stopActiveDrawModes(shouldSaveEdit = true) {
         if (activeEditHandler) {
-            if (commitEdit && typeof activeEditHandler.save === 'function') {
+            if (shouldSaveEdit && typeof activeEditHandler.save === 'function') {
                 activeEditHandler.save();
             }
             const h = activeEditHandler;
@@ -1652,20 +1775,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 h.disable();
             }
         }
-        isDeleteModeActive = false;
+        if (activeDrawHandler) {
+            const h = activeDrawHandler;
+            activeDrawHandler = null;
+            if (h._enabled && typeof h.disable === 'function') {
+                h.disable();
+            }
+        }
+        if (activeDeleteHandler) {
+            const h = activeDeleteHandler;
+            activeDeleteHandler = null;
+            if (h._enabled && typeof h.disable === 'function') {
+                h.disable();
+            }
+        }
+        setMapPanLock(false);
         clearMobileTooltips();
         resetDrawToolButtons();
     }
 
-    function syncLastDrawnLayer() {
-        if (lastDrawnLayer && drawnItems.hasLayer(lastDrawnLayer)) return;
-        const layers = drawnItems.getLayers();
-        lastDrawnLayer = layers.length > 0 ? layers[layers.length - 1] : null;
-    }
-
     function initPopupScrollArrow(formEl, scrollBtnEl) {
         if (!formEl || !scrollBtnEl) return;
-        if (window.innerWidth >= 768) {
+        if (!isMobileNow()) {
             scrollBtnEl.style.display = 'none';
             return;
         }
@@ -1675,7 +1806,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function updateArrowVisibility() {
-            if (window.innerWidth >= 768) {
+            if (!isMobileNow()) {
                 scrollBtnEl.style.display = 'none';
                 return;
             }
@@ -1706,10 +1837,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         formEl.addEventListener('scroll', updateArrowVisibility, { passive: true });
         window.addEventListener('resize', updateArrowVisibility, { passive: true });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', updateArrowVisibility, { passive: true });
+        }
 
         updateArrowVisibility();
         requestAnimationFrame(updateArrowVisibility);
         setTimeout(updateArrowVisibility, 120);
+        setTimeout(updateArrowVisibility, 350);
     }
 
     function ensureInfoPanelFitsInMap(formPopup) {
@@ -1720,7 +1855,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const mapRect = mapEl.getBoundingClientRect();
         const popRect = popupEl.getBoundingClientRect();
-        const isSmallScreen = window.innerWidth < 768;
+        const isSmallScreen = isMobileNow();
 
         const padTop = isSmallScreen ? 56 : 44;
         const padBottom = isSmallScreen ? 60 : 24;
@@ -1756,7 +1891,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function openInfoFormForLayer(layer) {
         if (!layer || !map) return;
         var geojson = layer.toGeoJSON();
-        const isSmallScreen = window.innerWidth < 768;
+        const isSmallScreen = isMobileNow();
         const mapSize = map.getSize();
         const maxFormWidth = Math.max(210, Math.min(isSmallScreen ? 254 : 290, mapSize.x - 44));
         const maxFormHeight = Math.max(160, Math.min(isSmallScreen ? Math.round(mapSize.y * 0.44) : Math.round(mapSize.y * 0.62), mapSize.y - 125));
@@ -1871,7 +2006,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         alert("Segnalazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.");
                         drawnItems.removeLayer(layer);
                         if (lastDrawnLayer === layer) lastDrawnLayer = null;
-                        syncLastDrawnLayer();
                     }).catch(function(error) {
                         console.error("Errore:", error);
                         alert("Errore durante l'invio.");
@@ -1896,8 +2030,19 @@ document.addEventListener('DOMContentLoaded', () => {
         stopActiveDrawModes(true);
         closeDrawPanel();
         if (!wasActive) {
-            activeDrawHandler = new L.Draw.Polygon(map, drawControl.options.draw.polygon);
+            const mobileVertexIcon = L.divIcon({
+                iconSize: new L.Point(16, 16),
+                iconAnchor: new L.Point(8, 8),
+                className: 'leaflet-div-icon leaflet-editing-icon'
+            });
+            activeDrawHandler = new L.Draw.Polygon(map, {
+                allowIntersection: true,
+                showArea: false,
+                icon: mobileVertexIcon,
+                touchIcon: mobileVertexIcon
+            });
             activeDrawHandler.enable();
+            setMapPanLock(true);
             document.getElementById('btn-draw-polygon').classList.add('active-tool');
             startTooltipSync();
         }
@@ -1908,7 +2053,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stopActiveDrawModes(true);
         closeDrawPanel();
         if (!wasActive) {
-            activeDrawHandler = new L.Draw.Marker(map, drawControl.options.draw.marker);
+            activeDrawHandler = new L.Draw.Marker(map);
             activeDrawHandler.enable();
             document.getElementById('btn-draw-marker').classList.add('active-tool');
             startTooltipSync();
@@ -1919,86 +2064,95 @@ document.addEventListener('DOMContentLoaded', () => {
         const wasActive = !!activeEditHandler;
         stopActiveDrawModes(true);
         closeDrawPanel();
-        if (!wasActive) {
-            if (drawnItems.getLayers().length === 0) {
-                alert("Disegna prima un punto o un poligono da modificare.");
-                return;
-            }
-            if (L.EditToolbar && L.EditToolbar.Edit) {
-                activeEditHandler = new L.EditToolbar.Edit(map, {
-                    featureGroup: drawnItems,
-                    selectedPathOptions: drawControl.options.edit.edit.selectedPathOptions
-                });
-                activeEditHandler.enable();
-                const editBtn = document.getElementById('btn-edit-drawn');
-                editBtn.classList.add('active-tool');
-                editBtn.textContent = '🛠️ Modifica attiva (clicca per salvare)';
+        if (!wasActive && drawnItems.getLayers().length > 0 && L.EditToolbar && L.EditToolbar.Edit) {
+            const editOptions = {
+                featureGroup: drawnItems,
+                selectedPathOptions: { maintainColor: true }
+            };
 
-                if (isMobileNow()) {
-                    unlockMobileEditHandles();
-                    requestAnimationFrame(unlockMobileEditHandles);
-                    setTimeout(unlockMobileEditHandles, 80);
-                    startTooltipSync();
-                }
+            if (isMobileNow()) {
+                const mobileEditIcon = L.divIcon({
+                    iconSize: new L.Point(16, 16),
+                    iconAnchor: new L.Point(8, 8),
+                    className: 'leaflet-div-icon leaflet-editing-icon'
+                });
+                editOptions.poly = {
+                    icon: mobileEditIcon,
+                    touchIcon: mobileEditIcon
+                };
             }
+
+            activeEditHandler = new L.EditToolbar.Edit(map, editOptions);
+            activeEditHandler.enable();
+            setMapPanLock(true);
+            const editBtn = document.getElementById('btn-edit-drawn');
+            editBtn.classList.add('active-tool');
+            editBtn.textContent = '🛠️ Modifica attiva (tocca per salvare)';
+            startTooltipSync();
+        } else if (!wasActive && drawnItems.getLayers().length === 0) {
+            alert("Disegna prima un punto o un poligono da modificare.");
         }
     });
 
     document.getElementById('btn-delete-drawn').addEventListener('click', () => {
-        const wasActive = isDeleteModeActive;
+        const wasActive = !!activeDeleteHandler;
         stopActiveDrawModes(true);
         closeDrawPanel();
-        if (!wasActive) {
-            if (drawnItems.getLayers().length === 0) {
-                alert("Non ci sono geometrie disegnate da eliminare.");
-                return;
+        if (!wasActive && drawnItems.getLayers().length > 0) {
+            if (L.EditToolbar && L.EditToolbar.Delete) {
+                activeDeleteHandler = new L.EditToolbar.Delete(map, {
+                    featureGroup: drawnItems
+                });
+                activeDeleteHandler.enable();
             }
-            isDeleteModeActive = true;
-            const delBtn = document.getElementById('btn-delete-drawn');
-            delBtn.classList.add('active-tool');
-            delBtn.textContent = '🗑️ Tocca una geometria da eliminare';
+            document.getElementById('btn-delete-drawn').classList.add('active-tool');
             startTooltipSync();
+        } else if (!wasActive && drawnItems.getLayers().length === 0) {
+            alert("Non ci sono geometrie disegnate da eliminare.");
         }
     });
 
     document.getElementById('btn-insert-info').addEventListener('click', () => {
         stopActiveDrawModes(true);
         closeDrawPanel();
-        syncLastDrawnLayer();
 
-        if (!lastDrawnLayer || !drawnItems.hasLayer(lastDrawnLayer)) {
+        const layers = drawnItems.getLayers();
+        if (layers.length === 0) {
             alert("Disegna prima un punto o un poligono sulla mappa.");
             return;
         }
+        const targetLayer = (lastDrawnLayer && drawnItems.hasLayer(lastDrawnLayer))
+            ? lastDrawnLayer
+            : layers[layers.length - 1];
 
-        openInfoFormForLayer(lastDrawnLayer);
-    });
-
-    map.on('draw:drawstart draw:editstart draw:deletestart draw:drawvertex draw:editvertex moveend zoomend', () => {
-        if (isMobileNow()) {
-            unlockMobileEditHandles();
-            startTooltipSync();
-        }
+        openInfoFormForLayer(targetLayer);
     });
 
     map.on('draw:drawstop', () => {
         activeDrawHandler = null;
-        if (!activeEditHandler && !isDeleteModeActive) {
-            clearMobileTooltips();
-            resetDrawToolButtons();
-        } else if (isMobileNow()) {
-            startTooltipSync();
+        if (!activeEditHandler && !activeDeleteHandler) {
+            setMapPanLock(false);
         }
+        clearMobileTooltips();
+        resetDrawToolButtons();
     });
 
     map.on('draw:editstop', () => {
         activeEditHandler = null;
-        if (!activeDrawHandler && !isDeleteModeActive) {
-            clearMobileTooltips();
-            resetDrawToolButtons();
-        } else if (isMobileNow()) {
-            startTooltipSync();
+        if (!activeDrawHandler && !activeDeleteHandler) {
+            setMapPanLock(false);
         }
+        clearMobileTooltips();
+        resetDrawToolButtons();
+    });
+
+    map.on('draw:deletestop', () => {
+        activeDeleteHandler = null;
+        if (!activeDrawHandler && !activeEditHandler) {
+            setMapPanLock(false);
+        }
+        clearMobileTooltips();
+        resetDrawToolButtons();
     });
 
     map.on('draw:edited', (e) => {
@@ -2007,42 +2161,47 @@ document.addEventListener('DOMContentLoaded', () => {
                 lastDrawnLayer = l;
             });
         }
-        syncLastDrawnLayer();
+        if (!activeEditHandler) {
+            setMapPanLock(false);
+        }
+    });
+
+    map.on('draw:deleted', (e) => {
+        if (e && e.layers) {
+            e.layers.eachLayer((l) => {
+                drawnItems.removeLayer(l);
+            });
+        }
+        if (!drawnItems.hasLayer(lastDrawnLayer)) {
+            const remaining = drawnItems.getLayers();
+            lastDrawnLayer = remaining.length > 0 ? remaining[remaining.length - 1] : null;
+        }
+        if (drawnItems.getLayers().length === 0) {
+            stopActiveDrawModes(false);
+        }
     });
 
     map.on(L.Draw.Event.CREATED, function (e) {
-        const layer = e.layer;
+        var layer = e.layer;
         drawnItems.addLayer(layer);
         lastDrawnLayer = layer;
         activeDrawHandler = null;
+        setMapPanLock(false);
         clearMobileTooltips();
         resetDrawToolButtons();
 
         if (layer.unbindPopup) {
             layer.unbindPopup();
         }
-
-        layer.on('click', function (ev) {
-            if (!isDeleteModeActive) return;
-            L.DomEvent.stopPropagation(ev);
-            drawnItems.removeLayer(layer);
-            if (lastDrawnLayer === layer) {
-                lastDrawnLayer = null;
-            }
-            syncLastDrawnLayer();
-            if (drawnItems.getLayers().length === 0) {
-                stopActiveDrawModes(false);
-            }
-        });
+        if (layer.off) {
+            layer.off('click');
+        }
     });
     // =========================================================================================
 
     let searchMarker = null;
 
     map.on('click', () => {
-        if (isMobileNow() && (activeDrawHandler || isDeleteModeActive)) {
-            return;
-        }
         if (selectedLayer) {
             resetFeatureStyle({ target: selectedLayer });
             selectedLayer = null;
