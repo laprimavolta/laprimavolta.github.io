@@ -82,9 +82,9 @@ customStyleTag.innerHTML = `
     .popup-form-scroll-wrap {
         position: relative;
         display: flex;
-        align-items: flex-start;
-        gap: 6px;
-        margin-top: 6px;
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 4px;
     }
 
     #popup-form {
@@ -123,47 +123,25 @@ customStyleTag.innerHTML = `
         border: 2px solid #e2e8f0 !important;
     }
 
-    /* Barra stile Windows: nascosta su desktop, visibile solo su mobile */
-    .win-scrollbar-track {
-        display: none !important;
-    }
-
-    @media (max-width: 767px) {
-        .win-scrollbar-track {
-            display: block !important;
-            width: 12px;
-            height: 140px;
-            margin-top: 4px;
-            background: #e5e7eb;
-            border: 1px solid #9ca3af;
-            border-radius: 2px;
-            position: relative;
-            flex-shrink: 0;
-            touch-action: none;
-        }
-
-        #popup-form {
-            scrollbar-width: none !important;
-            -ms-overflow-style: none !important;
-        }
-
-        #popup-form::-webkit-scrollbar {
-            width: 0 !important;
-            height: 0 !important;
-            display: none !important;
-        }
-    }
-
-    .win-scrollbar-thumb {
+    .popup-scroll-down-btn {
+        margin-top: 6px;
         width: 100%;
-        background: #6b7280;
-        border: 1px solid #374151;
-        border-radius: 2px;
-        position: absolute;
-        top: 0;
-        left: 0;
-        min-height: 18px;
-        box-sizing: border-box;
+        padding: 4px 8px;
+        background: #f1f5f9;
+        color: #2c3e50;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        font-size: 13px !important;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .popup-scroll-down-btn:hover {
+        background: #e2e8f0;
     }
 
     /* Tooltip Leaflet.Draw */
@@ -1197,7 +1175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         zoomControl: false,
         maxZoom: 19,
         minZoom: 4,
-        zoomSnap: 0.50,
+        zoomSnap: 0.20,
         zoomDelta: 0.50,
         wheelDebounceTime: 80,
         wheelPxPerZoomLevel: 120,
@@ -1209,7 +1187,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (window.innerWidth < 768) {
-        map.setView([40.645, 14.805], 12, { animate: false });
+        map.setView([40.645, 14.805], 11.75, { animate: false });
     } else {
         map.fitBounds(initialBounds, { animate: false });
         if (map.getZoom() < 13) {
@@ -1724,78 +1702,26 @@ document.addEventListener('DOMContentLoaded', () => {
         resetDrawToolButtons();
     }
 
-    function initWinScrollbar(formEl, trackEl, thumbEl) {
-        if (!formEl || !trackEl || !thumbEl || !isMobileDevice) return;
+    function initPopupScrollArrow(formEl, scrollBtnEl) {
+        if (!formEl || !scrollBtnEl) return;
 
-        function syncThumb() {
-            const clientH = formEl.clientHeight;
-            const scrollH = formEl.scrollHeight;
-            const trackH = trackEl.clientHeight;
-
-            if (scrollH <= clientH || trackH <= 0) {
-                thumbEl.style.height = trackH + 'px';
-                thumbEl.style.top = '0px';
-                return;
-            }
-
-            const thumbH = Math.max(18, Math.round((clientH / scrollH) * trackH));
-            const maxThumbTop = Math.max(0, trackH - thumbH);
-            const maxScrollTop = Math.max(1, scrollH - clientH);
-            const topPos = Math.round((formEl.scrollTop / maxScrollTop) * maxThumbTop);
-
-            thumbEl.style.height = thumbH + 'px';
-            thumbEl.style.top = Math.min(maxThumbTop, Math.max(0, topPos)) + 'px';
+        function updateArrowVisibility() {
+            const hasOverflow = formEl.scrollHeight > formEl.clientHeight + 4;
+            const isAtBottom = formEl.scrollTop + formEl.clientHeight >= formEl.scrollHeight - 4;
+            scrollBtnEl.style.display = (hasOverflow && !isAtBottom) ? 'flex' : 'none';
         }
 
-        formEl.addEventListener('scroll', syncThumb, { passive: true });
-        setTimeout(syncThumb, 60);
-        setTimeout(syncThumb, 260);
-
-        let isDragging = false;
-        let startY = 0;
-        let startScrollTop = 0;
-
-        function onPointerDown(e) {
+        scrollBtnEl.onclick = function(e) {
             e.preventDefault();
             e.stopPropagation();
-            isDragging = true;
-            const pt = e.touches ? e.touches[0] : e;
-            startY = pt.clientY;
-            startScrollTop = formEl.scrollTop;
-        }
+            const step = Math.max(90, Math.round(formEl.clientHeight * 0.75));
+            formEl.scrollBy({ top: step, behavior: 'smooth' });
+            setTimeout(updateArrowVisibility, 220);
+        };
 
-        function onPointerMove(e) {
-            if (!isDragging) return;
-            e.preventDefault();
-            const pt = e.touches ? e.touches[0] : e;
-            const deltaY = pt.clientY - startY;
-            const trackH = trackEl.clientHeight;
-            const thumbH = thumbEl.clientHeight;
-            const maxThumbTop = Math.max(1, trackH - thumbH);
-            const maxScrollTop = Math.max(0, formEl.scrollHeight - formEl.clientHeight);
-            formEl.scrollTop = startScrollTop + (deltaY / maxThumbTop) * maxScrollTop;
-            syncThumb();
-        }
-
-        function onPointerUp() {
-            isDragging = false;
-        }
-
-        thumbEl.addEventListener('mousedown', onPointerDown);
-        thumbEl.addEventListener('touchstart', onPointerDown, { passive: false });
-        window.addEventListener('mousemove', onPointerMove, { passive: false });
-        window.addEventListener('touchmove', onPointerMove, { passive: false });
-        window.addEventListener('mouseup', onPointerUp);
-        window.addEventListener('touchend', onPointerUp);
-
-        trackEl.addEventListener('click', (e) => {
-            if (e.target === thumbEl) return;
-            const rect = trackEl.getBoundingClientRect();
-            const clickY = e.clientY - rect.top;
-            const ratio = Math.min(1, Math.max(0, clickY / rect.height));
-            formEl.scrollTop = ratio * Math.max(0, formEl.scrollHeight - formEl.clientHeight);
-            syncThumb();
-        });
+        formEl.addEventListener('scroll', updateArrowVisibility, { passive: true });
+        setTimeout(updateArrowVisibility, 60);
+        setTimeout(updateArrowVisibility, 250);
     }
 
     function openInfoFormForLayer(layer) {
@@ -1809,7 +1735,7 @@ document.addEventListener('DOMContentLoaded', () => {
         var formHtml = `
             <div class="popup-form-scroll-wrap">
                 <div id="popup-form" style="width: ${isSmallScreen ? '254px' : '290px'}; font-family: sans-serif;">
-                    <h4 style="margin: 0 0 6px 0; color: #2c3e50; font-size: ${isSmallScreen ? '14px' : '15px'};">Nuova Segnalazione</h4>
+                    <h4 style="margin: 0 0 6px 0; color: #2c3e50; text-align: center; font-size: ${isSmallScreen ? '14px' : '15px'};">Nuova Segnalazione</h4>
                     <label style="font-weight:bold;">Nome:*</label><br><input type="text" id="f-nome" style="width:100%; margin-bottom:5px;" required><br>
                     <label style="font-weight:bold;">Criticità:*</label><br><textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:5px;" required></textarea><br>
                     <label style="font-weight:bold;">Proposta:</label><br><textarea id="f-proposta" style="width:100%; height:36px; margin-bottom:5px;"></textarea><br>
@@ -1835,25 +1761,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     <label style="font-weight:bold;">Allegato (Link):</label><br><input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:8px;"><br>
                     <button id="btn-invia-segnalazione" style="background:#28a745; color:white; border:none; padding:7px 10px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
                 </div>
-                <div class="win-scrollbar-track" id="popup-win-track">
-                    <div class="win-scrollbar-thumb" id="popup-win-thumb"></div>
-                </div>
+                <button type="button" id="popup-scroll-down-btn" class="popup-scroll-down-btn" title="Scorri in basso">⬇️ Scorri in basso</button>
             </div>
         `;
 
+        // Margine destro maggiore così la "x" di chiusura resta lontana dal pulsante/pannello in alto a destra
         layer.bindPopup(formHtml, {
             autoPan: true,
             keepInView: true,
-            autoPanPaddingTopLeft: isSmallScreen ? [12, 65] : [12, 130],
-            autoPanPaddingBottomRight: isSmallScreen ? [12, 45] : [12, 40],
+            autoPanPaddingTopLeft: isSmallScreen ? [16, 65] : [20, 120],
+            autoPanPaddingBottomRight: isSmallScreen ? [95, 50] : [130, 50],
             maxWidth: isSmallScreen ? 310 : 350
         }).openPopup();
 
         setTimeout(function() {
             const formEl = document.getElementById('popup-form');
-            const trackEl = document.getElementById('popup-win-track');
-            const thumbEl = document.getElementById('popup-win-thumb');
-            initWinScrollbar(formEl, trackEl, thumbEl);
+            const scrollBtnEl = document.getElementById('popup-scroll-down-btn');
+            initPopupScrollArrow(formEl, scrollBtnEl);
 
             var btnInvia = document.getElementById('btn-invia-segnalazione');
             if (btnInvia) {
@@ -1949,19 +1873,25 @@ document.addEventListener('DOMContentLoaded', () => {
         stopActiveDrawModes();
         if (!wasActive && drawnItems.getLayers().length > 0 && L.EditToolbar && L.EditToolbar.Edit) {
             map.invalidateSize({ animate: false });
-            const mobileEditIcon = L.divIcon({
-                iconSize: new L.Point(16, 16),
-                iconAnchor: new L.Point(8, 8),
-                className: 'leaflet-div-icon leaflet-editing-icon'
-            });
-            activeEditHandler = new L.EditToolbar.Edit(map, {
+
+            const editOptions = {
                 featureGroup: drawnItems,
-                selectedPathOptions: { maintainColor: true },
-                poly: {
-                    icon: isMobileDevice ? mobileEditIcon : undefined,
+                selectedPathOptions: { maintainColor: true }
+            };
+
+            if (isMobileDevice) {
+                const mobileEditIcon = L.divIcon({
+                    iconSize: new L.Point(16, 16),
+                    iconAnchor: new L.Point(8, 8),
+                    className: 'leaflet-div-icon leaflet-editing-icon'
+                });
+                editOptions.poly = {
+                    icon: mobileEditIcon,
                     touchIcon: mobileEditIcon
-                }
-            });
+                };
+            }
+
+            activeEditHandler = new L.EditToolbar.Edit(map, editOptions);
             activeEditHandler.enable();
             if (!activeEditHandler._enabled && typeof activeEditHandler.addHooks === 'function') {
                 activeEditHandler._enabled = true;
@@ -2593,7 +2523,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const isMobileDevice = window.innerWidth < 768;
             if (isMobileDevice) {
-                map.setView([40.645, 14.805], 12, { animate: true });
+                map.setView([40.645, 14.805], 11.75, { animate: true });
             } else {
                 map.fitBounds(initialBounds, { animate: true });
             }
