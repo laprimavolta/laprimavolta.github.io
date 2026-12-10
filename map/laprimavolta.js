@@ -32,15 +32,6 @@ customStyleTag.innerHTML = `
         padding: 0 !important;
     }
 
-    /* Nasconde eventuali linee guida o righe nere temporanee di Leaflet.Draw */
-    .leaflet-draw-guide-dash,
-    .leaflet-draw-intersection-mark,
-    .leaflet-pane.leaflet-overlay-pane svg path.leaflet-draw-guide {
-        display: none !important;
-        opacity: 0 !important;
-        stroke: none !important;
-    }
-
     /* Stile per il logo sulla mappa */
     .leaflet-top.leaflet-right {
         z-index: 2060 !important;
@@ -70,7 +61,7 @@ customStyleTag.innerHTML = `
         object-fit: contain;
     }
 
-    /* Popup form più ampio e leggibile */
+    /* Popup form più ampio, leggibile, con font 14px e barra di scorrimento spessa */
     .leaflet-popup-content-wrapper {
         padding: 10px !important;
         max-width: 340px !important;
@@ -86,7 +77,52 @@ customStyleTag.innerHTML = `
     #popup-form {
         width: 300px !important;
         max-width: 100% !important;
+        max-height: 55vh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding-right: 8px !important;
         box-sizing: border-box !important;
+        font-size: 14px !important;
+        scrollbar-width: thick !important;
+        scrollbar-color: #64748b #e2e8f0 !important;
+    }
+
+    #popup-form label,
+    #popup-form input,
+    #popup-form textarea,
+    #popup-form select,
+    #popup-form button {
+        font-size: 14px !important;
+    }
+
+    #popup-form::-webkit-scrollbar {
+        width: 12px !important;
+    }
+
+    #popup-form::-webkit-scrollbar-track {
+        background: #e2e8f0 !important;
+        border-radius: 6px !important;
+    }
+
+    #popup-form::-webkit-scrollbar-thumb {
+        background: #64748b !important;
+        border-radius: 6px !important;
+        border: 2px solid #e2e8f0 !important;
+    }
+
+    /* Tooltip centrato al centro della mappa su mobile */
+    .leaflet-draw-tooltip,
+    #map .leaflet-draw-tooltip {
+        background: rgba(30, 41, 59, 0.94) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .leaflet-draw-tooltip:before {
+        display: none !important;
     }
 
     @media (max-width: 768px) {
@@ -111,15 +147,15 @@ customStyleTag.innerHTML = `
             bottom: auto !important;
             transform: translate(-50%, -50%) !important;
             pointer-events: none !important;
-            max-width: 86vw !important;
+            max-width: 84vw !important;
             white-space: normal !important;
             text-align: center !important;
             z-index: 3200 !important;
             margin: 0 !important;
-            font-size: 12px !important;
-            line-height: 1.3 !important;
-            padding: 6px 10px !important;
-            border-radius: 6px !important;
+            font-size: 13px !important;
+            line-height: 1.35 !important;
+            padding: 8px 12px !important;
+            border-radius: 8px !important;
         }
         .leaflet-popup-content-wrapper {
             padding: 8px !important;
@@ -133,11 +169,10 @@ customStyleTag.innerHTML = `
         #popup-form {
             width: 268px !important;
             max-width: 268px !important;
-            max-height: 52vh !important;
+            max-height: 46vh !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
-            padding-right: 4px !important;
-            font-size: 14px !important;
+            padding-right: 8px !important;
         }
     }
 
@@ -202,7 +237,8 @@ customStyleTag.innerHTML = `
         font-weight: bold;
         transition: gap 0.2s ease;
     }
-.draw-panel-pencil {
+
+    .draw-panel-pencil {
         font-size: 18px !important;
         line-height: 1 !important;
         display: inline-flex;
@@ -1317,15 +1353,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         L.drawLocal.draw.handlers.marker = {
             tooltip: {
-                start: 'Clicca sulla mappa per posizionare il punto.'
+                start: 'Tocca al centro della mappa per posizionare il punto.'
             }
         };
         L.drawLocal.draw.handlers.polygon = {
             error: '',
             tooltip: {
-                start: 'Clicca sul primo punto per iniziare a disegnare l’area.',
-                cont: 'Continua a cliccare per aggiungere vertici all’area.',
-                end: 'Clicca sul primo punto per chiudere l’area.'
+                start: 'Tocca al centro della mappa per iniziare l’area.',
+                cont: 'Continua a toccare per aggiungere vertici all’area.',
+                end: 'Tocca il primo punto per chiudere l’area.'
             }
         };
 
@@ -1352,34 +1388,24 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             L.drawLocal.edit.handlers.edit = {
                 tooltip: {
-                    text: 'Trascina i vertici o i punti per modificare.'
+                    text: 'Trascina i vertici per modificare.'
                 }
             };
             L.drawLocal.edit.handlers.remove = {
                 tooltip: {
-                    text: 'Clicca su una geometria per rimuoverla.'
+                    text: 'Tocca una geometria per rimuoverla.'
                 }
             };
         }
     }
 
-    // Evita falsi positivi di auto-intersezione sui poligoni e rimuove linee guida verticali/intersezione
     if (window.L && L.Draw && L.Draw.Polygon) {
         L.Draw.Polygon.prototype._hasAncestor = function () {
             return false;
         };
-        if (typeof L.Draw.Polygon.prototype._createGuide === 'function') {
-            L.Draw.Polygon.prototype._createGuide = function () {};
-        }
-        if (typeof L.Draw.Polygon.prototype._updateGuide === 'function') {
-            L.Draw.Polygon.prototype._updateGuide = function () {};
-        }
-        if (typeof L.Draw.Polygon.prototype._clearGuides === 'function') {
-            L.Draw.Polygon.prototype._clearGuides = function () {};
-        }
     }
 
-    // Centra il tooltip su mobile anche in senso verticale ogni volta che appare o cambia testo
+    // Centra il tooltip in verticale e orizzontale su mobile ogni volta che appare o cambia testo
     if (isMobileDevice) {
         function centerMobileTooltips() {
             document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
@@ -1391,6 +1417,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 el.style.margin = '0';
                 el.style.transform = 'translate(-50%, -50%)';
                 el.style.pointerEvents = 'none';
+                el.style.visibility = 'visible';
+                el.style.opacity = '1';
                 el.style.zIndex = '3200';
             });
         }
@@ -1405,7 +1433,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ==================== PANNELLO A SCOMPARSA LEAFLET.DRAW (SOLO NUOVO POLIGONO / NUOVO PUNTO) ====================
+    // ==================== PANNELLO A SCOMPARSA LEAFLET.DRAW (SOLO POLIGONO E PUNTO) ====================
     var drawnItems = new L.FeatureGroup();
     map.addLayer(drawnItems);
 
@@ -1413,7 +1441,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const drawPanel = document.createElement('div');
     drawPanel.id = 'custom-draw-panel';
-  drawPanel.innerHTML = `
+    drawPanel.innerHTML = `
         <div class="draw-panel-header" id="draw-panel-toggle">
             <span class="draw-panel-title-wrap">
                 <span class="draw-panel-pencil">✏️</span>
@@ -1424,7 +1452,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="draw-panel-body">
             <button type="button" class="draw-tool-btn" id="btn-draw-polygon">⬟ Nuova area/edificio</button>
             <button type="button" class="draw-tool-btn" id="btn-draw-marker">📍 Nuovo punto</button>
-            <button type="button" class="draw-tool-btn" id="btn-edit-drawn">🛠️ Modifica area/punto</button>
+            <button type="button" class="draw-tool-btn" id="btn-edit-drawn">🛠️ Modifica area</button>
             <button type="button" class="draw-tool-btn" id="btn-delete-drawn">🗑️ Elimina disegno</button>
             <button type="button" class="draw-tool-btn" id="btn-insert-info">📝 Inserisci info</button>
         </div>
@@ -1482,12 +1510,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         var formHtml = `
             <div id="popup-form" style="width: ${isSmallScreen ? '268px' : '300px'}; font-family: sans-serif;">
-                <h4 style="margin: 0 0 6px 0; color: #2c3e50; font-size: ${isSmallScreen ? '13px' : '15px'};">Nuova Segnalazione</h4>
-                <label style="font-size:11px; font-weight:bold;">Nome:*</label><br><input type="text" id="f-nome" style="width:100%; margin-bottom:5px;" required><br>
-                <label style="font-size:11px; font-weight:bold;">Criticità:*</label><br><textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:5px;" required></textarea><br>
-                <label style="font-size:11px; font-weight:bold;">Proposta:</label><br><textarea id="f-proposta" style="width:100%; height:36px; margin-bottom:5px;"></textarea><br>
-                <label style="font-size:11px; font-weight:bold;">Stato proposta:</label><br><input type="text" id="f-statoprop" style="width:100%; margin-bottom:5px;"><br>
-                <label style="font-size:11px; font-weight:bold;">Tematica:*</label><br>
+                <h4 style="margin: 0 0 6px 0; color: #2c3e50; font-size: ${isSmallScreen ? '14px' : '15px'};">Nuova Segnalazione</h4>
+                <label style="font-weight:bold;">Nome:*</label><br><input type="text" id="f-nome" style="width:100%; margin-bottom:5px;" required><br>
+                <label style="font-weight:bold;">Criticità:*</label><br><textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:5px;" required></textarea><br>
+                <label style="font-weight:bold;">Proposta:</label><br><textarea id="f-proposta" style="width:100%; height:36px; margin-bottom:5px;"></textarea><br>
+                <label style="font-weight:bold;">Stato proposta:</label><br><input type="text" id="f-statoprop" style="width:100%; margin-bottom:5px;"><br>
+                <label style="font-weight:bold;">Tematica:*</label><br>
                 <select id="f-tematica" style="width:100%; margin-bottom:5px;">
                     <option value="Spazi pubblici">Spazi pubblici</option>
                     <option value="Ambiente">Ambiente</option>
@@ -1495,7 +1523,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <option value="Salute">Salute</option>
                     <option value="Servizi urbani">Servizi urbani</option>
                 </select><br>
-                <label style="font-size:11px; font-weight:bold;">Quartiere:*</label><br>
+                <label style="font-weight:bold;">Quartiere:*</label><br>
                 <select id="f-quartiere" style="width:100%; margin-bottom:6px;">
                     <option value="Centro Storico">Centro Storico</option>
                     <option value="Carmine">Carmine</option>
@@ -1504,16 +1532,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     <option value="Fratte / Irno">Fratte / Irno</option>
                     <option value="Altro">Altro</option>
                 </select><br>
-                <label style="font-size:11px; font-weight:bold;">Tua Email:*</label><br><input type="email" id="f-email" style="width:100%; margin-bottom:6px;" required><br>
-                <label style="font-size:11px; font-weight:bold;">Allegato (Link):</label><br><input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:8px;"><br>
+                <label style="font-weight:bold;">Tua Email:*</label><br><input type="email" id="f-email" style="width:100%; margin-bottom:6px;" required><br>
+                <label style="font-weight:bold;">Allegato (Link):</label><br><input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:8px;"><br>
                 <button id="btn-invia-segnalazione" style="background:#28a745; color:white; border:none; padding:7px 10px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
             </div>
         `;
 
         layer.bindPopup(formHtml, {
             autoPan: true,
-            autoPanPaddingTopLeft: [12, 68],
-            autoPanPaddingBottomRight: [12, 30],
+            keepInView: true,
+            autoPanPaddingTopLeft: isSmallScreen ? [12, 65] : [12, 130],
+            autoPanPaddingBottomRight: isSmallScreen ? [12, 45] : [12, 40],
             maxWidth: isSmallScreen ? 300 : 340
         }).openPopup();
 
@@ -1575,8 +1604,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!wasActive) {
             activeDrawHandler = new L.Draw.Polygon(map, {
                 allowIntersection: true,
-                showArea: false,
-                guidelineDistance: 0
+                showArea: false
             });
             activeDrawHandler.enable();
             document.getElementById('btn-draw-polygon').classList.add('active-tool');
@@ -1645,20 +1673,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ? lastDrawnLayer
             : layers[layers.length - 1];
 
-        map.invalidateSize({ animate: false });
         openInfoFormForLayer(targetLayer);
-
-        const anchor = typeof targetLayer.getLatLng === 'function'
-            ? targetLayer.getLatLng()
-            : (typeof targetLayer.getBounds === 'function' ? targetLayer.getBounds().getCenter() : null);
-
-        if (anchor) {
-            map.setView(anchor, map.getZoom(), { animate: true });
-            setTimeout(() => {
-                closeDrawPanel();
-                map.panBy([0, -55], { animate: true });
-            }, 120);
-        }
     });
 
     map.on('draw:drawstop draw:editstop draw:deletestop', () => {
@@ -1688,15 +1703,6 @@ document.addEventListener('DOMContentLoaded', () => {
     map.on(L.Draw.Event.CREATED, function (e) {
         stopActiveDrawModes();
         var layer = e.layer;
-        layer.on('click', function (ev) {
-            if (activeEditHandler || activeDeleteHandler) {
-                L.DomEvent.stopPropagation(ev);
-                return;
-            }
-            L.DomEvent.stopPropagation(ev);
-            lastDrawnLayer = layer;
-            openInfoFormForLayer(layer);
-        });
         drawnItems.addLayer(layer);
         lastDrawnLayer = layer;
     });
