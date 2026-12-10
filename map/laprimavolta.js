@@ -74,6 +74,17 @@ customStyleTag.innerHTML = `
         #custom-draw-panel {
             top: 56px !important;
         }
+        #map .leaflet-draw-tooltip {
+            position: fixed !important;
+            left: 50% !important;
+            top: 38% !important;
+            transform: translate(-50%, -50%) !important;
+            pointer-events: none !important;
+            max-width: 85vw !important;
+            white-space: normal !important;
+            text-align: center !important;
+            z-index: 3050 !important;
+        }
     }
 
     * {
@@ -973,7 +984,7 @@ const initialBounds = [
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
-    const isMobileDevice = window.innerWidth < 768;
+    const isMobileDevice = window.innerWidth < 768 || ('ontouchstart' in window);
 
     const mapEl = document.getElementById('map');
     if (mapEl) {
@@ -996,7 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
         attributionControl: false
     });
 
-    if (isMobileDevice) {
+    if (window.innerWidth < 768) {
         map.setView([40.645, 14.805], 11.75, { animate: false });
     } else {
         map.fitBounds(initialBounds, { animate: false });
@@ -1142,29 +1153,35 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     map.addLayer(layer_OpenStreetMap_4);
 
-let autoSwitchedToSatellite = false;
+    let autoSwitchedToSatellite = false;
+
+    function syncBaseMapRadioUI(mode) {
+        const panel = document.getElementById('custom-bottom-panel');
+        if (!panel) return;
+        const radio = panel.querySelector(`input[name="baseMapChoice"][value="${mode}"]`);
+        if (radio) radio.checked = true;
+    }
 
     map.on('zoomend', () => {
         const currentZoom = map.getZoom();
-        const osmRadio = document.querySelector('input[name="baseMapChoice"][value="osm"]');
-        const satRadio = document.querySelector('input[name="baseMapChoice"][value="Satellite"]');
 
         if (currentZoom > 19) {
             if (!map.hasLayer(layer_GoogleSatellite_3)) {
                 map.addLayer(layer_GoogleSatellite_3);
                 map.removeLayer(layer_OpenStreetMap_4);
                 autoSwitchedToSatellite = true;
-                if (satRadio) satRadio.checked = true;
+                syncBaseMapRadioUI('Satellite');
             }
         } else if (autoSwitchedToSatellite) {
             if (!map.hasLayer(layer_OpenStreetMap_4)) {
                 map.addLayer(layer_OpenStreetMap_4);
                 map.removeLayer(layer_GoogleSatellite_3);
-                if (osmRadio) osmRadio.checked = true;
+                syncBaseMapRadioUI('osm');
             }
             autoSwitchedToSatellite = false;
         }
     });
+
     window.atlasCategories = {};
     function registerItem(feature, layer) {
         const tematica = feature.properties['Tematica'] || 'Altro';
@@ -1245,7 +1262,7 @@ let autoSwitchedToSatellite = false;
 
     checkZoomVisibility();
 
-    // ==================== TRADUZIONE ITALIANA LEAFLET.DRAW ====================
+    // ==================== TRADUZIONE ITALIANA LEAFLET.DRAW (SOLO POLIGONO E PUNTO) ====================
     if (window.L && L.drawLocal) {
         L.drawLocal.draw.toolbar.actions = {
             title: 'Annulla disegno',
@@ -1260,53 +1277,21 @@ let autoSwitchedToSatellite = false;
             text: 'Elimina ultimo punto'
         };
         L.drawLocal.draw.toolbar.buttons = {
-            polyline: 'Disegna una linea',
             polygon: 'Disegna un poligono',
-            rectangle: 'Disegna un rettangolo',
-            circle: 'Disegna un cerchio',
-            marker: 'Inserisci un punto',
-            circlemarker: 'Inserisci un marcatore circolare'
+            marker: 'Inserisci un punto'
         };
 
-        L.drawLocal.draw.handlers.circle = {
-            tooltip: {
-                start: 'Clicca e trascina per disegnare un cerchio.'
-            },
-            radius: 'Raggio'
-        };
-        L.drawLocal.draw.handlers.circlemarker = {
-            tooltip: {
-                start: 'Clicca sulla mappa per posizionare il punto.'
-            }
-        };
         L.drawLocal.draw.handlers.marker = {
             tooltip: {
                 start: 'Clicca sulla mappa per posizionare il punto.'
             }
         };
         L.drawLocal.draw.handlers.polygon = {
+            error: '',
             tooltip: {
                 start: 'Clicca sul primo punto per iniziare a disegnare l’area.',
                 cont: 'Continua a cliccare per aggiungere vertici all’area.',
                 end: 'Clicca sul primo punto per chiudere l’area.'
-            }
-        };
-        L.drawLocal.draw.handlers.polyline = {
-            error: '<strong>Errore:</strong> i bordi non possono intersecarsi.',
-            tooltip: {
-                start: 'Clicca per iniziare a tracciare la linea.',
-                cont: 'Clicca per continuare a tracciare la linea.',
-                end: 'Clicca sull’ultimo punto per terminare la linea.'
-            }
-        };
-        L.drawLocal.draw.handlers.rectangle = {
-            tooltip: {
-                start: 'Clicca e trascina per disegnare un rettangolo.'
-            }
-        };
-        L.drawLocal.draw.handlers.simpleshape = {
-            tooltip: {
-                end: 'Rilascia il pulsante per completare il disegno.'
             }
         };
 
@@ -1344,7 +1329,37 @@ let autoSwitchedToSatellite = false;
         }
     }
 
-    // ==================== PANNELLO A SCOMPARSA LEAFLET.DRAW (NUOVO POLIGONO / NUOVO PUNTO) ====================
+    // Evita falsi positivi di auto-intersezione sui poligoni durante tocco/chiusura su mobile
+    if (window.L && L.Draw && L.Draw.Polygon) {
+        L.Draw.Polygon.prototype._hasAncestor = function () {
+            return false;
+        };
+        if (typeof L.Draw.Polygon.prototype._onTouch === 'function') {
+            const origOnTouch = L.Draw.Polygon.prototype._onTouch;
+            L.Draw.Polygon.prototype._onTouch = function (e) {
+                const prevAllow = this.options.allowIntersection;
+                this.options.allowIntersection = true;
+                try {
+                    return origOnTouch.call(this, e);
+                } finally {
+                    this.options.allowIntersection = prevAllow;
+                }
+            };
+        }
+    }
+
+    // Centra il tooltip di disegno su mobile evitando che resti in alto o fuori posizione
+    if (isMobileDevice && window.L && L.Draw && L.Draw.Tooltip) {
+        L.Draw.Tooltip.prototype.updatePosition = function () {
+            if (!this._container) return;
+            this._container.style.position = 'fixed';
+            this._container.style.left = '50%';
+            this._container.style.top = '38%';
+            this._container.style.transform = 'translate(-50%, -50%)';
+        };
+    }
+
+    // ==================== PANNELLO A SCOMPARSA LEAFLET.DRAW (SOLO NUOVO POLIGONO / NUOVO PUNTO) ====================
     var drawnItems = new L.FeatureGroup();
     map.addLayer(drawnItems);
 
@@ -1550,7 +1565,24 @@ let autoSwitchedToSatellite = false;
         const targetLayer = (lastDrawnLayer && drawnItems.hasLayer(lastDrawnLayer))
             ? lastDrawnLayer
             : layers[layers.length - 1];
+
+        drawPanel.classList.remove('open');
+        const arrow = document.getElementById('draw-panel-arrow');
+        if (arrow) arrow.textContent = '▼';
+        map.invalidateSize({ animate: false });
+
         openInfoFormForLayer(targetLayer);
+
+        const anchor = typeof targetLayer.getLatLng === 'function'
+            ? targetLayer.getLatLng()
+            : (typeof targetLayer.getBounds === 'function' ? targetLayer.getBounds().getCenter() : null);
+
+        if (anchor) {
+            map.setView(anchor, map.getZoom(), { animate: true });
+            setTimeout(() => {
+                map.panBy([0, -90], { animate: true });
+            }, 120);
+        }
     });
 
     map.on('draw:drawstop draw:editstop draw:deletestop', () => {
