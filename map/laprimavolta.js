@@ -1967,15 +1967,15 @@ document.addEventListener('DOMContentLoaded', () => {
                             <textarea id="f-proposta" style="height:36px;"></textarea>
                         </div>
                         <div class="form-field">
-                        <label for="f-statoprop">Stato proposta:*</label>
-                        <select id="f-statoprop" required>
-                        <option value="" selected disabled>Seleziona uno stato...</option>
-                        <option value="Da valutare">Da valutare</option>
-                        <option value="In discussione">In discussione</option>
-                        <option value="Approvata">Approvata</option>
-                        <option value="In attuazione">In attuazione</option>
-                        <option value="Realizzata">Realizzata</option>
-                        </select>
+                            <label for="f-statoprop">Stato proposta:</label>
+                            <select id="f-statoprop">
+                                <option value="" selected disabled>Seleziona uno stato...</option>
+                                <option value="Da valutare">Da valutare</option>
+                                <option value="In discussione">In discussione</option>
+                                <option value="Approvata">Approvata</option>
+                                <option value="In attuazione">In attuazione</option>
+                                <option value="Realizzata">Realizzata</option>
+                            </select>
                         </div>
                         <div class="form-field">
                         <label for="f-azioniref">Azioni/Referente:</label>
