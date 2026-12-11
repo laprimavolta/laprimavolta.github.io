@@ -988,7 +988,7 @@ window.renderDetailSlide = function() {
     const { props, tavoloName } = window.currentDetailTableData;
 
     const allFields = [];
-    const mainKeys = ['Nome', 'Criticità', 'Proposta', 'Stato proposta'];
+    const mainKeys = ['Nome', 'Tematica', 'Criticità', 'Proposta'];
 
     mainKeys.forEach(k => {
         const val = props[k];
@@ -1102,7 +1102,14 @@ window.changeDetailSlide = function(targetSlide) {
 };
 
 // ==================== INTEGRAZIONE SINGOLA SCHEDA CON SCELTA CAMPO ====================
-const CAMPI_MODIFICABILI = ['Criticità', 'Proposta', 'Stato proposta', 'Allegato'];
+const CAMPI_MODIFICABILI = ['Criticità', 'Proposta', 'Stato proposta', 'Allegato', 'Azioni/Referente'];
+const STATI_PROPOSTA_OPZIONI = [
+    'Da valutare',
+    'In discussione',
+    'Approvata',
+    'In attuazione',
+    'Realizzata'
+];
 
 function escapeHtmlAttr(str) {
     return String(str ?? '')
@@ -1159,6 +1166,10 @@ window.apriFormIntegrazioneScheda = function() {
         .map(campo => `<option value="${escapeHtmlAttr(campo)}">${escapeHtmlText(campo)}</option>`)
         .join('');
 
+    const statiOptionsHtml = STATI_PROPOSTA_OPZIONI
+        .map(stato => `<option value="${escapeHtmlAttr(stato)}">${escapeHtmlText(stato)}</option>`)
+        .join('');
+
     const box = document.createElement('div');
     box.id = formBoxId;
     box.style.cssText = `
@@ -1189,6 +1200,10 @@ window.apriFormIntegrazioneScheda = function() {
         </div>
 
         <textarea id="int-contenuto" placeholder="Scrivi qui l'integrazione o il link da aggiungere..." style="width:100%; height:44px; padding:4px 6px; border:1px solid #bbb; border-radius:4px; margin-bottom:5px; font-size:12px; resize:none; box-sizing:border-box;"></textarea>
+        <select id="int-contenuto-select" style="display:none; width:100%; height:34px; padding:4px 6px; border:1px solid #bbb; border-radius:4px; margin-bottom:5px; font-size:12px; box-sizing:border-box;">
+            <option value="" selected disabled>Seleziona uno stato...</option>
+            ${statiOptionsHtml}
+        </select>
 
         <div class="int-email-row">
             <input type="email" id="int-email" placeholder="La tua email*" required style="padding:5px; border:1px solid #bbb; border-radius:4px; font-size:12px;">
@@ -1202,25 +1217,38 @@ window.apriFormIntegrazioneScheda = function() {
     const selectCampo = document.getElementById('int-campo');
     const anteprimaEl = document.getElementById('int-valore-attuale');
     const contenutoEl = document.getElementById('int-contenuto');
+    const contenutoSelectEl = document.getElementById('int-contenuto-select');
 
-    function aggiornaAnteprimaCampo() {
+    function aggiornaCampoIntegrazione() {
         const campoScelto = selectCampo.value;
         const val = props[campoScelto];
         const testoVal = (val !== undefined && val !== null && val !== '') ? val : 'Nessun valore attuale';
         anteprimaEl.innerHTML = `<b>Attuale (${escapeHtmlText(campoScelto)}):</b> ${escapeHtmlText(testoVal)}`;
-        contenutoEl.placeholder = campoScelto.toLowerCase() === 'allegato'
-            ? "Incolla URL o link da aggiungere..."
-            : `Scrivi qui l'integrazione per '${campoScelto}'...`;
+
+        const isStatoProposta = campoScelto === 'Stato proposta';
+        if (isStatoProposta) {
+            contenutoEl.style.display = 'none';
+            contenutoSelectEl.style.display = '';
+            contenutoSelectEl.value = STATI_PROPOSTA_OPZIONI.includes(String(val ?? '')) ? String(val) : '';
+        } else {
+            contenutoSelectEl.style.display = 'none';
+            contenutoEl.style.display = '';
+            contenutoEl.placeholder = campoScelto.toLowerCase() === 'allegato'
+                ? "Incolla URL o link da aggiungere..."
+                : `Scrivi qui l'integrazione per '${campoScelto}'...`;
+        }
     }
 
-    aggiornaAnteprimaCampo();
-    selectCampo.onchange = aggiornaAnteprimaCampo;
+    aggiornaCampoIntegrazione();
+    selectCampo.onchange = aggiornaCampoIntegrazione;
 
     document.getElementById('int-annulla').onclick = chiudiFormIntegrazione;
 
     document.getElementById('int-invia').onclick = () => {
         const campoScelto = selectCampo.value;
-        const contenuto = contenutoEl.value.trim();
+        const contenuto = (campoScelto === 'Stato proposta')
+            ? contenutoSelectEl.value.trim()
+            : contenutoEl.value.trim();
         const email = document.getElementById('int-email').value.trim();
 
         if (!contenuto || !email) {
@@ -1262,7 +1290,6 @@ window.apriFormIntegrazioneScheda = function() {
         });
     };
 };
-
 const initialBounds = [
     [40.6269, 14.755],
     [40.7269, 14.857]
@@ -1903,28 +1930,6 @@ document.addEventListener('DOMContentLoaded', () => {
                             <input type="text" id="f-nome" required>
                         </div>
                         <div class="form-field">
-                            <label for="f-criticita">Criticità:*</label>
-                            <textarea id="f-criticita" style="height:44px;" required></textarea>
-                        </div>
-                        <div class="form-field">
-                            <label for="f-proposta">Proposta:</label>
-                            <textarea id="f-proposta" style="height:36px;"></textarea>
-                        </div>
-                        <div class="form-field">
-                            <label for="f-statoprop">Stato proposta:</label>
-                            <input type="text" id="f-statoprop">
-                        </div>
-                        <div class="form-field">
-                            <label for="f-tematica">Tematica:*</label>
-                            <select id="f-tematica">
-                                <option value="Spazi pubblici">Spazi pubblici</option>
-                                <option value="Ambiente">Ambiente</option>
-                                <option value="Cultura">Cultura</option>
-                                <option value="Salute">Salute</option>
-                                <option value="Servizi urbani">Servizi urbani</option>
-                            </select>
-                        </div>
-                        <div class="form-field">
                             <label for="f-quartiere">Quartiere:*</label>
                             <select id="f-quartiere">
                                 <option value="Centro Storico">Centro Storico</option>
@@ -1935,6 +1940,41 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <option value="Altro">Altro</option>
                             </select>
                         </div>
+                        <div class="form-field">
+                            <label for="f-tematica">Tematica:*</label>
+                            <select id="f-tematica">
+                                <option value="Spazi pubblici">Spazi pubblici</option>
+                                <option value="Ambiente">Ambiente</option>
+                                <option value="Cultura">Cultura</option>
+                                <option value="Salute">Salute</option>
+                                <option value="Servizi urbani">Servizi urbani</option>
+                                <option value="Altro">Altro</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="f-criticita">Criticità:*</label>
+                            <textarea id="f-criticita" style="height:44px;" required></textarea>
+                        </div>
+                        <div class="form-field">
+                            <label for="f-proposta">Proposta:</label>
+                            <textarea id="f-proposta" style="height:36px;"></textarea>
+                        </div>
+                        <div class="form-field">
+                        <label for="f-statoprop">Stato proposta:*</label>
+                        <select id="f-statoprop" required>
+                        <option value="" selected disabled>Seleziona uno stato...</option>
+                        <option value="Da valutare">Da valutare</option>
+                        <option value="In discussione">In discussione</option>
+                        <option value="Approvata">Approvata</option>
+                        <option value="In attuazione">In attuazione</option>
+                        <option value="Realizzata">Realizzata</option>
+                        </select>
+                        </div>
+                        <div class="form-field">
+                        <label for="f-azioniref">Azioni/Referente:</label>
+                        <input type="text" id="f-azioniref" placeholder="Azioni o referente...">
+                        </div>
+                        
                         <div class="form-field">
                             <label for="f-email">Tua Email:*</label>
                             <input type="email" id="f-email" required>
@@ -1992,6 +2032,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         criticita: document.getElementById('f-criticita').value,
                         proposta: document.getElementById('f-proposta').value,
                         stato_proposta: document.getElementById('f-statoprop').value,
+                        "Azioni/Referente": document.getElementById('f-azioniref').value.trim(),
                         tematica: document.getElementById('f-tematica').value,
                         quartiere: document.getElementById('f-quartiere').value,
                         email: document.getElementById('f-email').value,
