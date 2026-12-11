@@ -82,10 +82,13 @@ customStyleTag.innerHTML = `
 
     /* Popup form con scorrimento interno fermo, senza rimbalzo e senza spazi extra */
     .leaflet-popup-content-wrapper {
-        padding: 8px !important;
+        padding: 10px !important;
         max-width: calc(100vw - 24px) !important;
         max-height: calc(100dvh - 76px) !important;
-        border-radius: 8px !important;
+        border-radius: 10px !important;
+        background: #ffffff !important;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22) !important;
+        border: 1px solid #e2e8f0 !important;
         overflow: hidden !important;
         box-sizing: border-box !important;
     }
@@ -114,9 +117,9 @@ customStyleTag.innerHTML = `
     }
 
     #popup-form {
-        width: 290px !important;
+        width: 296px !important;
         max-width: 100% !important;
-        max-height: min(62vh, calc(100dvh - 105px)) !important;
+        max-height: min(64vh, calc(100dvh - 105px)) !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         overscroll-behavior: none !important;
@@ -124,74 +127,108 @@ customStyleTag.innerHTML = `
         touch-action: pan-y !important;
         -webkit-overflow-scrolling: auto !important;
         margin: 0 !important;
-        padding: 0 6px 2px 0 !important;
+        padding: 2px 8px 4px 2px !important;
         box-sizing: border-box !important;
-        font-size: 14px !important;
-        scrollbar-width: thick !important;
-        scrollbar-color: #64748b #e2e8f0 !important;
+        font-family: sans-serif !important;
+        font-size: 13px !important;
+        color: #1e293b !important;
+        scrollbar-width: thin !important;
+        scrollbar-color: #94a3b8 #f1f5f9 !important;
+    }
+
+    #popup-form .form-title {
+        margin: 0 0 10px 0 !important;
+        padding-bottom: 6px !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        color: #0f172a !important;
+        text-align: center !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.2px !important;
+    }
+
+    #popup-form .form-field {
+        margin-bottom: 8px !important;
     }
 
     #popup-form label {
-        display: block;
-        margin-top: 4px;
-        margin-bottom: 2px;
-        font-size: 14px !important;
+        display: block !important;
+        margin-bottom: 3px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: #334155 !important;
     }
 
-    #popup-form label:first-of-type {
-        margin-top: 0;
-    }
-
-    #popup-form input,
+    #popup-form input[type="text"],
+    #popup-form input[type="email"],
     #popup-form textarea,
-    #popup-form select,
-    #popup-form button {
-        font-size: 14px !important;
+    #popup-form select {
+        width: 100% !important;
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        padding: 6px 8px !important;
+        font-family: sans-serif !important;
+        font-size: 13px !important;
+        line-height: 1.35 !important;
         box-sizing: border-box !important;
+        outline: none !important;
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease !important;
+    }
+
+    #popup-form input[type="text"]:hover,
+    #popup-form input[type="email"]:hover,
+    #popup-form textarea:hover,
+    #popup-form select:hover {
+        border-color: #94a3b8 !important;
+        background-color: #ffffff !important;
+    }
+
+    #popup-form input[type="text"]:focus,
+    #popup-form input[type="email"]:focus,
+    #popup-form textarea:focus,
+    #popup-form select:focus {
+        border-color: #2563eb !important;
+        background-color: #ffffff !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    }
+
+    #popup-form textarea {
+        resize: vertical !important;
+        min-height: 44px !important;
+    }
+
+    #btn-invia-segnalazione {
+        margin-top: 4px !important;
+        background: #16a34a !important;
+        color: #ffffff !important;
+        border: none !important;
+        padding: 8px 12px !important;
+        cursor: pointer !important;
+        width: 100% !important;
+        font-weight: 700 !important;
+        font-size: 13px !important;
+        border-radius: 6px !important;
+        box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25) !important;
+    }
+
+    #btn-invia-segnalazione:hover {
+        background: #15803d !important;
     }
 
     #popup-form::-webkit-scrollbar {
-        width: 12px !important;
+        width: 8px !important;
     }
 
     #popup-form::-webkit-scrollbar-track {
-        background: #e2e8f0 !important;
+        background: #f1f5f9 !important;
         border-radius: 6px !important;
     }
 
     #popup-form::-webkit-scrollbar-thumb {
-        background: #64748b !important;
+        background: #94a3b8 !important;
         border-radius: 6px !important;
-        border: 2px solid #e2e8f0 !important;
-    }
-
-    .popup-scroll-down-btn {
-        display: none;
-    }
-
-    @media (max-width: 767px) {
-        .popup-scroll-down-btn {
-            margin-top: 5px !important;
-            width: 100%;
-            padding: 6px 8px;
-            background: #f1f5f9;
-            color: #2c3e50;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
-            font-size: 13px !important;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            flex-shrink: 0;
-            touch-action: manipulation;
-        }
-
-        .popup-scroll-down-btn:hover {
-            background: #e2e8f0;
-        }
     }
 
     /* Tooltip Leaflet.Draw */
@@ -311,17 +348,17 @@ customStyleTag.innerHTML = `
             z-index: 25 !important;
         }
         #popup-form {
-            width: min(244px, calc(100vw - 56px)) !important;
+            width: min(248px, calc(100vw - 56px)) !important;
             max-width: 100% !important;
-            max-height: min(42vh, calc(100dvh - 175px)) !important;
+            max-height: min(46vh, calc(100dvh - 150px)) !important;
             overflow-y: auto !important;
             overflow-x: hidden !important;
             overscroll-behavior: none !important;
             scroll-behavior: auto !important;
             touch-action: pan-y !important;
             -webkit-overflow-scrolling: auto !important;
-            margin-top: 22px !important;
-            padding: 2px 6px 4px 0 !important;
+            margin-top: 20px !important;
+            padding: 2px 6px 6px 2px !important;
         }
     }
 
@@ -1566,9 +1603,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeDrawHandler = null;
     let activeEditHandler = null;
     let activeDeleteHandler = null;
+    let mobileTooltipPinTimer = null;
 
     function isMobileNow() {
         return window.innerWidth < 768;
+    }
+
+    function hasAnyActiveDrawMode() {
+        return !!(activeDrawHandler || activeEditHandler || activeDeleteHandler);
     }
 
     function hasPolygonInDrawnItems() {
@@ -1622,6 +1664,30 @@ document.addEventListener('DOMContentLoaded', () => {
         el.style.setProperty('opacity', '1', 'important');
     }
 
+    function stopMobileTooltipPinLoop() {
+        if (mobileTooltipPinTimer) {
+            clearInterval(mobileTooltipPinTimer);
+            mobileTooltipPinTimer = null;
+        }
+    }
+
+    function startMobileTooltipPinLoop() {
+        stopMobileTooltipPinLoop();
+        if (!isMobileNow()) return;
+        mobileTooltipPinTimer = setInterval(() => {
+            if (!isMobileNow() || !hasAnyActiveDrawMode()) {
+                stopMobileTooltipPinLoop();
+                return;
+            }
+            document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => errEl.remove());
+            document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
+                if (el.style.display !== 'none') {
+                    applyMobileTooltipLock(el);
+                }
+            });
+        }, 80);
+    }
+
     function armDesktopTooltipNoFlash() {
         document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
             el.classList.add('tooltip-awaiting-move');
@@ -1669,6 +1735,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function clearDrawTooltips() {
+        stopMobileTooltipPinLoop();
         document.querySelectorAll('.leaflet-error-draw-tooltip').forEach(errEl => errEl.remove());
         document.querySelectorAll('.leaflet-draw-tooltip').forEach(el => {
             el.classList.remove('tooltip-awaiting-move');
@@ -1679,6 +1746,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function startTooltipSync() {
         armDesktopTooltipNoFlash();
         ensureTooltipVisible();
+        startMobileTooltipPinLoop();
         requestAnimationFrame(() => {
             armDesktopTooltipNoFlash();
             ensureTooltipVisible();
@@ -1693,8 +1761,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     map.on('draw:drawstart draw:editstart draw:deletestart', () => {
         syncPolygonMapLock();
-        armDesktopTooltipNoFlash();
-        ensureTooltipVisible();
+        startTooltipSync();
     });
 
     map.on('draw:drawvertex draw:editvertex moveend zoomend', () => {
@@ -1779,71 +1846,6 @@ document.addEventListener('DOMContentLoaded', () => {
         resetDrawToolButtons();
     }
 
-    function initPopupScrollArrow(formEl, scrollBtnEl) {
-        if (!formEl || !scrollBtnEl) return;
-        if (!isMobileNow()) {
-            scrollBtnEl.style.display = 'none';
-            return;
-        }
-
-        let lastScrollTriggerAt = 0;
-
-        function getMaxScrollTop() {
-            return Math.max(0, formEl.scrollHeight - formEl.clientHeight);
-        }
-
-        function updateArrowVisibility() {
-            if (!isMobileNow()) {
-                scrollBtnEl.style.display = 'none';
-                return;
-            }
-            const maxScroll = getMaxScrollTop();
-            const isAtBottom = formEl.scrollTop >= maxScroll - 2;
-            scrollBtnEl.style.display = (maxScroll > 2 && !isAtBottom) ? 'flex' : 'none';
-        }
-
-        function performScrollStep(e) {
-            if (e) {
-                if (e.cancelable) e.preventDefault();
-                e.stopPropagation();
-            }
-            const now = Date.now();
-            if (now - lastScrollTriggerAt < 250) return;
-            lastScrollTriggerAt = now;
-
-            const maxScroll = getMaxScrollTop();
-            if (maxScroll <= 0) {
-                updateArrowVisibility();
-                return;
-            }
-
-            const step = Math.max(95, Math.round(formEl.clientHeight * 0.75));
-            const nextTop = Math.min(maxScroll, formEl.scrollTop + step);
-            formEl.scrollTop = nextTop;
-
-            requestAnimationFrame(() => {
-                formEl.scrollTop = nextTop;
-                updateArrowVisibility();
-            });
-            setTimeout(updateArrowVisibility, 80);
-        }
-
-        scrollBtnEl.addEventListener('pointerdown', performScrollStep, { passive: false });
-        scrollBtnEl.addEventListener('touchstart', performScrollStep, { passive: false });
-        scrollBtnEl.addEventListener('click', performScrollStep, { passive: false });
-
-        formEl.addEventListener('scroll', updateArrowVisibility, { passive: true });
-        window.addEventListener('resize', updateArrowVisibility, { passive: true });
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', updateArrowVisibility, { passive: true });
-        }
-
-        updateArrowVisibility();
-        requestAnimationFrame(updateArrowVisibility);
-        setTimeout(updateArrowVisibility, 120);
-        setTimeout(updateArrowVisibility, 350);
-    }
-
     function ensureInfoPanelFitsInMap(formPopup) {
         if (!formPopup || !map) return;
         const mapEl = document.getElementById('map');
@@ -1890,53 +1892,64 @@ document.addEventListener('DOMContentLoaded', () => {
         var geojson = layer.toGeoJSON();
         const isSmallScreen = isMobileNow();
         const mapSize = map.getSize();
-        const maxFormWidth = Math.max(200, Math.min(isSmallScreen ? 244 : 290, mapSize.x - 56));
-        const maxFormHeight = Math.max(150, Math.min(isSmallScreen ? Math.round(mapSize.y * 0.42) : Math.round(mapSize.y * 0.62), mapSize.y - 165));
+        const maxFormWidth = Math.max(200, Math.min(isSmallScreen ? 248 : 296, mapSize.x - 56));
+        const maxFormHeight = Math.max(150, Math.min(isSmallScreen ? Math.round(mapSize.y * 0.46) : Math.round(mapSize.y * 0.64), mapSize.y - 150));
 
         closeDrawPanel();
         map.closePopup();
 
-        const mobileScrollBtnHtml = isSmallScreen
-            ? `<button type="button" id="popup-scroll-down-btn" class="popup-scroll-down-btn" title="Scorri in basso">⬇️ Scorri in basso</button>`
-            : '';
-
         var formHtml = `
             <span id="info-panel-viewport-span">
                 <div class="popup-form-scroll-wrap">
-                    <div id="popup-form" style="width: ${maxFormWidth}px; max-height: ${maxFormHeight}px; font-family: sans-serif;">
-                        <h4 style="margin: 0 0 6px 0; color: #2c3e50; text-align: center; font-size: ${isSmallScreen ? '14px' : '15px'};">Nuova Segnalazione</h4>
-                        <label style="font-weight:bold;">Nome:*</label>
-                        <input type="text" id="f-nome" style="width:100%; margin-bottom:4px;" required>
-                        <label style="font-weight:bold;">Criticità:*</label>
-                        <textarea id="f-criticita" style="width:100%; height:44px; margin-bottom:4px;" required></textarea>
-                        <label style="font-weight:bold;">Proposta:</label>
-                        <textarea id="f-proposta" style="width:100%; height:36px; margin-bottom:4px;"></textarea>
-                        <label style="font-weight:bold;">Stato proposta:</label>
-                        <input type="text" id="f-statoprop" style="width:100%; margin-bottom:4px;">
-                        <label style="font-weight:bold;">Tematica:*</label>
-                        <select id="f-tematica" style="width:100%; margin-bottom:4px;">
-                            <option value="Spazi pubblici">Spazi pubblici</option>
-                            <option value="Ambiente">Ambiente</option>
-                            <option value="Cultura">Cultura</option>
-                            <option value="Salute">Salute</option>
-                            <option value="Servizi urbani">Servizi urbani</option>
-                        </select>
-                        <label style="font-weight:bold;">Quartiere:*</label>
-                        <select id="f-quartiere" style="width:100%; margin-bottom:4px;">
-                            <option value="Centro Storico">Centro Storico</option>
-                            <option value="Carmine">Carmine</option>
-                            <option value="Torrione">Torrione</option>
-                            <option value="Pastena">Pastena</option>
-                            <option value="Fratte / Irno">Fratte / Irno</option>
-                            <option value="Altro">Altro</option>
-                        </select>
-                        <label style="font-weight:bold;">Tua Email:*</label>
-                        <input type="email" id="f-email" style="width:100%; margin-bottom:4px;" required>
-                        <label style="font-weight:bold;">Allegato (Link):</label>
-                        <input type="text" id="f-allegato" placeholder="URL o link opzionale" style="width:100%; margin-bottom:6px;">
-                        <button id="btn-invia-segnalazione" style="background:#28a745; color:white; border:none; padding:7px 10px; cursor:pointer; width:100%; font-weight:bold; border-radius:4px;">Invia Segnalazione</button>
+                    <div id="popup-form" style="width: ${maxFormWidth}px; max-height: ${maxFormHeight}px;">
+                        <h4 class="form-title">Nuova Segnalazione</h4>
+                        <div class="form-field">
+                            <label for="f-nome">Nome:*</label>
+                            <input type="text" id="f-nome" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="f-criticita">Criticità:*</label>
+                            <textarea id="f-criticita" style="height:44px;" required></textarea>
+                        </div>
+                        <div class="form-field">
+                            <label for="f-proposta">Proposta:</label>
+                            <textarea id="f-proposta" style="height:36px;"></textarea>
+                        </div>
+                        <div class="form-field">
+                            <label for="f-statoprop">Stato proposta:</label>
+                            <input type="text" id="f-statoprop">
+                        </div>
+                        <div class="form-field">
+                            <label for="f-tematica">Tematica:*</label>
+                            <select id="f-tematica">
+                                <option value="Spazi pubblici">Spazi pubblici</option>
+                                <option value="Ambiente">Ambiente</option>
+                                <option value="Cultura">Cultura</option>
+                                <option value="Salute">Salute</option>
+                                <option value="Servizi urbani">Servizi urbani</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="f-quartiere">Quartiere:*</label>
+                            <select id="f-quartiere">
+                                <option value="Centro Storico">Centro Storico</option>
+                                <option value="Carmine">Carmine</option>
+                                <option value="Torrione">Torrione</option>
+                                <option value="Pastena">Pastena</option>
+                                <option value="Fratte / Irno">Fratte / Irno</option>
+                                <option value="Altro">Altro</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="f-email">Tua Email:*</label>
+                            <input type="email" id="f-email" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="f-allegato">Allegato (Link):</label>
+                            <input type="text" id="f-allegato" placeholder="URL o link opzionale">
+                        </div>
+                        <button type="button" id="btn-invia-segnalazione">Invia Segnalazione</button>
                     </div>
-                    ${mobileScrollBtnHtml}
                 </div>
             </span>
         `;
@@ -1971,9 +1984,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const formEl = document.getElementById('popup-form');
-            const scrollBtnEl = document.getElementById('popup-scroll-down-btn');
             if (formEl) formEl.scrollTop = 0;
-            initPopupScrollArrow(formEl, scrollBtnEl);
             ensureInfoPanelFitsInMap(formPopup);
             requestAnimationFrame(() => ensureInfoPanelFitsInMap(formPopup));
 
