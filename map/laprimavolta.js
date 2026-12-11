@@ -70,7 +70,9 @@ customStyleTag.innerHTML = `
     .leaflet-popup.no-tip-popup .leaflet-popup-tip-container {
         display: none !important;
     }
-
+.no-tip-popup .leaflet-popup-close-button {
+    display: none !important;
+}
     /* Span di contenimento per mantenere il pannello "aggiungi info" entro la mappa */
     #info-panel-viewport-span {
         display: inline-block;
@@ -82,7 +84,7 @@ customStyleTag.innerHTML = `
 
     /* Popup form con scorrimento interno fermo, senza rimbalzo e senza spazi extra */
     .leaflet-popup-content-wrapper {
-        padding: 10px !important;
+        padding: 6px 8px !important;
         max-width: calc(100vw - 24px) !important;
         max-height: calc(100dvh - 76px) !important;
         border-radius: 10px !important;
@@ -127,7 +129,7 @@ customStyleTag.innerHTML = `
         touch-action: pan-y !important;
         -webkit-overflow-scrolling: auto !important;
         margin: 0 !important;
-        padding: 2px 8px 4px 2px !important;
+        padding: 0px 6px 4px 0px !important;
         box-sizing: border-box !important;
         font-family: sans-serif !important;
         font-size: 13px !important;
@@ -135,18 +137,39 @@ customStyleTag.innerHTML = `
         scrollbar-width: thin !important;
         scrollbar-color: #94a3b8 #f1f5f9 !important;
     }
-
+#popup-form .form-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 0 0 6px 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e2e8f0;
+}
     #popup-form .form-title {
-        margin: 0 0 10px 0 !important;
-        padding-bottom: 6px !important;
-        border-bottom: 1px solid #e2e8f0 !important;
-        color: #0f172a !important;
-        text-align: center !important;
-        font-size: 15px !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.2px !important;
-    }
+    margin: 0 !important;
+    padding: 0 !important;
+    border-bottom: none !important;
+    text-align: left !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+}
+#btn-chiudi-form-popup {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
 
+#btn-chiudi-form-popup:hover {
+    color: #dc2626;
+}
     #popup-form .form-field {
         margin-bottom: 8px !important;
     }
@@ -1931,7 +1954,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <span id="info-panel-viewport-span">
                 <div class="popup-form-scroll-wrap">
                     <div id="popup-form" style="width: ${maxFormWidth}px; max-height: ${maxFormHeight}px;">
-                        <h4 class="form-title">Nuova Segnalazione</h4>
+                        <div class="form-header-row">
+                            <h4 class="form-title">Nuova Segnalazione</h4>
+                            <button type="button" id="btn-chiudi-form-popup" title="Chiudi">✕</button>
+                        </div>
                         <div class="form-field">
                             <label for="f-nome">Nome:*</label>
                             <input type="text" id="f-nome" required>
@@ -2029,7 +2055,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (formEl) formEl.scrollTop = 0;
             ensureInfoPanelFitsInMap(formPopup);
             requestAnimationFrame(() => ensureInfoPanelFitsInMap(formPopup));
-
+// Qui, dentro setTimeout, così il pulsante è già presente nel DOM
+            const btnChiudiPopup = document.getElementById('btn-chiudi-form-popup');
+            if (btnChiudiPopup) {
+                btnChiudiPopup.onclick = function() {
+                    map.closePopup(formPopup);
+                };
+            }
             var btnInvia = document.getElementById('btn-invia-segnalazione');
             if (btnInvia) {
                 btnInvia.onclick = function() {
@@ -2048,7 +2080,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     };
 
                     if (!payload.nome || !payload.criticita || !payload.email) {
-                        alert("Compila i campi obbligatori (Nome, Criticità, Email).");
+                        alert("Compila i campi obbligatori (Nome Elemento, Quartiere, Tematica, Criticità, Email).");
                         return;
                     }
 
