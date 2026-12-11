@@ -380,7 +380,7 @@ customStyleTag.innerHTML = `
             scroll-behavior: auto !important;
             touch-action: pan-y !important;
             -webkit-overflow-scrolling: auto !important;
-            margin-top: 20px !important;
+            margin-top: 2px !important;
             padding: 2px 6px 6px 2px !important;
         }
     }
