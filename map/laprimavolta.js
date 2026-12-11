@@ -2306,7 +2306,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchBoxContainer = document.createElement('div');
     searchBoxContainer.id = 'search-box-container';
     searchBoxContainer.innerHTML = `
-        <input type="text" id="search-input" placeholder="Cerca indirizzo a Salerno..." />
+        <input type="text" id="search-input" placeholder="Es: Via/piazza..." />
         <button id="search-btn-submit">Cerca</button>
         <span id="search-close" title="Chiudi">✕</span>
     `;
