@@ -2760,14 +2760,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!isInAppBrowser || !isMobileViewport) return;
     if (sessionStorage.getItem('dismissedExternalBrowserPrompt') === '1') return;
 
-    const currentUrl = window.location.href;
-    const isAndroid = /Android/i.test(ua);
-    const isIOS = /iPhone|iPad|iPod/i.test(ua);
-
-    // Su Android è possibile provare un intent verso il browser predefinito
-    const cleanUrlNoScheme = currentUrl.replace(/^https?:\/\//i, '');
-    const androidIntentUrl = `intent://${cleanUrlNoScheme}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
-
     const overlay = document.createElement('div');
     overlay.id = 'ig-external-browser-prompt';
     overlay.style.cssText = `
@@ -2785,64 +2777,40 @@ document.addEventListener('DOMContentLoaded', () => {
     overlay.innerHTML = `
         <div style="
             width: 100%;
-            max-width: 340px;
+            max-width: 320px;
             background: #ffffff;
             color: #0f172a;
             border-radius: 12px;
-            padding: 16px;
+            padding: 18px 16px;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
             border: 1px solid #e2e8f0;
             box-sizing: border-box;
+            text-align: center;
         ">
             <div style="font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #0f172a;">
-                Apri mappa in browser esterno?
+                Apri la mappa nel browser esterno
             </div>
-            <p style="margin: 0 0 12px 0; font-size: 13px; line-height: 1.4; color: #334155;">
-                Per una navigazione più fluida della mappa, puoi aprirla nel browser del telefono.
-                ${isIOS || !isAndroid ? '<br><span style="font-size:12px; color:#64748b;">Se il browser non si apre da solo, tocca <b>•••</b> e scegli <b>Apri nel browser</b>.</span>' : ''}
+            <p style="margin: 0 0 14px 0; font-size: 13px; line-height: 1.45; color: #334155;">
+                Per usare al meglio la mappa, tocca i tre puntini <b>•••</b> e scegli <b>"Apri nel browser esterno"</b>.
             </p>
-            <div style="display: flex; gap: 8px; justify-content: flex-end;">
-                <button type="button" id="btn-stay-inapp" style="
-                    padding: 8px 12px;
-                    border-radius: 7px;
-                    border: 1px solid #cbd5e1;
-                    background: #f8fafc;
-                    color: #334155;
-                    font-size: 13px;
-                    font-weight: 600;
-                    cursor: pointer;
-                ">Resta qui</button>
-                <button type="button" id="btn-open-external" style="
-                    padding: 8px 14px;
-                    border-radius: 7px;
-                    border: none;
-                    background: #2563eb;
-                    color: #ffffff;
-                    font-size: 13px;
-                    font-weight: 700;
-                    cursor: pointer;
-                ">Apri in browser esterno</button>
-            </div>
+            <button type="button" id="btn-ok-inapp" style="
+                width: 100%;
+                padding: 9px 14px;
+                border-radius: 8px;
+                border: none;
+                background: #2563eb;
+                color: #ffffff;
+                font-size: 14px;
+                font-weight: 700;
+                cursor: pointer;
+            ">OK</button>
         </div>
     `;
 
     document.body.appendChild(overlay);
 
-    const closePrompt = () => {
+    document.getElementById('btn-ok-inapp').addEventListener('click', () => {
         sessionStorage.setItem('dismissedExternalBrowserPrompt', '1');
         overlay.remove();
-    };
-
-    document.getElementById('btn-stay-inapp').addEventListener('click', closePrompt);
-
-    document.getElementById('btn-open-external').addEventListener('click', () => {
-        if (isAndroid) {
-            window.location.href = androidIntentUrl;
-            setTimeout(() => {
-                window.open(currentUrl, '_blank', 'noopener,noreferrer');
-            }, 350);
-        } else {
-            window.open(currentUrl, '_blank', 'noopener,noreferrer');
-        }
     });
 })();
