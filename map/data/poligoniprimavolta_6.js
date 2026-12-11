@@ -2500,6 +2500,62 @@ var json_poligoniprimavolta_6 = {
           ]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "Data immissione": "2026-10-18T00:00:00.000Z",
+        "Nome": "Scuola C.A. Alemagna",
+        "Criticità": "Chiusa in attesa di lavori",
+        "Proposta": "Richiesta riapertura",
+        "Stato proposta": "",
+        "Azioni": "Petizione a cura della Preside",
+        "Tematica": "Servizi urbani",
+        "Quartiere": "",
+        "Allegato": "",
+        "ID": "segnalazione_181026_027"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                14.787206605173704,
+                40.67343404811315
+              ],
+              [
+                14.787352652127518,
+                40.67346417000817
+              ],
+              [
+                14.787334579889025,
+                40.67354283963407
+              ],
+              [
+                14.787986055743858,
+                40.67380185759386
+              ],
+              [
+                14.7880518659089,
+                40.67328091086838
+              ],
+              [
+                14.787959165039451,
+                40.67328888234665
+              ],
+              [
+                14.787267640450317,
+                40.67329575201198
+              ],
+              [
+                14.787206605173704,
+                40.67343404811315
+              ]
+            ]
+          ]
+        ]
+      }
     }
   ]
 };
