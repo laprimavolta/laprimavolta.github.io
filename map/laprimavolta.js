@@ -991,13 +991,20 @@ window.renderDetailSlide = function() {
     const mainKeys = ['Nome', 'Tematica', 'Criticità', 'Proposta'];
 
     mainKeys.forEach(k => {
-        const val = props[k];
-        allFields.push({ key: k, value: (val !== null && val !== undefined && val !== '') ? val : 'N/D' });
+        const val = (k === 'Tematica') ? (props['Tematica'] || tavoloName) : props[k];
+        allFields.push({
+            key: k,
+            value: (val !== null && val !== undefined && val !== '') ? val : 'N/D'
+        });
     });
-    const tematicaVal = props['Tematica'] || tavoloName;
-    allFields.push({ key: 'Tematica', value: (tematicaVal !== null && tematicaVal !== undefined && tematicaVal !== '') ? tematicaVal : 'N/D' });
 
-    const excludedKeys = [...mainKeys, 'Tematica'];
+    const azioniVal = props['Azioni/Referente'];
+    allFields.push({
+        key: 'Azioni/Referente',
+        value: (azioniVal !== null && azioniVal !== undefined && azioniVal !== '') ? azioniVal : 'N/D'
+    });
+
+    const excludedKeys = [...mainKeys, 'Azioni/Referente'];
     for (const [key, value] of Object.entries(props)) {
         if (!excludedKeys.includes(key)) {
             allFields.push({
