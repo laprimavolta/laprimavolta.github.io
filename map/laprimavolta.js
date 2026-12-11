@@ -897,17 +897,22 @@ customStyleTag.innerHTML = `
         margin-left: 2px;
     }
 
-    @media (max-width: 480px) {
-        #search-box-container {
-            height: 36px;
-            width: auto;
-            justify-content: space-between;
-        }
-        #search-input {
-            flex-grow: 1;
-            width: auto;
-        }
+   @media (max-width: 767px) {
+    #search-box-container {
+        top: 6px;
+        left: 116px;
+        right: 62px;
+        width: auto;
+        max-width: calc(100vw - 178px);
+        height: 36px;
+        justify-content: space-between;
     }
+    #search-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto;
+    }
+}
 `;
 document.head.appendChild(customStyleTag);
 
