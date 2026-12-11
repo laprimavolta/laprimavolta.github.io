@@ -148,6 +148,28 @@ var json_puntiprimavolta_5 = {
           40.674312642888864
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "Data immissione": "2026-10-18T00:00:00.000Z",
+        "Nome": "Centro Storico",
+        "Criticità": "Parte alta abbandonata",
+        "Proposta": "",
+        "Stato proposta": "",
+        "Azioni/Referente": "Comitato CS",
+        "Tematica": "Spazi pubblici",
+        "Quartiere": "",
+        "Allegato": "",
+        "ID": "segnalazione_181026_002"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.755846538665093,
+          40.680000975921644
+        ]
+      }
     }
   ]
 };
