@@ -1233,7 +1233,7 @@ var json_poligoniprimavolta_6 = {
       "properties": {
         "Nome": "Parco del Seminario",
         "Criticità": "In parte chiuso abbandonato",
-        "Proposta": null,
+        "Proposta": "Cura del verde e raccolta della spazzatura totalmente inesistente",
         "Stato proposta": null,
         "Tematica": "Ambiente",
         "ID": "segnalazione_181026_029",
