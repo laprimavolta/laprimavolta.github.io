@@ -2757,3 +2757,97 @@ document.addEventListener('DOMContentLoaded', () => {
         L.DomEvent.stopPropagation(e);
     });
 });
+(function initExternalBrowserPrompt() {
+    const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+    const isInAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|Line|TikTok|Snapchat|Pinterest/i.test(ua);
+    const isMobileViewport = window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(ua);
+
+    if (!isInAppBrowser || !isMobileViewport) return;
+    if (sessionStorage.getItem('dismissedExternalBrowserPrompt') === '1') return;
+
+    const currentUrl = window.location.href;
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+    // Su Android è possibile provare un intent verso il browser predefinito
+    const cleanUrlNoScheme = currentUrl.replace(/^https?:\/\//i, '');
+    const androidIntentUrl = `intent://${cleanUrlNoScheme}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'ig-external-browser-prompt';
+    overlay.style.cssText = `
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        z-index: 5000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        font-family: sans-serif;
+    `;
+
+    overlay.innerHTML = `
+        <div style="
+            width: 100%;
+            max-width: 340px;
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid #e2e8f0;
+            box-sizing: border-box;
+        ">
+            <div style="font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #0f172a;">
+                Apri mappa in browser esterno?
+            </div>
+            <p style="margin: 0 0 12px 0; font-size: 13px; line-height: 1.4; color: #334155;">
+                Per una navigazione più fluida della mappa, puoi aprirla nel browser del telefono.
+                ${isIOS || !isAndroid ? '<br><span style="font-size:12px; color:#64748b;">Se il browser non si apre da solo, tocca <b>•••</b> e scegli <b>Apri nel browser</b>.</span>' : ''}
+            </p>
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                <button type="button" id="btn-stay-inapp" style="
+                    padding: 8px 12px;
+                    border-radius: 7px;
+                    border: 1px solid #cbd5e1;
+                    background: #f8fafc;
+                    color: #334155;
+                    font-size: 13px;
+                    font-weight: 600;
+                    cursor: pointer;
+                ">Resta qui</button>
+                <button type="button" id="btn-open-external" style="
+                    padding: 8px 14px;
+                    border-radius: 7px;
+                    border: none;
+                    background: #2563eb;
+                    color: #ffffff;
+                    font-size: 13px;
+                    font-weight: 700;
+                    cursor: pointer;
+                ">Apri in browser esterno</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    const closePrompt = () => {
+        sessionStorage.setItem('dismissedExternalBrowserPrompt', '1');
+        overlay.remove();
+    };
+
+    document.getElementById('btn-stay-inapp').addEventListener('click', closePrompt);
+
+    document.getElementById('btn-open-external').addEventListener('click', () => {
+        if (isAndroid) {
+            window.location.href = androidIntentUrl;
+            setTimeout(() => {
+                window.open(currentUrl, '_blank', 'noopener,noreferrer');
+            }, 350);
+        } else {
+            window.open(currentUrl, '_blank', 'noopener,noreferrer');
+        }
+    });
+})();
