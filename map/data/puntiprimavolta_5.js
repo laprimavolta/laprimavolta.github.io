@@ -170,6 +170,28 @@ var json_puntiprimavolta_5 = {
           40.680000975921644
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "Data immissione": "2026-10-18T00:00:00.000Z",
+        "Nome": "Largo Plebiscito",
+        "Criticità": "Varco ZTL",
+        "Proposta": "",
+        "Stato proposta": "",
+        "Azioni/Referente": "Comitato CS",
+        "Tematica": "Servizi urbani",
+        "Quartiere": "",
+        "Allegato": "",
+        "ID": "segnalazione_181026_003"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.760113448410314,
+          40.68079798432331
+        ]
+      }
     }
   ]
 };
