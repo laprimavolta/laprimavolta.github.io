@@ -545,56 +545,6 @@ var json_poligoniprimavolta_6 = {
     {
       "type": "Feature",
       "properties": {
-        "Nome": "Ex-caserma Angelucci",
-        "Criticità": "Non utilizzata",
-        "Proposta": "Parco Urbano",
-        "Stato proposta": "Petizione Coalizione Lanocita",
-        "Tematica": "Ambiente",
-        "ID": "segnalazione_181026_016",
-        "Data immissione": "2026-10-18",
-        "Allegato": null
-      },
-      "geometry": {
-        "type": "MultiPolygon",
-        "coordinates": [
-          [
-            [
-              [
-                14.790356570922429,
-                40.667062261685615
-              ],
-              [
-                14.791433447600303,
-                40.66642761435459
-              ],
-              [
-                14.79041091664002,
-                40.665309650170855
-              ],
-              [
-                14.789986745772682,
-                40.66554450326897
-              ],
-              [
-                14.790046227386851,
-                40.66561901895416
-              ],
-              [
-                14.789344684555434,
-                40.66601458127282
-              ],
-              [
-                14.790356570922429,
-                40.667062261685615
-              ]
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
         "Nome": "Spiagge Torrione",
         "Criticità": "Ripascimento non conforme",
         "Proposta": null,
