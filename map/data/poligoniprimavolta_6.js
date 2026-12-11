@@ -2458,7 +2458,7 @@ var json_poligoniprimavolta_6 = {
         "Criticità": "Chiusa in attesa di lavori",
         "Proposta": "Richiesta riapertura",
         "Stato proposta": "",
-        "Azioni": "Petizione a cura della Preside",
+        "Azioni/Referente": "Petizione a cura della Preside",
         "Tematica": "Servizi urbani",
         "Quartiere": "",
         "Allegato": "",
