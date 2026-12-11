@@ -1631,21 +1631,16 @@ document.addEventListener('DOMContentLoaded', () => {
             container.style.removeProperty('touch-action');
         }
 
-        if (!isMobileNow()) {
-            if (map.dragging && !map.dragging.enabled()) map.dragging.enable();
-            if (map.touchZoom && !map.touchZoom.enabled()) map.touchZoom.enable();
-            return;
-        }
-
         if (locked) {
             if (map.dragging && map.dragging.enabled()) map.dragging.disable();
             if (map.touchZoom && map.touchZoom.enabled()) map.touchZoom.disable();
+            if (map.doubleClickZoom && map.doubleClickZoom.enabled()) map.doubleClickZoom.disable();
         } else {
             if (map.dragging && !map.dragging.enabled()) map.dragging.enable();
             if (map.touchZoom && !map.touchZoom.enabled()) map.touchZoom.enable();
+            if (map.doubleClickZoom && !map.doubleClickZoom.enabled()) map.doubleClickZoom.enable();
         }
     }
-
     function syncPolygonMapLock() {
         const drawingPolygon = activeDrawHandler instanceof L.Draw.Polygon;
         const editingPolygon = !!activeEditHandler && hasPolygonInDrawnItems();
