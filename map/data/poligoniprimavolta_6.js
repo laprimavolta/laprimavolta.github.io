@@ -2861,6 +2861,56 @@ var json_poligoniprimavolta_6 = {
           ]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "Data immissione": "2026-12-12T11:35:15.000Z",
+        "Nome": "Rot",
+        "Criticità": "Hhjjkmvcftjnbc",
+        "Proposta": "Vhbnbcfhjkm",
+        "Stato proposta": "Da valutare",
+        "Azioni/Referente": "Vhjmnv",
+        "Tematica": "Servizi urbani",
+        "Quartiere": "Altro",
+        "Allegato": "",
+        "ID": "segnalazione_121226_045"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              14.793149,
+              40.673542
+            ],
+            [
+              14.793063,
+              40.673482
+            ],
+            [
+              14.793091,
+              40.673379
+            ],
+            [
+              14.793234,
+              40.673295
+            ],
+            [
+              14.793364,
+              40.673345
+            ],
+            [
+              14.793313,
+              40.673459
+            ],
+            [
+              14.793149,
+              40.673542
+            ]
+          ]
+        ]
+      }
     }
   ]
 };
