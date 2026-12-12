@@ -192,6 +192,28 @@ var json_puntiprimavolta_5 = {
           40.68079798432331
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "Data immissione": "2026-12-12T11:32:11.000Z",
+        "Nome": "CASA",
+        "Criticità": "asdbasjdbasjòbdòas",
+        "Proposta": "asdhvsalhdlasdb",
+        "Stato proposta": "Da valutare",
+        "Azioni/Referente": "hbsahldb",
+        "Tematica": "Cultura",
+        "Quartiere": "Carmine",
+        "Allegato": "",
+        "ID": "segnalazione_121226_044"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.767776,
+          40.685499
+        ]
+      }
     }
   ]
 };
