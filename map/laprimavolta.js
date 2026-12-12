@@ -293,7 +293,7 @@ customStyleTag.innerHTML = `
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        height: 36px !important;
+        height: 38px !important;
         padding: 0 12px !important;
         margin-bottom: 6px !important;
         background-color: #ffffff !important;
