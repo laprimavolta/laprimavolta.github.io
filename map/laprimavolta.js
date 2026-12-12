@@ -288,6 +288,49 @@ customStyleTag.innerHTML = `
         display: none !important;
     }
 
+    /* Pulsante PARTECIPA sopra i tre pulsanti in alto a sinistra */
+    .partecipa-top-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 36px !important;
+        padding: 0 12px !important;
+        margin-bottom: 6px !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #b0b0b0 !important;
+        border-radius: 4px !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
+        font-family: sans-serif !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.6px !important;
+        text-transform: uppercase !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+        align-self: flex-start !important;
+    }
+
+    .partecipa-top-btn:hover {
+        background-color: #f8fafc !important;
+    }
+
+    .top-left-controls-wrapper {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .top-left-action-row {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 0px !important;
+    }
+
     @media (max-width: 768px) {
         .leaflet-top.leaflet-left {
             position: fixed !important;
@@ -326,7 +369,7 @@ customStyleTag.innerHTML = `
         #map .leaflet-draw-tooltip {
             position: fixed !important;
             left: 16px !important;
-            top: 68px !important;
+            top: 108px !important;
             right: auto !important;
             bottom: auto !important;
             transform: none !important;
@@ -859,14 +902,14 @@ customStyleTag.innerHTML = `
     /* Stile per il box di ricerca indirizzi */
     #search-box-container {
         position: fixed;
-        top: 0px;
-        left: 148px;
+        top: 42px;
+        left: 6px;
         height: 36px;
         box-sizing: border-box;
         background: white;
         padding: 4px 8px;
         border-radius: 6px;
-        box-shadow: none;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.18);
         z-index: 3000;
         display: none;
         align-items: center;
@@ -904,7 +947,7 @@ customStyleTag.innerHTML = `
 
     @media (max-width: 767px) {
         #search-box-container {
-            top: 48px;
+            top: 90px;
             left: 6px;
             right: 62px;
             width: auto;
@@ -944,6 +987,12 @@ customStyleTag.innerHTML = `
         pointer-events: none;
     }
 
+    @media (max-width: 767px) {
+        #guided-wizard-overlay.floating-mode {
+            bottom: 58px !important;
+        }
+    }
+
     #guided-wizard-card {
         width: 100%;
         max-width: 420px;
@@ -961,6 +1010,7 @@ customStyleTag.innerHTML = `
 
     #guided-wizard-overlay.floating-mode #guided-wizard-card {
         max-width: 100%;
+        max-height: calc(100dvh - 110px);
         padding: 12px 14px;
         border: 2px solid #2563eb;
         box-shadow: 0 10px 28px rgba(15, 23, 42, 0.38);
@@ -1014,6 +1064,11 @@ customStyleTag.innerHTML = `
         font-size: 13px;
         line-height: 1.45;
         color: #334155;
+    }
+
+    .gw-desc-justified {
+        text-align: justify;
+        text-justify: inter-word;
     }
 
     .gw-example {
@@ -1104,7 +1159,7 @@ customStyleTag.innerHTML = `
         font-family: sans-serif;
         font-size: 13px;
         color: #0f172a;
-        background: #f8fafc;
+        background-color: #ffffff !important;
         box-sizing: border-box;
         outline: none;
     }
@@ -1113,7 +1168,7 @@ customStyleTag.innerHTML = `
     .gw-textarea:focus,
     .gw-select:focus {
         border-color: #2563eb;
-        background: #ffffff;
+        background-color: #ffffff !important;
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
@@ -1125,7 +1180,7 @@ customStyleTag.innerHTML = `
     .gw-search-inline {
         display: flex;
         gap: 6px;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
     }
 
     .gw-search-inline .gw-input {
@@ -1144,8 +1199,41 @@ customStyleTag.innerHTML = `
         flex-shrink: 0;
     }
 
-    .gw-tree-list {
-        max-height: 250px;
+    .gw-suggestions-list {
+        max-height: 135px;
+        overflow-y: auto;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        margin-bottom: 8px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .gw-suggestion-btn {
+        width: 100%;
+        text-align: left;
+        padding: 7px 9px;
+        border: none;
+        border-bottom: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 12px;
+        line-height: 1.3;
+        cursor: pointer;
+    }
+
+    .gw-suggestion-btn:last-child {
+        border-bottom: none;
+    }
+
+    .gw-suggestion-btn:hover {
+        background: #eff6ff;
+    }
+
+    /* Selezione ad albero per tematica: tematiche sempre ben visibili + lista elementi a scorrimento */
+    .gw-tree-shell {
+        max-height: 290px;
         overflow-y: auto;
         border: 1px solid #e2e8f0;
         border-radius: 8px;
@@ -1161,13 +1249,16 @@ customStyleTag.innerHTML = `
         border-radius: 7px;
         background: #ffffff;
         overflow: hidden;
+        flex-shrink: 0;
     }
 
     .gw-tree-cat-btn {
         width: 100%;
+        min-height: 34px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 8px;
         padding: 8px 10px;
         border: none;
         background: #ffffff;
@@ -1176,9 +1267,14 @@ customStyleTag.innerHTML = `
         color: #1e293b;
         cursor: pointer;
         text-align: left;
+        flex-shrink: 0;
     }
 
     .gw-tree-items {
+        max-height: 145px;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
         display: flex;
         flex-direction: column;
         gap: 4px;
@@ -1197,6 +1293,7 @@ customStyleTag.innerHTML = `
         color: #0f172a;
         font-size: 12px;
         cursor: pointer;
+        flex-shrink: 0;
     }
 
     .gw-tree-item-btn:hover {
@@ -1217,7 +1314,7 @@ customStyleTag.innerHTML = `
         border: 1px solid #cbd5e1;
         border-radius: 8px;
         padding: 8px;
-        background: #f8fafc;
+        background: #ffffff;
     }
 
     .gw-int-card label {
@@ -1231,7 +1328,7 @@ customStyleTag.innerHTML = `
     .gw-int-current {
         font-size: 11px;
         color: #475569;
-        background: #ffffff;
+        background: #f8fafc;
         border: 1px dashed #cbd5e1;
         border-radius: 5px;
         padding: 4px 6px;
@@ -2073,7 +2170,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!el || !isMobileNow()) return;
         el.style.setProperty('position', 'fixed', 'important');
         el.style.setProperty('left', '16px', 'important');
-        el.style.setProperty('top', '68px', 'important');
+        el.style.setProperty('top', '108px', 'important');
         el.style.setProperty('right', 'auto', 'important');
         el.style.setProperty('bottom', 'auto', 'important');
         el.style.setProperty('transform', 'none', 'important');
@@ -2695,53 +2792,60 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    function runAddressSearch(rawQuery, onSuccess, onNotFound) {
+    function focusOnFoundAddress(item) {
+        const lat = parseFloat(item.lat);
+        const lon = parseFloat(item.lon);
+        const displayName = item.display_name;
+
+        map.setView([lat, lon], 18, { animate: false });
+        if (window.innerWidth < 768) {
+            map.panBy([0, 110], { animate: false });
+        } else {
+            map.panBy([-240, 0], { animate: false });
+        }
+
+        if (searchMarker) {
+            map.removeLayer(searchMarker);
+        }
+        searchMarker = L.marker([lat, lon]).addTo(map)
+            .bindPopup(`<b>Indirizzo trovato:</b><br>${displayName}`)
+            .openPopup();
+    }
+
+    function searchSalernoSuggestions(rawQuery, onResults, onError) {
         const query = (rawQuery || '').trim();
         if (!query) return;
 
         const fullQuery = query.toLowerCase().includes('salerno') ? query : `${query}, Salerno`;
-        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(fullQuery)}&limit=1`;
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(fullQuery)}&limit=5`;
 
         fetch(url)
             .then(res => res.json())
             .then(data => {
-                if (data && data.length > 0) {
-                    const lat = parseFloat(data[0].lat);
-                    const lon = parseFloat(data[0].lon);
-                    const displayName = data[0].display_name;
-
-                    map.setView([lat, lon], 18, { animate: false });
-                    if (window.innerWidth < 768) {
-                        map.panBy([0, 110], { animate: false });
-                    } else {
-                        map.panBy([-240, 0], { animate: false });
-                    }
-
-                    if (searchMarker) {
-                        map.removeLayer(searchMarker);
-                    }
-                    searchMarker = L.marker([lat, lon]).addTo(map)
-                        .bindPopup(`<b>Indirizzo trovato:</b><br>${displayName}`)
-                        .openPopup();
-
-                    if (typeof onSuccess === 'function') {
-                        onSuccess({ lat, lon, displayName });
-                    }
-                } else {
-                    alert("Indirizzo non trovato nel comune di Salerno.");
-                    if (typeof onNotFound === 'function') onNotFound();
+                if (typeof onResults === 'function') {
+                    onResults(Array.isArray(data) ? data : []);
                 }
             })
             .catch(err => {
                 console.error(err);
-                alert("Errore durante la ricerca dell'indirizzo.");
-                if (typeof onNotFound === 'function') onNotFound();
+                if (typeof onError === 'function') {
+                    onError(err);
+                } else {
+                    alert("Errore durante la ricerca dell'indirizzo.");
+                }
             });
     }
 
     function executeSearch() {
         const query = document.getElementById('search-input').value.trim();
-        runAddressSearch(query);
+        if (!query) return;
+        searchSalernoSuggestions(query, (results) => {
+            if (results.length > 0) {
+                focusOnFoundAddress(results[0]);
+            } else {
+                alert("Indirizzo non trovato nel comune di Salerno.");
+            }
+        });
     }
 
     document.getElementById('search-btn-submit').onclick = executeSearch;
@@ -3131,21 +3235,36 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- PULSANTI IN ALTO A SINISTRA ---
     const btnControl = L.control({ position: 'topleft' });
     btnControl.onAdd = function(map) {
-        const container = L.DomUtil.create('div', 'leaflet-bar');
-        container.style.marginTop = '0px';
-        container.style.marginRight = '0px';
-        container.style.display = 'flex';
-        container.style.flexDirection = 'row';
-        container.style.background = 'transparent';
-        container.style.border = 'none';
+        const wrapper = L.DomUtil.create('div', 'top-left-controls-wrapper');
+        wrapper.style.marginTop = '0px';
+        wrapper.style.marginRight = '0px';
 
-        L.DomEvent.disableClickPropagation(container);
-        L.DomEvent.on(container, 'mousewheel', L.DomEvent.stopPropagation);
-        L.DomEvent.on(container, 'touchstart', L.DomEvent.stopPropagation);
-        L.DomEvent.on(container, 'pointerdown', L.DomEvent.stopPropagation);
+        L.DomEvent.disableClickPropagation(wrapper);
+        L.DomEvent.on(wrapper, 'mousewheel', L.DomEvent.stopPropagation);
+        L.DomEvent.on(wrapper, 'touchstart', L.DomEvent.stopPropagation);
+        L.DomEvent.on(wrapper, 'pointerdown', L.DomEvent.stopPropagation);
+
+        // Pulsante PARTECIPA al di sopra dei tre pulsanti in alto a sinistra
+        const partecipaBtn = L.DomUtil.create('a', 'partecipa-top-btn', wrapper);
+        partecipaBtn.innerHTML = 'PARTECIPA';
+        partecipaBtn.title = "Apri guida interattiva";
+        partecipaBtn.href = '#';
+        L.DomEvent.on(partecipaBtn, 'click', e => {
+            L.DomEvent.stopPropagation(e);
+            L.DomEvent.preventDefault(e);
+            if (typeof window.openGuidedWizard === 'function') {
+                window.openGuidedWizard('welcome');
+            }
+        });
+
+        const actionRow = L.DomUtil.create('div', 'top-left-action-row', wrapper);
+        actionRow.style.display = 'flex';
+        actionRow.style.flexDirection = 'row';
+        actionRow.style.background = 'transparent';
+        actionRow.style.border = 'none';
 
         const createBtn = (html, title, onClick, className) => {
-            const btn = L.DomUtil.create('a', className || '', container);
+            const btn = L.DomUtil.create('a', className || '', actionRow);
             btn.innerHTML = html;
             btn.title = title;
             btn.href = '#';
@@ -3159,7 +3278,6 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.style.fontSize = '18px';
             btn.style.backgroundColor = 'white';
             btn.style.color = '#333';
-            btn.style.borderBottom = '1px solid #ccc';
             btn.style.textDecoration = 'none';
             btn.style.border = '1px solid #b0b0b0';
             btn.style.borderRadius = '4px';
@@ -3188,14 +3306,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }, 'btn-tutorial-search');
 
-        // Pulsante Guida ❓ (per riaprire il percorso guidato quando si vuole)
-        createBtn('❓', "Apri guida interattiva", () => {
-            if (typeof window.openGuidedWizard === 'function') {
-                window.openGuidedWizard('welcome');
-            }
-        }, 'btn-tutorial-guide');
-
-        return container;
+        return wrapper;
     };
     btnControl.addTo(map);
 
@@ -3289,6 +3400,8 @@ document.addEventListener('DOMContentLoaded', () => {
         step: 'welcome',
         fieldIndex: 0,
         lastSearchQuery: '',
+        addressSuggestions: [],
+        addressStatusMsg: '',
         formData: {
             nome: '',
             quartiere: 'Centro Storico',
@@ -3354,7 +3467,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <h3 class="gw-title">Mappiamo insieme la città</h3>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci dal tutorial">✕</button>
                 </div>
-                <p class="gw-desc">
+                <p class="gw-desc gw-desc-justified">
                     Questo spazio interattivo è il primo <b>"arnese per la partecipazione"</b>: serve a raccogliere criticità, idee e proposte sui luoghi di Salerno per costruire insieme una mappa condivisa della città.
                 </p>
                 <div class="gw-btn-row">
@@ -3422,8 +3535,22 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 3A. NUOVO ELEMENTO - STEP 1: SCEGLI LUOGO (CERCA INDIRIZZO O NAVIGA MAPPA)
+        // 3A. NUOVO ELEMENTO - STEP 1: SCEGLI LUOGO (CERCA INDIRIZZO CON SUGGERIMENTI O NAVIGA MAPPA)
         if (guidedState.step === 'new-locate') {
+            const suggestionsHtml = (guidedState.addressSuggestions && guidedState.addressSuggestions.length > 0)
+                ? `<div class="gw-suggestions-list">
+                    ${guidedState.addressSuggestions.map((s, idx) => `
+                        <button type="button" class="gw-suggestion-btn" data-sugg-idx="${idx}">
+                            📍 ${escapeHtmlText(s.display_name)}
+                        </button>
+                    `).join('')}
+                   </div>`
+                : '';
+
+            const statusHtml = guidedState.addressStatusMsg
+                ? `<div style="font-size:11px; color:#475569; margin-bottom:6px;">${escapeHtmlText(guidedState.addressStatusMsg)}</div>`
+                : '';
+
             card.innerHTML = `
                 <div class="gw-header">
                     <div>
@@ -3433,12 +3560,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc" style="margin-bottom:8px;">
-                    Cerca un indirizzo a Salerno oppure sposta e ingrandisci direttamente la mappa fino al punto o all’area che vuoi mappare.
+                    Cerca una via, piazza o zona a Salerno per vedere i suggerimenti, oppure sposta e ingrandisci direttamente la mappa.
                 </p>
                 <div class="gw-search-inline">
-                    <input type="text" id="gw-address-input" class="gw-input" placeholder="Es: Via/piazza..." value="${escapeHtmlAttr(guidedState.lastSearchQuery)}" />
+                    <input type="text" id="gw-address-input" class="gw-input" placeholder="Es: Via/piazza o zona..." value="${escapeHtmlAttr(guidedState.lastSearchQuery)}" />
                     <button type="button" id="gw-address-btn">Cerca</button>
                 </div>
+                ${statusHtml}
+                ${suggestionsHtml}
                 <div class="gw-btn-row" style="margin-top:8px;">
                     <button type="button" class="gw-btn" id="gw-btn-back">← Indietro</button>
                     <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-confirm-view">Ho trovato il luogo →</button>
@@ -3450,8 +3579,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 const q = addrInput.value.trim();
                 if (!q) return;
                 guidedState.lastSearchQuery = q;
-                runAddressSearch(q, () => {
-                    guidedState.step = 'new-confirm-place';
+                guidedState.addressStatusMsg = 'Ricerca suggerimenti a Salerno...';
+                renderGuidedWizard();
+
+                searchSalernoSuggestions(q, (results) => {
+                    guidedState.addressSuggestions = results;
+                    if (results.length > 0) {
+                        guidedState.addressStatusMsg = `Trovati ${results.length} suggerimenti a Salerno (tocca per centrare):`;
+                        focusOnFoundAddress(results[0]);
+                    } else {
+                        guidedState.addressStatusMsg = 'Nessun suggerimento preciso trovato: puoi muoverti direttamente sulla mappa.';
+                    }
+                    renderGuidedWizard();
+                }, () => {
+                    guidedState.addressStatusMsg = 'Errore durante la ricerca: puoi muoverti direttamente sulla mappa.';
                     renderGuidedWizard();
                 });
             };
@@ -3463,8 +3604,24 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             document.getElementById('gw-address-btn').onclick = doInlineSearch;
             addrInput.onkeypress = (e) => {
-                if (e.key === 'Enter') doInlineSearch();
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    doInlineSearch();
+                }
             };
+
+            card.querySelectorAll('.gw-suggestion-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const sIdx = parseInt(btn.getAttribute('data-sugg-idx'), 10);
+                    const chosen = guidedState.addressSuggestions[sIdx];
+                    if (chosen) {
+                        focusOnFoundAddress(chosen);
+                        guidedState.step = 'new-confirm-place';
+                        renderGuidedWizard();
+                    }
+                };
+            });
+
             document.getElementById('gw-btn-confirm-view').onclick = () => {
                 guidedState.step = 'new-confirm-place';
                 renderGuidedWizard();
@@ -3520,14 +3677,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p class="gw-desc" style="margin-bottom:8px;">
                     ${hasGeometry
                         ? 'Puoi modificare o eliminare il disegno appena fatto, oppure proseguire con la compilazione dei campi.'
-                        : 'Scegli se inserire un <b>nuovo punto</b> oppure disegnare una <b>nuova area/edificio</b> direttamente sulla mappa.'}
+                        : 'Usa gli strumenti di disegno per tracciare un punto o un’area sulla mappa, oppure torna a riposizionarti.'}
                 </p>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                    <button type="button" class="gw-btn" id="gw-draw-poly">⬟ Nuova area</button>
-                    <button type="button" class="gw-btn" id="gw-draw-pt">📍 Nuovo punto</button>
-                    ${hasGeometry ? `<button type="button" class="gw-btn" id="gw-draw-edit">🛠️ Modifica area</button>` : ''}
-                    ${hasGeometry ? `<button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del">🗑️ Elimina disegno</button>` : ''}
-                </div>
+                ${hasGeometry ? `
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                        <button type="button" class="gw-btn" id="gw-draw-edit">🛠️ Modifica area</button>
+                        <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del">🗑️ Elimina disegno</button>
+                    </div>
+                ` : ''}
                 <div class="gw-btn-row" style="margin-top:8px;">
                     <button type="button" class="gw-btn" id="gw-btn-back">← Riposiziona</button>
                     ${hasGeometry ? `<button type="button" class="gw-btn gw-btn-primary" id="gw-btn-start-fields">Avanti con i campi →</button>` : ''}
@@ -3535,8 +3692,6 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
-            document.getElementById('gw-draw-poly').onclick = () => startPolygonDrawMode();
-            document.getElementById('gw-draw-pt').onclick = () => startMarkerDrawMode();
 
             const editBtn = document.getElementById('gw-draw-edit');
             if (editBtn) editBtn.onclick = () => startEditDrawnMode();
@@ -3769,7 +3924,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cats.length === 0) {
                 treeHtml = `<p class="gw-desc">Nessun elemento caricato al momento.</p>`;
             } else {
-                treeHtml = `<div class="gw-tree-list">`;
+                treeHtml = `<div class="gw-tree-shell">`;
                 cats.forEach((cat, catIdx) => {
                     const items = atlasCategories[cat] || [];
                     const isOpen = guidedState.expandedCat === cat;
@@ -3804,7 +3959,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc">
-                    Apri una tematica per visualizzare gli elementi già mappati e seleziona quello che vuoi integrare.
+                    Apri una tematica per scorrere gli elementi già mappati e seleziona quello che vuoi integrare.
                 </p>
                 ${treeHtml}
                 <div class="gw-btn-row">
