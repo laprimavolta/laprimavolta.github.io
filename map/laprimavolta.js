@@ -626,7 +626,7 @@ customStyleTag.innerHTML = `
     @media (min-width: 768px) {
         #custom-bottom-panel {
             position: fixed;
-            top: 73px;
+            top: 80px;
             left: 0px;
             bottom: auto;
             transform: none;
@@ -648,7 +648,7 @@ customStyleTag.innerHTML = `
 
         #custom-bottom-panel:not(.open) {
             position: fixed !important;
-            top: 73px !important;
+            top: 80px !important;
             left: 0px !important;
             bottom: auto !important;
             transform: none !important;
@@ -714,7 +714,7 @@ customStyleTag.innerHTML = `
 
         #feature-detail-panel {
             position: fixed !important;
-            top: 334px !important;
+            top: 341px !important;
             left: 0px !important;
             width: 500px !important;
             min-height: 230px !important;
