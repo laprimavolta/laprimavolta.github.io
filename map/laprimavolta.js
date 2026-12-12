@@ -3663,7 +3663,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 3C. NUOVO ELEMENTO - STEP 3: DISEGNA / MODIFICA / ELIMINA PUNTO O AREA
+      // 3C. NUOVO ELEMENTO - STEP 3: DISEGNA / MODIFICA / ELIMINA PUNTO O AREA
         if (guidedState.step === 'new-draw') {
             const hasGeometry = drawnItems.getLayers().length > 0;
             card.innerHTML = `
@@ -3677,14 +3677,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p class="gw-desc" style="margin-bottom:8px;">
                     ${hasGeometry
                         ? 'Puoi modificare o eliminare il disegno appena fatto, oppure proseguire con la compilazione dei campi.'
-                        : 'Usa gli strumenti di disegno per tracciare un punto o un’area sulla mappa, oppure torna a riposizionarti.'}
+                        : 'Scegli se tracciare un punto o un’area sulla mappa, oppure torna a riposizionarti.'}
                 </p>
-                ${hasGeometry ? `
+                ${!hasGeometry ? `
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                        <button type="button" class="gw-btn gw-btn-primary" id="gw-draw-point">📍 Punto</button>
+                        <button type="button" class="gw-btn gw-btn-primary" id="gw-draw-poly">⬟ Area</button>
+                    </div>
+                ` : `
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
                         <button type="button" class="gw-btn" id="gw-draw-edit">🛠️ Modifica area</button>
                         <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del">🗑️ Elimina disegno</button>
                     </div>
-                ` : ''}
+                `}
                 <div class="gw-btn-row" style="margin-top:8px;">
                     <button type="button" class="gw-btn" id="gw-btn-back">← Riposiziona</button>
                     ${hasGeometry ? `<button type="button" class="gw-btn gw-btn-primary" id="gw-btn-start-fields">Avanti con i campi →</button>` : ''}
@@ -3692,6 +3697,12 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
+
+            const drawPointBtn = document.getElementById('gw-draw-point');
+            if (drawPointBtn) drawPointBtn.onclick = () => startMarkerDrawMode();
+
+            const drawPolyBtn = document.getElementById('gw-draw-poly');
+            if (drawPolyBtn) drawPolyBtn.onclick = () => startPolygonDrawMode();
 
             const editBtn = document.getElementById('gw-draw-edit');
             if (editBtn) editBtn.onclick = () => startEditDrawnMode();
