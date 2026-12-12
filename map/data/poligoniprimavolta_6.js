@@ -2861,48 +2861,6 @@ var json_poligoniprimavolta_6 = {
           ]
         ]
       }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "Data immissione": "2026-12-11T15:57:21.000Z",
-        "Nome": "Cinema Fatima",
-        "Criticità": "Le sedie sono scomode",
-        "Proposta": "",
-        "Stato proposta": "Da valutare",
-        "Azioni/Referente": "",
-        "Tematica": "Cultura",
-        "Quartiere": "Centro Storico",
-        "Allegato": "",
-        "ID": "segnalazione_111226_042"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              14.793072,
-              40.664374
-            ],
-            [
-              14.793471,
-              40.664747
-            ],
-            [
-              14.793807,
-              40.664554
-            ],
-            [
-              14.79335,
-              40.664199
-            ],
-            [
-              14.793072,
-              40.664374
-            ]
-          ]
-        ]
-      }
     }
   ]
 };
