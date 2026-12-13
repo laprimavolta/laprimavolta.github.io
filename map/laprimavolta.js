@@ -3358,7 +3358,7 @@ searchMarker = L.marker([lat, lon]).addTo(map)
             key: 'nome',
             title: 'Nome dell’elemento *',
             question: 'Qual è il nome che vuoi dare a questo elemento?',
-            subtitle: 'Utilizza il nome più utilizzato',
+            subtitle: 'Scrivi il nome più comune con cui lo conoscono tutti.',
             example: 'Es. Trincerone, Villa Comunale, Piazzetta...',
             type: 'text',
             required: true
@@ -3401,7 +3401,7 @@ searchMarker = L.marker([lat, lon]).addTo(map)
             key: 'azioni_referente',
             title: 'Azioni / Referente (opzionale)',
             question: 'Ci sono azioni già avviate, comitati o referenti da segnalare?',
-            example: 'Es. Comitato di quartiere, assemblea pubblica, gruppo di lavoro...',
+            example: 'Es. Comitato, comitato di quartiere, assemblea pubblica, gruppo di lavoro...',
             type: 'text',
             required: false
         },
@@ -3520,7 +3520,7 @@ function resetLocationSearchState() {
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci dal tutorial">✕</button>
                 </div>
                 <p class="gw-desc gw-desc-justified">
-                    Questo spazio interattivo è il primo <b>"arnese per la partecipazione"</b>: serve a raccogliere criticità, idee e proposte sui luoghi di Salerno per costruire insieme una mappa condivisa della città.
+                    Questo spazio interattivo è il primo <b>"arnese per la partecipazione"</b> realizzato dal collettivo "La prima volta". serve a raccogliere criticità, idee e proposte sui luoghi di Salerno per costruire insieme una mappa condivisa della città.
                 </p>
                 <div class="gw-btn-row">
                     <button type="button" class="gw-btn" id="gw-btn-exit">Esci dal tutorial</button>
@@ -3736,8 +3736,8 @@ function resetLocationSearchState() {
                     </div>
                 ` : `
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                        <button type="button" class="gw-btn" id="gw-draw-edit">🛠️ Modifica area</button>
-                        <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del">🗑️ Elimina disegno</button>
+                        <button type="button" class="gw-btn" id="gw-draw-edit">🛠️ Modifica area/punto</button>
+                        <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del">🗑️ Elimina elemento</button>
                     </div>
                 `}
                 <div class="gw-btn-row" style="margin-top:8px;">
@@ -3807,10 +3807,9 @@ function resetLocationSearchState() {
             `<option value="${escapeHtmlAttr(opt)}" ${currentVal === opt ? 'selected' : ''}>${escapeHtmlText(opt)}</option>`
         ).join('');
         inputHtml = `<select id="gw-field-input" class="gw-select">${emptyOpt}${opts}</select>`;
-    } else {
-        inputHtml = `<input type="${field.type}" id="gw-field-input" class="gw-input" value="${escapeHtmlAttr(currentVal)}" />`;
-    }
-
+   } else {
+    inputHtml = `<input type="${field.type}" id="gw-field-input" class="gw-input" value="${escapeHtmlAttr(currentVal)}" placeholder="${escapeHtmlAttr(field.example || '')}" />`;
+}
     card.innerHTML = `
         <div class="gw-header">
             <div>
