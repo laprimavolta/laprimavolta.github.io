@@ -1286,31 +1286,34 @@ customStyleTag.innerHTML = `
         flex-shrink: 0;
     }
 
-    .gw-tree-items {
-        max-height: 145px;
-        overflow-y: auto;
-        overscroll-behavior-y: contain;
-        -webkit-overflow-scrolling: touch;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        padding: 6px 8px 8px 8px;
-        border-top: 1px solid #e2e8f0;
-        background: #f8fafc;
-    }
+  .gw-tree-items {
+    max-height: 185px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 6px 8px 8px 8px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
 
-    .gw-tree-item-btn {
-        width: 100%;
-        text-align: left;
-        padding: 6px 8px;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        background: #ffffff;
-        color: #0f172a;
-        font-size: 14px;
-        cursor: pointer;
-        flex-shrink: 0;
-    }
+.gw-tree-item-btn {
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 12px;
+    line-height: 1.3;
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
 
     .gw-tree-item-btn:hover {
         border-color: #2563eb;
