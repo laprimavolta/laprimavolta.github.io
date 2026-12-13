@@ -329,12 +329,13 @@ customStyleTag.innerHTML = `
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
+        left: 10 px !important;
         top: 5px !important;
         text-align: center !important;
         flex-direction: column !important;
         width: 108px !important;
         height: 50px !important;
-        padding: 2 12px !important;
+        padding: 2px 12px !important;
         margin-bottom: 2px !important;
         background-color: #ffffff !important;
         color: #dc2626 !important;
@@ -358,6 +359,7 @@ customStyleTag.innerHTML = `
     .top-left-controls-wrapper {
         display: flex !important;
         flex-direction: column !important;
+        left: 10 px !important;
         align-items: flex-start !important;
         background: transparent !important;
         border: none !important;
@@ -538,8 +540,8 @@ customStyleTag.innerHTML = `
     @media (min-width: 768px) {
         #custom-bottom-panel {
             position: fixed;
-            top: 100px;
-            left: 0px;
+            top: 90px;
+            left: 10px !important;
             bottom: auto;
             transform: none;
             width: 600px !important;
@@ -560,8 +562,8 @@ customStyleTag.innerHTML = `
 
         #custom-bottom-panel:not(.open) {
             position: fixed !important;
-            top: 100px !important;
-            left: 0px !important;
+            top: 90px !important;
+            left: 10px !important;
             bottom: auto !important;
             transform: none !important;
             width: 200px !important;
@@ -626,8 +628,8 @@ customStyleTag.innerHTML = `
 
         #feature-detail-panel {
             position: fixed !important;
-            top: 361px !important;
-            left: 0px !important;
+            top: 351px !important;
+            left: 10px !important;
             width: 500px !important;
             min-height: 230px !important;
             max-height: 230px !important;
