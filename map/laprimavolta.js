@@ -1114,7 +1114,7 @@ customStyleTag.innerHTML = `
         border: 1px solid #cbd5e1;
         background: #f8fafc;
         color: #0f172a;
-        font-size: 13px;
+        font-size: 14px !important;
         font-weight: 700;
         cursor: pointer;
         text-align: center;
