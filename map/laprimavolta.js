@@ -536,6 +536,11 @@ customStyleTag.innerHTML = `
 
     /* ==================== DESKTOP STYLES ==================== */
     @media (min-width: 768px) {
+    .leaflet-top.leaflet-left {
+        left: 10px !important;
+    }
+}
+    @media (min-width: 768px) {
         #custom-bottom-panel {
             position: fixed;
             top: 90px;
