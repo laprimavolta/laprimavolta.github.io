@@ -3712,11 +3712,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (delBtn) delBtn.onclick = () => startDeleteDrawnMode();
 
             document.getElementById('gw-btn-back').onclick = () => {
-                stopActiveDrawModes(true);
-                guidedState.step = 'new-confirm-place';
+                stopActiveDrawModes(false);
+                drawnItems.clearLayers();
+                lastDrawnLayer = null;
+                guidedState.step = 'new-locate';
                 renderGuidedWizard();
             };
-
             const nextFieldsBtn = document.getElementById('gw-btn-start-fields');
             if (nextFieldsBtn) {
                 nextFieldsBtn.onclick = () => {
