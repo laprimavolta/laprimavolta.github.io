@@ -492,7 +492,7 @@ customStyleTag.innerHTML = `
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
-      margin: 0 0 0 0px !important;
+        margin: 0 0 0 0px !important;
     }
 
     /* ==================== STILE MOBILE ==================== */
@@ -536,10 +536,10 @@ customStyleTag.innerHTML = `
 
     /* ==================== DESKTOP STYLES ==================== */
     @media (min-width: 768px) {
-    .leaflet-top.leaflet-left {
-        left: 10px !important;
+        .leaflet-top.leaflet-left {
+            left: 10px !important;
+        }
     }
-}
     @media (min-width: 768px) {
         #custom-bottom-panel {
             position: fixed;
@@ -832,7 +832,9 @@ customStyleTag.innerHTML = `
             bottom: 58px !important;
         }
     }
-/* Blocca pulsanti e barre esterne durante il flusso "Mappa nuovo elemento" */
+
+    /* Blocca pulsanti e barre esterne durante il flusso "Mappa nuovo elemento" */
+    body.wizard-new-item-active .leaflet-top.leaflet-left,
     body.wizard-new-item-active .top-left-controls-wrapper,
     body.wizard-new-item-active #search-box-container,
     body.wizard-new-item-active #custom-bottom-panel,
@@ -842,11 +844,6 @@ customStyleTag.innerHTML = `
         user-select: none !important;
     }
 
-    body.wizard-new-item-active .leaflet-pane.leaflet-pane_puntiprimavolta_5,
-    body.wizard-new-item-active .leaflet-pane.leaflet-pane_poligoniprimavolta_6,
-    body.wizard-new-item-active .leaflet-pane.leaflet-pane_comuniprovincia {
-        pointer-events: none !important;
-    }
     #guided-wizard-card {
         width: 100%;
         max-width: 420px;
@@ -2792,20 +2789,7 @@ document.addEventListener('DOMContentLoaded', () => {
     L.DomEvent.disableClickPropagation(wizardOverlay);
     L.DomEvent.disableScrollPropagation(wizardOverlay);
 
-    function exitGuidedWizardToMap(resetView = true) {
-        stopActiveDrawModes(true);
-        wizardOverlay.style.display = 'none';
-        syncNewItemUiLock();
-        wizardOverlay.classList.remove('floating-mode');
-        if (searchMarker) {
-            map.removeLayer(searchMarker);
-            searchMarker = null;
-        }
-        if (resetView) {
-            resetMapToInitialView(true);
-        }
-    }
-const NEW_ITEM_STEPS = [
+    const NEW_ITEM_STEPS = [
         'new-locate',
         'new-confirm-place',
         'new-draw',
@@ -2820,7 +2804,6 @@ const NEW_ITEM_STEPS = [
 
         document.body.classList.toggle('wizard-new-item-active', isNewItemFlow);
 
-        // Chiude la barra di ricerca se era aperta all'ingresso nel flusso
         if (isNewItemFlow) {
             const searchBox = document.getElementById('search-box-container');
             if (searchBox) searchBox.style.display = 'none';
@@ -2829,7 +2812,6 @@ const NEW_ITEM_STEPS = [
             if (detailPanel) detailPanel.style.display = 'none';
         }
 
-        // Disabilita/riabilita il click sui layer esistenti della mappa
         ['pane_puntiprimavolta_5', 'pane_poligoniprimavolta_6', 'pane_comuniprovincia'].forEach(paneName => {
             const pane = map && map.getPane ? map.getPane(paneName) : null;
             if (pane) {
@@ -2837,6 +2819,21 @@ const NEW_ITEM_STEPS = [
             }
         });
     }
+
+    function exitGuidedWizardToMap(resetView = true) {
+        stopActiveDrawModes(true);
+        wizardOverlay.style.display = 'none';
+        syncNewItemUiLock();
+        wizardOverlay.classList.remove('floating-mode');
+        if (searchMarker) {
+            map.removeLayer(searchMarker);
+            searchMarker = null;
+        }
+        if (resetView) {
+            resetMapToInitialView(true);
+        }
+    }
+
     function getTargetDrawLayer() {
         const layers = drawnItems.getLayers();
         if (layers.length === 0) return null;
@@ -2877,6 +2874,7 @@ const NEW_ITEM_STEPS = [
         if (!card) return;
 
         wizardOverlay.style.display = 'flex';
+        syncNewItemUiLock();
         const floatingSteps = ['new-locate', 'new-confirm-place', 'new-draw'];
         if (floatingSteps.includes(guidedState.step)) {
             wizardOverlay.classList.add('floating-mode');
