@@ -94,7 +94,7 @@ customStyleTag.innerHTML = `
 
 /* 3. Sottotitolo descrittivo dentro i bottoni (<small>...</small>) */
 .gw-btn-choice small {
-    font-size: 14px !impotant;
+    font-size: 14px !important;
 }
     /* Popup form con scorrimento interno fermo, senza rimbalzo e senza spazi extra */
     .leaflet-popup-content-wrapper {
