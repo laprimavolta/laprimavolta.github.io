@@ -1194,7 +1194,7 @@ customStyleTag.innerHTML = `
         border: 1px solid #cbd5e1;
         border-radius: 8px;
         font-family: sans-serif;
-        font-size: 13px;
+        font-size: 14px;
         color: #0f172a;
         background-color: #ffffff !important;
         box-sizing: border-box;
@@ -1351,14 +1351,14 @@ customStyleTag.innerHTML = `
 
     .gw-int-card label {
         display: block;
-        font-size: 12px;
+        font-size: 15px !important;
         font-weight: 700;
         color: #1e293b;
         margin-bottom: 3px;
     }
 
     .gw-int-current {
-        font-size: 11px;
+        font-size: 14px;
         color: #475569;
         background: #f8fafc;
         border: 1px dashed #cbd5e1;
@@ -1603,7 +1603,7 @@ window.changeDetailSlide = function(targetSlide) {
 };
 
 // ==================== INTEGRAZIONE SINGOLA SCHEDA CON SCELTA CAMPO ====================
-const CAMPI_MODIFICABILI = ['Criticità', 'Proposta', 'Stato proposta', 'Allegato', 'Azioni/Referente'];
+const CAMPI_MODIFICABILI = ['Criticità', 'Proposta', 'Stato proposta', 'Azioni/Referente', 'Allegato'];
 const STATI_PROPOSTA_OPZIONI = [
     'Da valutare',
     'In discussione',
