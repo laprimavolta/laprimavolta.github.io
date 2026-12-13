@@ -3519,9 +3519,9 @@ function resetLocationSearchState() {
                     <h3 class="gw-title">Mappiamo insieme la città</h3>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci dal tutorial">✕</button>
                 </div>
-                <p class="gw-desc gw-desc-justified">
-                    Questo spazio interattivo è il primo <b>"arnese per la partecipazione"</b> realizzato dal collettivo "La prima volta". serve a raccogliere criticità, idee e proposte sui luoghi di Salerno per costruire insieme una mappa condivisa della città.
-                </p>
+               <p class="gw-desc" style="text-align: center;">
+    Questo spazio interattivo è il primo <b>"arnese per la partecipazione"</b> realizzato dal collettivo <b> "La prima volta"</b>. Serve a raccogliere criticità, idee e proposte sui luoghi di Salerno per costruire insieme una mappa condivisa della città.
+</p>
                 <div class="gw-btn-row">
                     <button type="button" class="gw-btn" id="gw-btn-exit">Esci dal tutorial</button>
                     <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-next">Avanti →</button>
