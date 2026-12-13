@@ -3726,7 +3726,7 @@ function resetLocationSearchState() {
                 </div>
                 <p class="gw-desc" style="margin-bottom:8px;">
                     ${hasGeometry
-                        ? 'Puoi modificare o eliminare l'elemento e ricominciare, oppure proseguire inserendo i dettagli dell\'elemento mappato.'
+                        ? 'Puoi modificare o eliminare l\'elemento e riprovare, oppure proseguire inserendo i dettagli dell\'elemento mappato.'
                         : 'Scegli se tracciare un punto o un’area sulla mappa, oppure torna a riposizionarti.'}
                 </p>
                 ${!hasGeometry ? `
