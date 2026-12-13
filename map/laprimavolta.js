@@ -832,7 +832,21 @@ customStyleTag.innerHTML = `
             bottom: 58px !important;
         }
     }
+/* Blocca pulsanti e barre esterne durante il flusso "Mappa nuovo elemento" */
+    body.wizard-new-item-active .top-left-controls-wrapper,
+    body.wizard-new-item-active #search-box-container,
+    body.wizard-new-item-active #custom-bottom-panel,
+    body.wizard-new-item-active #feature-detail-panel {
+        pointer-events: none !important;
+        opacity: 0.45 !important;
+        user-select: none !important;
+    }
 
+    body.wizard-new-item-active .leaflet-pane.leaflet-pane_puntiprimavolta_5,
+    body.wizard-new-item-active .leaflet-pane.leaflet-pane_poligoniprimavolta_6,
+    body.wizard-new-item-active .leaflet-pane.leaflet-pane_comuniprovincia {
+        pointer-events: none !important;
+    }
     #guided-wizard-card {
         width: 100%;
         max-width: 420px;
@@ -2781,6 +2795,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function exitGuidedWizardToMap(resetView = true) {
         stopActiveDrawModes(true);
         wizardOverlay.style.display = 'none';
+        syncNewItemUiLock();
         wizardOverlay.classList.remove('floating-mode');
         if (searchMarker) {
             map.removeLayer(searchMarker);
@@ -2790,7 +2805,38 @@ document.addEventListener('DOMContentLoaded', () => {
             resetMapToInitialView(true);
         }
     }
+const NEW_ITEM_STEPS = [
+        'new-locate',
+        'new-confirm-place',
+        'new-draw',
+        'new-fields',
+        'new-submit'
+    ];
 
+    function syncNewItemUiLock() {
+        const isNewItemFlow =
+            wizardOverlay.style.display !== 'none' &&
+            NEW_ITEM_STEPS.includes(guidedState.step);
+
+        document.body.classList.toggle('wizard-new-item-active', isNewItemFlow);
+
+        // Chiude la barra di ricerca se era aperta all'ingresso nel flusso
+        if (isNewItemFlow) {
+            const searchBox = document.getElementById('search-box-container');
+            if (searchBox) searchBox.style.display = 'none';
+
+            const detailPanel = document.getElementById('feature-detail-panel');
+            if (detailPanel) detailPanel.style.display = 'none';
+        }
+
+        // Disabilita/riabilita il click sui layer esistenti della mappa
+        ['pane_puntiprimavolta_5', 'pane_poligoniprimavolta_6', 'pane_comuniprovincia'].forEach(paneName => {
+            const pane = map && map.getPane ? map.getPane(paneName) : null;
+            if (pane) {
+                pane.style.pointerEvents = isNewItemFlow ? 'none' : '';
+            }
+        });
+    }
     function getTargetDrawLayer() {
         const layers = drawnItems.getLayers();
         if (layers.length === 0) return null;
