@@ -1308,7 +1308,7 @@ customStyleTag.innerHTML = `
     border-radius: 6px;
     background: #ffffff;
     color: #0f172a;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.3;
     cursor: pointer;
     white-space: normal;
