@@ -3134,7 +3134,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card.innerHTML = `
                 <div class="gw-header">
                     <div>
-                        <span class="gw-step-badge">Scheda di dettaglio · Campo ${idx + 1} di ${totalFields} ${field.required ? '· Obbligatorio' : '· Opzionale'}</span>
+                        <span class="gw-step-badge">Scheda di dettaglio · Sezione ${idx + 1} di ${totalFields} ${field.required ? '· Obbligatorio' : '· Opzionale'}</span>
                         <h3 class="gw-title">${escapeHtmlText(field.title)}</h3>
                     </div>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
@@ -3210,7 +3210,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card.innerHTML = `
                 <div class="gw-header">
                     <div>
-                        <span class="gw-step-badge">Ultimo passaggio · Invio</span>
+                        <span class="gw-step-badge">Ultimo passaggio · Controlla dati e invia</span>
                         <h3 class="gw-title">Conferma e invia segnalazione</h3>
                     </div>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
