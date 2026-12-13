@@ -1248,17 +1248,13 @@ customStyleTag.innerHTML = `
     }
 
     /* Selezione ad albero per tematica: tematiche sempre ben visibili + lista elementi a scorrimento */
-    .gw-tree-shell {
-        max-height: 290px;
-        overflow-y: auto;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 6px;
-        background: #f8fafc;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
+   .gw-tree-shell {
+    height: 300px;
+    max-height: 300px;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+}
 
     .gw-tree-group {
         border: 1px solid #cbd5e1;
@@ -1286,17 +1282,13 @@ customStyleTag.innerHTML = `
         flex-shrink: 0;
     }
 
-  .gw-tree-items {
-    max-height: 185px;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
+ .gw-tree-items {
+    max-height: none;
+    overflow-y: visible;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
     padding: 6px 8px 8px 8px;
-    border-top: 1px solid #e2e8f0;
-    background: #f8fafc;
 }
 
 .gw-tree-item-btn {
