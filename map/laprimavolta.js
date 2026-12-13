@@ -294,7 +294,7 @@ customStyleTag.innerHTML = `
         align-items: center !important;
         justify-content: center !important;
         top: 5px !important;
-        width: 100px !important;
+        width: 110px !important;
         height: 38px !important;
         padding: 0 12px !important;
         margin-bottom: 2px !important;
@@ -336,6 +336,7 @@ customStyleTag.innerHTML = `
     @media (max-width: 768px) {
         .leaflet-top.leaflet-left {
             position: fixed !important;
+            width: 110px !important;
             top: 6px !important;
             left: 6px !important;
             z-index: 2060 !important;
