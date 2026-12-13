@@ -1603,7 +1603,7 @@ window.changeDetailSlide = function(targetSlide) {
 };
 
 // ==================== INTEGRAZIONE SINGOLA SCHEDA CON SCELTA CAMPO ====================
-const CAMPI_MODIFICABILI = ['Criticità', 'Proposta', 'Stato proposta', 'Azioni/Referente', 'Allegato'];
+const CAMPI_MODIFICABILI = ['Criticità', 'Proposta','Azioni/Referente', 'Allegato'];
 const STATI_PROPOSTA_OPZIONI = [
     'Da valutare',
     'In discussione',
@@ -4080,39 +4080,27 @@ function resetLocationSearchState() {
             const nomeElemento = props.Nome || 'Elemento';
             const tematicaElemento = props.Tematica || tavoloName || '';
 
-            const campiHtml = CAMPI_MODIFICABILI.map((campo, i) => {
-                const valAttuale = props[campo];
-                const testoAttuale = (valAttuale !== undefined && valAttuale !== null && valAttuale !== '')
-                    ? valAttuale
-                    : 'Nessun valore attuale';
+           const campiHtml = CAMPI_MODIFICABILI.map((campo, i) => {
+    const valAttuale = props[campo];
+    const testoAttuale = (valAttuale !== undefined && valAttuale !== null && valAttuale !== '')
+        ? valAttuale
+        : 'Nessun valore attuale';
 
-                let controlHtml = '';
-                if (campo === 'Stato proposta') {
-                    const opts = STATI_PROPOSTA_OPZIONI.map(stato =>
-                        `<option value="${escapeHtmlAttr(stato)}">${escapeHtmlText(stato)}</option>`
-                    ).join('');
-                    controlHtml = `
-                        <select class="gw-select gw-int-field" data-campo="${escapeHtmlAttr(campo)}" id="gw-int-field-${i}">
-                            <option value="" selected>— Nessuna modifica —</option>
-                            ${opts}
-                        </select>
-                    `;
-                } else {
-                    const ph = WIZARD_INT_EXAMPLES[campo]
-                        || `Es. Scrivi qui un'integrazione per '${campo}'...`;
-                    controlHtml = `
-                        <textarea class="gw-textarea gw-int-field" data-campo="${escapeHtmlAttr(campo)}" id="gw-int-field-${i}" style="min-height:48px;" placeholder="${escapeHtmlAttr(ph)}"></textarea>
-                    `;
-                }
+    const ph = WIZARD_INT_EXAMPLES[campo]
+        || `Es. Scrivi qui un'integrazione per '${campo}'...`;
 
-                return `
-                    <div class="gw-int-card">
-                        <label for="gw-int-field-${i}">${escapeHtmlText(campo)}</label>
-                        <div class="gw-int-current"><b>Attuale:</b> ${escapeHtmlText(testoAttuale)}</div>
-                        ${controlHtml}
-                    </div>
-                `;
-            }).join('');
+    const controlHtml = `
+        <textarea class="gw-textarea gw-int-field" data-campo="${escapeHtmlAttr(campo)}" id="gw-int-field-${i}" style="min-height:48px;" placeholder="${escapeHtmlAttr(ph)}"></textarea>
+    `;
+
+    return `
+        <div class="gw-int-card">
+            <label for="gw-int-field-${i}">${escapeHtmlText(campo)}</label>
+            <div class="gw-int-current"><b>Attuale:</b> ${escapeHtmlText(testoAttuale)}</div>
+            ${controlHtml}
+        </div>
+    `;
+}).join('');
 
             card.innerHTML = `
                 <div class="gw-header">
