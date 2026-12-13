@@ -294,6 +294,7 @@ customStyleTag.innerHTML = `
         align-items: center !important;
         justify-content: center !important;
         top: 5px !important;
+        width: 120px !important;
         height: 38px !important;
         padding: 0 12px !important;
         margin-bottom: 2px !important;
