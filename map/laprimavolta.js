@@ -3720,7 +3720,7 @@ function resetLocationSearchState() {
                 <div class="gw-header">
                     <div>
                         <span class="gw-step-badge">Nuovo elemento · 3. Mappa il tuo elemento</span>
-                        <h3 class="gw-title">${hasGeometry ? 'Elemento mappato!' : 'Seleziona un punto o disegna un'area'}</h3>
+                        <h3 class="gw-title">${hasGeometry ? 'Elemento mappato!' : 'Seleziona un punto o disegna un\'area'}</h3>
                     </div>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
