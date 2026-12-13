@@ -334,7 +334,7 @@ customStyleTag.innerHTML = `
         flex-direction: column !important;
         width: 108px !important;
         height: 50px !important;
-        padding: 2px 4px !important;
+        padding: 0px 0px !important;
         margin-bottom: 2px !important;
         background-color: #ffffff !important;
         color: #dc2626 !important;
