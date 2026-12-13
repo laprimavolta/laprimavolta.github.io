@@ -2600,7 +2600,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Pulsante PARTECIPA al di sopra dei tre pulsanti in alto a sinistra
         const partecipaBtn = L.DomUtil.create('a', 'partecipa-top-btn', wrapper);
-        partecipaBtn.innerHTML = 'PARTECIPA';
+        partecipaBtn.innerHTML = '<br>CLICCA QUI<b> PER PARTECIPARE</br>';
         partecipaBtn.title = "Apri guida interattiva";
         partecipaBtn.href = '#';
         L.DomEvent.on(partecipaBtn, 'click', e => {
