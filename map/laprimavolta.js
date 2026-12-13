@@ -1278,7 +1278,7 @@ customStyleTag.innerHTML = `
         padding: 8px 10px;
         border: none;
         background: #ffffff;
-        font-size: 12px;
+        font-size: 14px;
         font-weight: 700;
         color: #1e293b;
         cursor: pointer;
