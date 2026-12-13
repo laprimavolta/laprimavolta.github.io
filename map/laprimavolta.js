@@ -335,12 +335,12 @@ customStyleTag.innerHTML = `
         padding: 0 12px !important;
         margin-bottom: 2px !important;
         background-color: #ffffff !important;
-        color: #0f172a !important;
+        color: #dc2626 !important;
         border: 1px solid #b0b0b0 !important;
         border-radius: 4px !important;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
         font-family: sans-serif !important;
-        font-size: 13px !important;
+        font-size: 12px !important;
         font-weight: 700 !important;
         letter-spacing: 0.6px !important;
         text-transform: uppercase !important;
