@@ -1612,10 +1612,10 @@ const STATI_PROPOSTA_OPZIONI = [
     'Realizzata'
 ];
 const WIZARD_INT_EXAMPLES = {
-    'Criticità': 'Es. Assenza di illuminazione, marciapiede dissestato, spazio abbandonato...',
-    'Proposta': 'Es. Installare panchine, migliorare l\'illuminazione, creare un percorso pedonale...',
-    'Azioni/Referente': 'Es. Comitato di quartiere, ufficio comunale, assemblea o referente locale...',
-    'Allegato': 'Es. Link a foto, articolo locale, documento o riferimento esterno...',
+    'Criticità': 'Qual è per te la criticità che caratterizza questo punto o quest’area?',
+    'Proposta': 'Hai una proposta di intervento o rigenerazione per questo luogo?',
+    'Azioni/Referente': 'Ci sono azioni già avviate, comitati o referenti da segnalare?',
+    'Allegato': 'Es. Link a foto, articolo di giornale, documento o riferimento esterno...',
     'email': 'Es. nome@esempio.it'
 };
 function escapeHtmlAttr(str) {
@@ -3550,7 +3550,7 @@ function resetLocationSearchState() {
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Chiudi">✕</button>
                 </div>
                 <p class="gw-desc">
-                    Scegli come vuoi usare la mappa: puoi esplorare liberamente i punti già inseriti, segnalare un nuovo luogo oppure arricchire una scheda esistente.
+                    Scegli come vuoi usare la mappa: puoi esplorare liberamente i punti già inseriti, segnalare un nuovo luogo oppure integrare un elemento già mappato.
                 </p>
                 <div class="gw-btn-stack">
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-nav">
@@ -4111,7 +4111,7 @@ function resetLocationSearchState() {
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc" style="margin-bottom:8px;">
-                    Compila uno o più campi che vuoi integrare, inserisci la tua email e invia la segnalazione.
+                    Compila una o più sezioni che vuoi integrare, inserisci la tua email e invia la segnalazione.
                 </p>
                 <div class="gw-int-grid">
                     ${campiHtml}
