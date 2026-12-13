@@ -904,7 +904,7 @@ customStyleTag.innerHTML = `
     #search-box-container {
         position: fixed;
         top: 42px;
-        left: 6px;
+        left: 130px;
         height: 36px;
         box-sizing: border-box;
         background: white;
@@ -948,11 +948,11 @@ customStyleTag.innerHTML = `
 
     @media (max-width: 767px) {
         #search-box-container {
-            top: 90px;
-            left: 6px;
+            top: 44px;
+            left: 124px;
             right: 62px;
             width: auto;
-            max-width: calc(100vw - 68px);
+            max-width: calc(100vw - 1244 px - 68px);
             height: 36px;
             justify-content: space-between;
             box-shadow: 0 2px 8px rgba(0,0,0,0.18);
