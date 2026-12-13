@@ -3690,10 +3690,10 @@ function resetLocationSearchState() {
             `;
             document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
             document.getElementById('gw-btn-reposition').onclick = () => {
-            resetLocationSearchState();
-            guidedState.step = 'new-locate';
-            renderGuidedWizard();
-        };
+    resetLocationSearchState();
+    guidedState.step = 'new-locate';
+    renderGuidedWizard();
+};
             document.getElementById('gw-btn-yes-place').onclick = () => {
                 if (searchMarker) {
                     map.removeLayer(searchMarker);
@@ -3752,13 +3752,14 @@ function resetLocationSearchState() {
             const delBtn = document.getElementById('gw-draw-del');
             if (delBtn) delBtn.onclick = () => startDeleteDrawnMode();
 
-            document.getElementById('gw-btn-back').onclick = () => {
-                stopActiveDrawModes(false);
-                drawnItems.clearLayers();
-                lastDrawnLayer = null;
-                guidedState.step = 'new-locate';
-                renderGuidedWizard();
-            };
+           document.getElementById('gw-btn-back').onclick = () => {
+    stopActiveDrawModes(false);
+    drawnItems.clearLayers();
+    lastDrawnLayer = null;
+    resetLocationSearchState();
+    guidedState.step = 'new-locate';
+    renderGuidedWizard();
+};
             const nextFieldsBtn = document.getElementById('gw-btn-start-fields');
             if (nextFieldsBtn) {
                 nextFieldsBtn.onclick = () => {
