@@ -1547,7 +1547,7 @@ window.renderDetailSlide = function() {
 
     const elementoId = props.ID || (selectedLayer && selectedLayer.feature && selectedLayer.feature.id) || '';
     const integraBtnHtml = elementoId
-        ? `<button type="button" onclick="window.apriFormIntegrazioneScheda()" style="background:#ffffff; color:#000000; border:1px solid #e74c3c; border-radius:6px; padding:2px 4px; font-size:12px; font-weight:bold; cursor:pointer;">✏️ Partecipa alla mappatura</button>`
+        ? `<button type="button" onclick="window.apriFormIntegrazioneScheda()" style="background:#ffffff; color:#000000; border:1px solid #e74c3c; border-radius:6px; padding:2px 4px; font-size:12px; font-weight:bold; cursor:pointer;">✏️</button>`
         : '';
 
     detailPanel.innerHTML = `
