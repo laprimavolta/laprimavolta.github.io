@@ -492,7 +492,7 @@ customStyleTag.innerHTML = `
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
-      margin: 0 0 0 10px !important;
+      margin: 0 0 0 0px !important;
     }
 
     /* ==================== STILE MOBILE ==================== */
