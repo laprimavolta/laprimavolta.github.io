@@ -3534,15 +3534,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 guidedState.step = 'new-locate';
                 renderGuidedWizard();
             };
-            document.getElementById('gw-opt-integrate').onclick = () => {
-                stopActiveDrawModes(true);
-                const cats = Object.keys(atlasCategories || {});
-                if (!guidedState.expandedCat && cats.length > 0) {
-                    guidedState.expandedCat = cats[0];
-                }
-                guidedState.step = 'int-select';
-                renderGuidedWizard();
-            };
+          document.getElementById('gw-opt-integrate').onclick = () => {
+        stopActiveDrawModes(true);
+        guidedState.expandedCat = null;
+        guidedState.step = 'int-select';
+        renderGuidedWizard();
+};
             return;
         }
 
