@@ -2303,7 +2303,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="draw-panel-body">
             <button type="button" class="draw-tool-btn" id="btn-draw-polygon">⬟ Nuova area/edificio</button>
             <button type="button" class="draw-tool-btn" id="btn-draw-marker">📍 Nuovo punto</button>
-            <button type="button" class="draw-tool-btn" id="btn-edit-drawn">🛠️ Modifica area</button>
+            <button type="button" class="draw-tool-btn" id="btn-edit-drawn">🛠️ Modifica area o punto</button>
             <button type="button" class="draw-tool-btn" id="btn-delete-drawn">🗑️ Elimina disegno</button>
             <button type="button" class="draw-tool-btn" id="btn-insert-info">📝 Inserisci info</button>
         </div>
@@ -3693,7 +3693,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 `}
                 <div class="gw-btn-row" style="margin-top:8px;">
                     <button type="button" class="gw-btn" id="gw-btn-back">← Riposiziona</button>
-                    ${hasGeometry ? `<button type="button" class="gw-btn gw-btn-primary" id="gw-btn-start-fields">Avanti con i campi →</button>` : ''}
+                    ${hasGeometry ? `<button type="button" class="gw-btn gw-btn-primary" id="gw-btn-start-fields">Aggiungi dettagli →</button>` : ''}
                 </div>
             `;
 
