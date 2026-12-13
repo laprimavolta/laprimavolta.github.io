@@ -1611,7 +1611,13 @@ const STATI_PROPOSTA_OPZIONI = [
     'In attuazione',
     'Realizzata'
 ];
-
+const WIZARD_INT_EXAMPLES = {
+    'Criticità': 'Es. Assenza di illuminazione, marciapiede dissestato, spazio abbandonato...',
+    'Proposta': 'Es. Installare panchine, migliorare l\'illuminazione, creare un percorso pedonale...',
+    'Azioni/Referente': 'Es. Comitato di quartiere, ufficio comunale, assemblea o referente locale...',
+    'Allegato': 'Es. Link a foto, articolo locale, documento o riferimento esterno...',
+    'email': 'Es. nome@esempio.it'
+};
 function escapeHtmlAttr(str) {
     return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -4092,9 +4098,8 @@ function resetLocationSearchState() {
                         </select>
                     `;
                 } else {
-                    const ph = campo.toLowerCase() === 'allegato'
-                        ? "Incolla URL o link da aggiungere (lascia vuoto se non vuoi integrare)..."
-                        : `Scrivi qui l'integrazione per '${campo}' (lascia vuoto se non vuoi integrare)...`;
+                    const ph = WIZARD_INT_EXAMPLES[campo]
+                        || `Es. Scrivi qui un'integrazione per '${campo}'...`;
                     controlHtml = `
                         <textarea class="gw-textarea gw-int-field" data-campo="${escapeHtmlAttr(campo)}" id="gw-int-field-${i}" style="min-height:48px;" placeholder="${escapeHtmlAttr(ph)}"></textarea>
                     `;
@@ -4124,8 +4129,7 @@ function resetLocationSearchState() {
                     ${campiHtml}
                     <div class="gw-int-card">
                         <label for="gw-int-email">La tua email *</label>
-                        <input type="email" id="gw-int-email" class="gw-input" placeholder="nome@esempio.it" required />
-                    </div>
+                        <input type="email" id="gw-int-email" class="gw-input" placeholder="${escapeHtmlAttr(WIZARD_INT_EXAMPLES.email)}" required />
                 </div>
                 <div class="gw-btn-row">
                     <button type="button" class="gw-btn" id="gw-btn-back">← Cambia elemento</button>
