@@ -2643,7 +2643,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     };
 
                     if (!payload.nome || !payload.criticita || !payload.email) {
-                        alert("Compila i campi obbligatori (Nome Elemento, Quartiere, Tematica, Criticità, Email).");
+                        alert("Compila le sezioni obbligatorie (Nome Elemento, Quartiere, Tematica, Criticità, Email).");
                         return;
                     }
 
@@ -3358,6 +3358,7 @@ searchMarker = L.marker([lat, lon]).addTo(map)
             key: 'nome',
             title: 'Nome dell’elemento *',
             question: 'Qual è il nome che vuoi dare a questo elemento?',
+            subtitle: 'Utilizza il nome più utilizzato',
             example: 'Es. Trincerone, Villa Comunale, Piazzetta...',
             type: 'text',
             required: true
@@ -3366,7 +3367,7 @@ searchMarker = L.marker([lat, lon]).addTo(map)
             key: 'quartiere',
             title: 'Quartiere *',
             question: 'In quale quartiere di Salerno si trova questo elemento?',
-            example: 'Seleziona il quartiere dall’elenco.',
+            subtitle: 'Seleziona il quartiere dall’elenco.',
             type: 'select',
             required: true,
             options: ['Centro Storico', 'Carmine', 'Torrione', 'Pastena', 'Fratte / Irno', 'Altro']
@@ -3374,8 +3375,8 @@ searchMarker = L.marker([lat, lon]).addTo(map)
         {
             key: 'tematica',
             title: 'Tematica *',
-            question: 'A quale tavolo o ambito tematico appartiene?',
-            example: 'Es. Spazi pubblici, Ambiente, Cultura...',
+            question: 'A quale tematica può appartenere secondo te?',
+            subtitle: 'Se rientra in più tematiche scegline una.',
             type: 'select',
             required: true,
             options: ['Spazi pubblici', 'Ambiente', 'Cultura', 'Salute', 'Servizi urbani', 'Altro']
@@ -3384,7 +3385,7 @@ searchMarker = L.marker([lat, lon]).addTo(map)
             key: 'criticita',
             title: 'Criticità *',
             question: 'Qual è la criticità che caratterizza questo punto o quest’area?',
-            example: 'Es. Assenza di illuminazione, marciapiede dissestato, spazio abbandonato...',
+            example: 'Es. Assenza di illuminazione, scarsa manutenzione, spazio abbandonato...',
             type: 'textarea',
             required: true
         },
@@ -3395,16 +3396,6 @@ searchMarker = L.marker([lat, lon]).addTo(map)
             example: 'Es. Creare un’area verde attrezzata o uno spazio culturale condiviso.',
             type: 'textarea',
             required: false
-        },
-        {
-            key: 'stato_proposta',
-            title: 'Stato proposta (opzionale)',
-            question: 'Qual è lo stato attuale della proposta?',
-            example: 'Lascia vuoto oppure scegli uno stato.',
-            type: 'select',
-            required: false,
-            includeEmptyOption: true,
-            options: ['Da valutare', 'In discussione', 'Approvata', 'In attuazione', 'Realizzata']
         },
         {
             key: 'azioni_referente',
@@ -3558,15 +3549,15 @@ function resetLocationSearchState() {
                 <div class="gw-btn-stack">
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-nav">
                         <span>🗺️ Naviga</span>
-                        <small>Vai alla vista iniziale ed esplora liberamente la mappa e le tematiche.</small>
+                        <small>Vai alla vista iniziale ed esplora liberamente la mappa e le tematiche tramite il pannello di controllo.</small>
                     </button>
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-new">
                         <span>🚩 Mappa nuovo elemento</span>
-                        <small>Individua un luogo, disegna un punto o un’area e compila la segnalazione.</small>
+                        <small>Individua un luogo, disegna un punto o un’area e compila la scheda di dettaglio.</small>
                     </button>
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-integrate">
                         <span>✏️ Integra elemento mappato</span>
-                        <small>Scegli un elemento già presente e aggiungi informazioni o aggiornamenti.</small>
+                        <small>Scegli un elemento già mappato e aggiungi informazioni o aggiornamenti per le sezioni disponibili.</small>
                     </button>
                 </div>
                 <div class="gw-btn-row">
@@ -3612,8 +3603,8 @@ function resetLocationSearchState() {
             card.innerHTML = `
                 <div class="gw-header">
                     <div>
-                        <span class="gw-step-badge">Nuovo elemento · 1. Luogo</span>
-                        <h3 class="gw-title">Dove si trova l’elemento?</h3>
+                        <span class="gw-step-badge">Nuovo elemento · 1. Individua il luogo</span>
+                        <h3 class="gw-title">Dove si trova l’elemento che vuoi mappare?</h3>
                     </div>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
@@ -3692,8 +3683,8 @@ function resetLocationSearchState() {
             card.innerHTML = `
                 <div class="gw-header">
                     <div>
-                        <span class="gw-step-badge">Nuovo elemento · 2. Conferma luogo</span>
-                        <h3 class="gw-title">È questo il punto o l’area giusta?</h3>
+                        <span class="gw-step-badge">Nuovo elemento · 2. Conferma il luogo</span>
+                        <h3 class="gw-title">È questo il punto o l’area che vuoi mappare?</h3>
                     </div>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
@@ -3728,14 +3719,14 @@ function resetLocationSearchState() {
             card.innerHTML = `
                 <div class="gw-header">
                     <div>
-                        <span class="gw-step-badge">Nuovo elemento · 3. Disegno</span>
-                        <h3 class="gw-title">${hasGeometry ? 'Geometria pronta!' : 'Disegna punto o area'}</h3>
+                        <span class="gw-step-badge">Nuovo elemento · 3. Mappa il tuo elemento</span>
+                        <h3 class="gw-title">${hasGeometry ? 'Elemento mappato!' : 'Seleziona un punto o disegna un'area'}</h3>
                     </div>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc" style="margin-bottom:8px;">
                     ${hasGeometry
-                        ? 'Puoi modificare o eliminare il disegno appena fatto, oppure proseguire con la compilazione dei campi.'
+                        ? 'Puoi modificare o eliminare il disegno appena fatto, oppure proseguire inserendo i dettagli dell'elemento mappato.'
                         : 'Scegli se tracciare un punto o un’area sulla mappa, oppure torna a riposizionarti.'}
                 </p>
                 ${!hasGeometry ? `
@@ -3795,45 +3786,49 @@ function resetLocationSearchState() {
         }
 
         // 3D. NUOVO ELEMENTO - STEP 4: COMPILAZIONE CAMPI IN SEQUENZA
-        if (guidedState.step === 'new-fields') {
-            const idx = guidedState.fieldIndex;
-            const field = NEW_ITEM_FIELDS[idx];
-            const currentVal = guidedState.formData[field.key] ?? '';
-            const totalFields = NEW_ITEM_FIELDS.length;
+       if (guidedState.step === 'new-fields') {
+    const idx = guidedState.fieldIndex;
+    const field = NEW_ITEM_FIELDS[idx];
+    const currentVal = guidedState.formData[field.key] ?? '';
+    const totalFields = NEW_ITEM_FIELDS.length;
 
-            let inputHtml = '';
-            if (field.type === 'textarea') {
-                inputHtml = `<textarea id="gw-field-input" class="gw-textarea" placeholder="${escapeHtmlAttr(field.example)}">${escapeHtmlText(currentVal)}</textarea>`;
-            } else if (field.type === 'select') {
-                const emptyOpt = field.includeEmptyOption
-                    ? `<option value="" ${currentVal === '' ? 'selected' : ''}>Seleziona uno stato...</option>`
-                    : '';
-                const opts = field.options.map(opt =>
-                    `<option value="${escapeHtmlAttr(opt)}" ${currentVal === opt ? 'selected' : ''}>${escapeHtmlText(opt)}</option>`
-                ).join('');
-                inputHtml = `<select id="gw-field-input" class="gw-select">${emptyOpt}${opts}</select>`;
-            } else {
-                inputHtml = `<input type="${field.type}" id="gw-field-input" class="gw-input" value="${escapeHtmlAttr(currentVal)}" placeholder="${escapeHtmlAttr(field.example)}" />`;
-            }
+    const subtitleHtml = field.subtitle
+        ? `<div class="gw-example">${escapeHtmlText(field.subtitle)}</div>`
+        : '';
 
-            card.innerHTML = `
-                <div class="gw-header">
-                    <div>
-                        <span class="gw-step-badge">Campo ${idx + 1} di ${totalFields} ${field.required ? '· Obbligatorio' : '· Opzionale'}</span>
-                        <h3 class="gw-title">${escapeHtmlText(field.title)}</h3>
-                    </div>
-                    <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
-                </div>
-                <p class="gw-desc">${escapeHtmlText(field.question)}</p>
-                <div class="gw-example">${escapeHtmlText(field.example)}</div>
-                ${inputHtml}
-                <div class="gw-btn-row">
-                    <button type="button" class="gw-btn" id="gw-btn-prev">← Indietro</button>
-                    <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-next">
-                        ${idx < totalFields - 1 ? 'Avanti →' : 'Riepilogo →'}
-                    </button>
-                </div>
-            `;
+    let inputHtml = '';
+    if (field.type === 'textarea') {
+        inputHtml = `<textarea id="gw-field-input" class="gw-textarea" placeholder="${escapeHtmlAttr(field.example || '')}">${escapeHtmlText(currentVal)}</textarea>`;
+    } else if (field.type === 'select') {
+        const emptyOpt = field.includeEmptyOption
+            ? `<option value="" ${currentVal === '' ? 'selected' : ''}>Seleziona uno stato...</option>`
+            : '';
+        const opts = field.options.map(opt =>
+            `<option value="${escapeHtmlAttr(opt)}" ${currentVal === opt ? 'selected' : ''}>${escapeHtmlText(opt)}</option>`
+        ).join('');
+        inputHtml = `<select id="gw-field-input" class="gw-select">${emptyOpt}${opts}</select>`;
+    } else {
+        inputHtml = `<input type="${field.type}" id="gw-field-input" class="gw-input" value="${escapeHtmlAttr(currentVal)}" />`;
+    }
+
+    card.innerHTML = `
+        <div class="gw-header">
+            <div>
+                <span class="gw-step-badge">Scheda di dettaglio · Campo ${idx + 1} di ${totalFields} ${field.required ? '· Obbligatorio' : '· Opzionale'}</span>
+                <h3 class="gw-title">${escapeHtmlText(field.title)}</h3>
+            </div>
+            <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
+        </div>
+        <p class="gw-desc">${escapeHtmlText(field.question)}</p>
+        ${subtitleHtml}
+        ${inputHtml}
+        <div class="gw-btn-row">
+            <button type="button" class="gw-btn" id="gw-btn-prev">← Indietro</button>
+            <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-next">
+                ${idx < totalFields - 1 ? 'Avanti →' : 'Riepilogo →'}
+            </button>
+        </div>
+    `;
 
             const fieldInputEl = document.getElementById('gw-field-input');
             const saveCurrentValue = () => {
@@ -3909,7 +3904,6 @@ function resetLocationSearchState() {
                     <div><b>Tematica:</b> ${escapeHtmlText(d.tematica)}</div>
                     <div><b>Criticità:</b> ${escapeHtmlText(d.criticita)}</div>
                     <div><b>Proposta:</b> ${escapeHtmlText(d.proposta || '—')}</div>
-                    <div><b>Stato proposta:</b> ${escapeHtmlText(d.stato_proposta || '—')}</div>
                     <div><b>Azioni/Referente:</b> ${escapeHtmlText(d.azioni_referente || '—')}</div>
                     <div><b>Email:</b> ${escapeHtmlText(d.email)}</div>
                     <div><b>Allegato:</b> ${escapeHtmlText(d.allegato || '—')}</div>
@@ -3950,7 +3944,7 @@ function resetLocationSearchState() {
                 };
 
                 if (!payload.nome || !payload.criticita || !payload.email) {
-                    alert("Compila i campi obbligatori (Nome, Criticità, Email).");
+                    alert("Compila le sezioni obbligatorie (Nome, Criticità, Email).");
                     return;
                 }
 
@@ -4025,7 +4019,7 @@ function resetLocationSearchState() {
             card.innerHTML = `
                 <div class="gw-header">
                     <div>
-                        <span class="gw-step-badge">Integra elemento · 1. Scelta</span>
+                        <span class="gw-step-badge">Integra elemento · 1. Scelta elemento</span>
                         <h3 class="gw-title">Seleziona l’elemento da integrare</h3>
                     </div>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
@@ -4119,7 +4113,7 @@ function resetLocationSearchState() {
             card.innerHTML = `
                 <div class="gw-header">
                     <div>
-                        <span class="gw-step-badge">Integra elemento · 2. Campi</span>
+                        <span class="gw-step-badge">Integra elemento mappato · 2. Scheda di dettaglio </span>
                         <h3 class="gw-title">✏️ ${escapeHtmlText(nomeElemento)}</h3>
                     </div>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
