@@ -330,8 +330,10 @@ customStyleTag.innerHTML = `
         align-items: center !important;
         justify-content: center !important;
         top: 5px !important;
+        text-align: center !important;
+        flex-direction: column !important;
         width: 108px !important;
-        height: 38px !important;
+        height: 50px !important;
         padding: 0 12px !important;
         margin-bottom: 2px !important;
         background-color: #ffffff !important;
