@@ -82,6 +82,27 @@ customStyleTag.innerHTML = `
         box-sizing: border-box;
         overflow: hidden;
     }
+    .indirizzo-popup .leaflet-popup-content-wrapper {
+    max-width: none !important;
+    width: auto !important;
+}
+
+.indirizzo-popup .leaflet-popup-content {
+    min-width: 240px !important;
+    max-width: 350px !important;
+    width: auto !important;
+    font-family: sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+@media (max-width: 767px) {
+    .indirizzo-popup .leaflet-popup-content {
+        min-width: 190px !important;
+        max-width: 260px !important;
+        font-size: 12px;
+    }
+}
 /* 1. Descrizione introduttiva ("Scegli come vuoi usare la mappa...") */
 .gw-desc {
     font-size: 14px !important;
@@ -2818,9 +2839,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (searchMarker) {
             map.removeLayer(searchMarker);
         }
-        searchMarker = L.marker([lat, lon]).addTo(map)
-            .bindPopup(`<b>Indirizzo trovato:</b><br>${displayName}`)
-            .openPopup();
+searchMarker = L.marker([lat, lon]).addTo(map)
+    .bindPopup(`<b>Indirizzo trovato:</b><br>${displayName}`, {
+        className: 'indirizzo-popup',
+        maxWidth: window.innerWidth < 768 ? 260 : 350,
+        minWidth: window.innerWidth < 768 ? 190 : 240
+    })
+    .openPopup();
     }
 
     function searchSalernoSuggestions(rawQuery, onResults, onError) {
