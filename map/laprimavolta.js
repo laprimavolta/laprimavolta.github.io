@@ -3526,7 +3526,7 @@ function resetLocationSearchState() {
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci dal tutorial">✕</button>
                 </div>
                <p class="gw-desc" style="text-align: center;">
-    Questa mappa interattiva è il primo <br><b>"arnese per la partecipazione"</b> realizzato dal collettivo <b> "La prima volta"</b>.<br> Serve a raccogliere criticità, idee e proposte <br>sui luoghi di Salerno per costruire insieme<br> una mappa condivisa della città.
+    Questa mappa interattiva è il primo <br><b>"arnese per la partecipazione"</b> <br> realizzato dal collettivo <b> "La prima volta"</b>.<br> Serve a raccogliere criticità, idee e proposte <br>sui luoghi di Salerno per costruire insieme<br> una mappa condivisa della città.
 </p>
                 <div class="gw-btn-row">
                     <button type="button" class="gw-btn" id="gw-btn-exit">Esci dal tutorial</button>
