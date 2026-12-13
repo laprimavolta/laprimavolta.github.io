@@ -329,13 +329,12 @@ customStyleTag.innerHTML = `
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        left: 10px !important;
         top: 5px !important;
         text-align: center !important;
         flex-direction: column !important;
         width: 108px !important;
         height: 50px !important;
-        padding: 4px 6px !important;
+        padding: 2px 4px !important;
         margin-bottom: 2px !important;
         background-color: #ffffff !important;
         color: #dc2626 !important;
@@ -359,7 +358,6 @@ customStyleTag.innerHTML = `
     .top-left-controls-wrapper {
         display: flex !important;
         flex-direction: column !important;
-        left: 10px !important;
         align-items: flex-start !important;
         background: transparent !important;
         border: none !important;
@@ -494,7 +492,7 @@ customStyleTag.innerHTML = `
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
-        margin: 0 !important;
+      margin: 0 0 0 10px !important;
     }
 
     /* ==================== STILE MOBILE ==================== */
