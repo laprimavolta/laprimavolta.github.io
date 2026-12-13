@@ -82,7 +82,20 @@ customStyleTag.innerHTML = `
         box-sizing: border-box;
         overflow: hidden;
     }
+/* 1. Descrizione introduttiva ("Scegli come vuoi usare la mappa...") */
+.gw-desc {
+    font-size: 13px;
+}
 
+/* 2. Titolo di ciascun bottone ("Naviga", "Mappa nuovo elemento", ecc.) */
+.gw-btn-choice span {
+    font-size: 14px;
+}
+
+/* 3. Sottotitolo descrittivo dentro i bottoni (<small>...</small>) */
+.gw-btn-choice small {
+    font-size: 12px;
+}
     /* Popup form con scorrimento interno fermo, senza rimbalzo e senza spazi extra */
     .leaflet-popup-content-wrapper {
         padding: 6px 8px !important;
