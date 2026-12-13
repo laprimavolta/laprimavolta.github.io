@@ -3483,7 +3483,15 @@ searchMarker = L.marker([lat, lon]).addTo(map)
             ? lastDrawnLayer
             : layers[layers.length - 1];
     }
-
+function resetLocationSearchState() {
+    guidedState.lastSearchQuery = '';
+    guidedState.addressSuggestions = [];
+    guidedState.addressStatusMsg = '';
+    if (searchMarker) {
+        map.removeLayer(searchMarker);
+        searchMarker = null;
+    }
+}
     function renderGuidedWizard() {
         const card = document.getElementById('guided-wizard-card');
         if (!card) return;
@@ -3682,9 +3690,10 @@ searchMarker = L.marker([lat, lon]).addTo(map)
             `;
             document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
             document.getElementById('gw-btn-reposition').onclick = () => {
-                guidedState.step = 'new-locate';
-                renderGuidedWizard();
-            };
+            resetLocationSearchState();
+            guidedState.step = 'new-locate';
+            renderGuidedWizard();
+        };
             document.getElementById('gw-btn-yes-place').onclick = () => {
                 if (searchMarker) {
                     map.removeLayer(searchMarker);
