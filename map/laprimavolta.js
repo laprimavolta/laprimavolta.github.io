@@ -3483,6 +3483,23 @@ searchMarker = L.marker([lat, lon]).addTo(map)
             ? lastDrawnLayer
             : layers[layers.length - 1];
     }
+    function deleteDrawnGeometryDirectly() {
+    stopActiveDrawModes(false);
+    closeDrawPanel();
+
+    const targetLayer = getTargetDrawLayer();
+    if (targetLayer && drawnItems.hasLayer(targetLayer)) {
+        drawnItems.removeLayer(targetLayer);
+    } else {
+        drawnItems.clearLayers();
+    }
+
+    const remaining = drawnItems.getLayers();
+    lastDrawnLayer = remaining.length > 0 ? remaining[remaining.length - 1] : null;
+
+    guidedState.step = 'new-draw';
+    renderGuidedWizard();
+}
 function resetLocationSearchState() {
     guidedState.lastSearchQuery = '';
     guidedState.addressSuggestions = [];
@@ -3749,8 +3766,8 @@ function resetLocationSearchState() {
             const editBtn = document.getElementById('gw-draw-edit');
             if (editBtn) editBtn.onclick = () => startEditDrawnMode();
 
-            const delBtn = document.getElementById('gw-draw-del');
-            if (delBtn) delBtn.onclick = () => startDeleteDrawnMode();
+          const delBtn = document.getElementById('gw-draw-del');
+            if (delBtn) delBtn.onclick = () => deleteDrawnGeometryDirectly();
 
            document.getElementById('gw-btn-back').onclick = () => {
     stopActiveDrawModes(false);
