@@ -3516,7 +3516,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <small>Vai alla vista iniziale ed esplora liberamente la mappa e le tematiche.</small>
                     </button>
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-new">
-                        <span>📍 Mappa nuovo elemento</span>
+                        <span>🚩 Mappa nuovo elemento</span>
                         <small>Individua un luogo, disegna un punto o un’area e compila la segnalazione.</small>
                     </button>
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-integrate">
