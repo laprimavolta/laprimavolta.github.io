@@ -2737,8 +2737,9 @@ document.addEventListener('DOMContentLoaded', () => {
             question: 'In quale quartiere di Salerno si trova questo elemento?',
             subtitle: 'Seleziona il quartiere dall’elenco.',
             type: 'select',
+            includeEmptyOption: true,
             required: true,
-            options: ['Centro Storico', 'Carmine', 'Torrione', 'Pastena', 'Fratte / Irno', 'Altro']
+            options: ['Centro Storico', 'Carmine', 'Torrione', 'Pastena', 'Mercatello', 'Fratte / Irno', 'Giovi', 'Ogliara' 'Altro']
         },
         {
             key: 'tematica',
@@ -2746,6 +2747,7 @@ document.addEventListener('DOMContentLoaded', () => {
             question: 'A quale tematica può appartenere secondo te?',
             subtitle: 'Se rientra in più tematiche scegline una.',
             type: 'select',
+            includeEmptyOption: true,
             required: true,
             options: ['Spazi pubblici', 'Ambiente', 'Cultura', 'Salute', 'Servizi urbani', 'Altro']
         },
