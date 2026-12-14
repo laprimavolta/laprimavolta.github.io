@@ -3364,10 +3364,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     alert("Segnalazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.");
                     drawnItems.removeLayer(targetLayer);
                     if (lastDrawnLayer === targetLayer) lastDrawnLayer = null;
+                    stopActiveDrawModes(true);
+                    resetLocationSearchState();
                     guidedState.formData = {
                         nome: '',
-                        quartiere: 'Centro Storico',
-                        tematica: 'Spazi pubblici',
+                        quartiere: '',
+                        tematica: '',
                         criticita: '',
                         proposta: '',
                         stato_proposta: '',
@@ -3375,7 +3377,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         email: '',
                         allegato: ''
                     };
-                    exitGuidedWizardToMap(true);
+                    guidedState.fieldIndex = 0;
+                    guidedState.step = 'welcome';
+                    renderGuidedWizard();
                 }).catch((err) => {
                     console.error("Errore:", err);
                     alert("Errore durante l'invio.");
@@ -3572,11 +3576,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 Promise.all(requests)
-                    .then(() => {
-                        alert("Integrazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa!");
-                        exitGuidedWizardToMap(true);
-                    })
-                    .catch((err) => {
+                    }).then(() => {
+                    alert("Integrazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.");
+                    guidedState.selectedTarget = null;
+                    guidedState.expandedCat = null;
+                    guidedState.step = 'welcome';
+                    renderGuidedWizard();
+                }).catch((err) => {
                         console.error("Errore invio integrazione:", err);
                         alert("Errore durante l'invio dell'integrazione.");
                         btnSendInt.disabled = false;
