@@ -2739,7 +2739,7 @@ document.addEventListener('DOMContentLoaded', () => {
             type: 'select',
             includeEmptyOption: true,
             required: true,
-            options: ['Centro Storico', 'Carmine', 'Torrione', 'Pastena', 'Mercatello', 'Fratte / Irno', 'Giovi', 'Ogliara' 'Altro']
+            options: ['Centro Storico', 'Carmine', 'Torrione', 'Pastena', 'Mercatello', 'Fratte / Irno', 'Giovi', 'Ogliara', 'Altro']
         },
         {
             key: 'tematica',
