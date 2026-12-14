@@ -831,7 +831,7 @@ customStyleTag.innerHTML = `
             top: auto;
             bottom: auto;
             /* Ancora il bordo superiore a una quota fissa su desktop */
-            inset: 600px auto auto 50% !important;
+            inset: 550px auto auto 50% !important;
             transform: translateX(-50%) !important;
             width: min(440px, calc(100vw - 24px)) !important;
             max-height: calc(100dvh - 156px) !important;
