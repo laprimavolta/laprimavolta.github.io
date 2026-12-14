@@ -3319,11 +3319,40 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="gw-btn" id="gw-btn-prev">← Indietro</button>
                     <button type="button" class="gw-btn gw-btn-success" id="gw-btn-send-new">Invia segnalazione</button>
                 </div>
+                <div class="gw-btn-row" style="margin-top:8px;">
+                    <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-btn-cancel-new">Annulla</button>
+                </div>
             `;
 
             document.getElementById('gw-btn-prev').onclick = () => {
                 guidedState.fieldIndex = NEW_ITEM_FIELDS.length - 1;
                 guidedState.step = 'new-fields';
+                renderGuidedWizard();
+            };
+
+            document.getElementById('gw-btn-cancel-new').onclick = () => {
+                const targetLayer = getTargetDrawLayer();
+                if (targetLayer && drawnItems.hasLayer(targetLayer)) {
+                    drawnItems.removeLayer(targetLayer);
+                }
+                if (lastDrawnLayer === targetLayer) {
+                    lastDrawnLayer = null;
+                }
+                stopActiveDrawModes(false);
+                resetLocationSearchState();
+                guidedState.formData = {
+                    nome: '',
+                    quartiere: '',
+                    tematica: '',
+                    criticita: '',
+                    proposta: '',
+                    stato_proposta: '',
+                    azioni_referente: '',
+                    email: '',
+                    allegato: ''
+                };
+                guidedState.fieldIndex = 0;
+                guidedState.step = 'choice';
                 renderGuidedWizard();
             };
 
@@ -3362,7 +3391,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
-              }).then(() => {
+                }).then(() => {
                     alert("Segnalazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.");
                     drawnItems.removeLayer(targetLayer);
                     if (lastDrawnLayer === targetLayer) lastDrawnLayer = null;
