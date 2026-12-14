@@ -1074,14 +1074,6 @@ customStyleTag.innerHTML = `
         display: flex;
         flex-direction: column;
     }
-/* Su desktop mostra al massimo circa 3 risultati visibili e abilita lo scorrimento */
-    @media (min-width: 768px) {
-        .gw-suggestions-list {
-            max-height: 108px !important;
-            overflow-y: auto !important;
-            overscroll-behavior-y: contain;
-        }
-    }
     .gw-suggestion-btn {
         width: 100%;
         text-align: left;
@@ -3040,19 +3032,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 guidedState.addressStatusMsg = 'Ricerca suggerimenti a Salerno...';
                 renderGuidedWizard();
 
-                searchSalernoSuggestions(q, (results) => {
-                    guidedState.addressSuggestions = results;
-                    if (results.length > 0) {
-                        guidedState.addressStatusMsg = `Trovati ${results.length} suggerimenti a Salerno (tocca per centrare):`;
-                        focusOnFoundAddress(results[0]);
-                    } else {
-                        guidedState.addressStatusMsg = 'Nessun suggerimento preciso trovato: puoi muoverti direttamente sulla mappa.';
-                    }
-                    renderGuidedWizard();
-                }, () => {
-                    guidedState.addressStatusMsg = 'Errore durante la ricerca: puoi muoverti direttamente sulla mappa.';
-                    renderGuidedWizard();
-                });
+              searchSalernoSuggestions(q, (results) => {
+                guidedState.addressSuggestions = results;
+                if (results.length > 0) {
+                    guidedState.addressStatusMsg = `Trovati ${results.length} suggerimenti a Salerno (tocca per centrare):`;
+                    focusOnFoundAddress(results[0]);
+                } else {
+                    guidedState.addressStatusMsg = 'Nessun suggerimento preciso trovato: puoi muoverti direttamente sulla mappa.';
+                }
+                renderGuidedWizard();
+            }, () => {
+                guidedState.addressStatusMsg = 'Errore durante la ricerca: puoi muoverti direttamente sulla mappa.';
+                renderGuidedWizard();
+            });
             };
 
             document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
@@ -3068,25 +3060,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             };
 
-            card.querySelectorAll('.gw-suggestion-btn').forEach(btn => {
+         card.querySelectorAll('.gw-suggestion-btn').forEach(btn => {
                 btn.onclick = () => {
                     const sIdx = parseInt(btn.getAttribute('data-sugg-idx'), 10);
                     const chosen = guidedState.addressSuggestions[sIdx];
                     if (chosen) {
                         focusOnFoundAddress(chosen);
-                        guidedState.step = 'new-confirm-place';
-                        renderGuidedWizard();
                     }
                 };
             });
+
+          // Limita a 2 voci visibili con scorrimento sia su desktop sia su mobile
+            const listEl = card.querySelector('.gw-suggestions-list');
+            if (listEl) {
+                const items = Array.from(listEl.querySelectorAll('.gw-suggestion-btn'));
+                if (items.length > 2) {
+                    const twoItemsHeight = items[0].offsetHeight + items[1].offsetHeight + 8;
+                    listEl.style.maxHeight = `${twoItemsHeight}px`;
+                    listEl.style.overflowY = 'auto';
+                    listEl.style.overscrollBehaviorY = 'contain';
+                }
+            }
 
             document.getElementById('gw-btn-confirm-view').onclick = () => {
                 guidedState.step = 'new-confirm-place';
                 renderGuidedWizard();
             };
-            return;
-        }
-
         // 3B. NUOVO ELEMENTO - STEP 2: CONFERMA POSIZIONE
         if (guidedState.step === 'new-confirm-place') {
             card.innerHTML = `
