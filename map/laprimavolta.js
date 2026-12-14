@@ -3589,6 +3589,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     btnSendInt.disabled = false;
                     btnSendInt.textContent = "Invia integrazione";
                 });
+            };
         }
     }
 
