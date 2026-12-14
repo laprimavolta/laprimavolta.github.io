@@ -3071,18 +3071,10 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             return;
         }
-// Helper per aprire/chiudere il pannello di controllo reale (#custom-bottom-panel) nel wizard di navigazione
+// Helper per aprire/chiudere #custom-bottom-panel senza spostare la mappa
         function setGuidedControlPanelOpen(shouldOpen) {
             const panel = document.getElementById('custom-bottom-panel');
             if (!panel) return;
-
-            const isCurrentlyOpen = panel.classList.contains('open');
-            if (isCurrentlyOpen === shouldOpen) {
-                if (typeof renderPanelContent === 'function') {
-                    renderPanelContent();
-                }
-                return;
-            }
 
             if (shouldOpen) {
                 panel.classList.add('open');
@@ -3093,13 +3085,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof renderPanelContent === 'function') {
                 renderPanelContent();
             }
-
-            if (window.innerWidth >= 768 && typeof map !== 'undefined' && map) {
-                setTimeout(() => {
-                    map.invalidateSize({ animate: true });
-                    map.panBy([shouldOpen ? -350 : 350, 0], { animate: true });
-                }, 50);
-            }
         }
 
         // 2A. NAVIGA - STEP 1: PULSANTI IN ALTO A SINISTRA E GEOLOCALIZZAZIONE
@@ -3107,36 +3092,40 @@ document.addEventListener('DOMContentLoaded', () => {
             setGuidedControlPanelOpen(false);
 
             card.innerHTML = `
-                <div class="gw-header">
+                <div class="gw-header" style="margin-bottom:6px;">
                     <div>
-                        <span class="gw-step-badge" style="font-size:12.5px; padding:4px 10px;">Navigazione · Passaggio 1 di 2</span>
-                        <h3 class="gw-title" style="font-size:20px; margin-top:4px;">I pulsanti in alto a sinistra</h3>
+                        <span class="gw-step-badge" style="font-size:12px; padding:2px 7px; margin-bottom:4px;">Navigazione · 1/2</span>
+                        <h3 class="gw-title" style="font-size:18px;">Pulsanti in alto a sinistra</h3>
                     </div>
                 </div>
-                <p class="gw-desc" style="font-size:15px !important; line-height:1.5;">
-                    In alto a sinistra hai il pulsante principale per partecipare e tre pulsanti rapidi per muoverti sulla mappa:
-                </p>
-                <div class="gw-summary-box" style="text-align:left; font-size:14px; line-height:1.5; max-height:none; display:flex; flex-direction:column; gap:10px; padding:12px;">
-                    <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 10px;">
-                        <div style="font-size:15px; font-weight:700; color:#1e3a8a; margin-bottom:2px;">CLICCA QUI PER MAPPARE</div>
-                        <div>Apre questo menu guidato per iniziare a mappare un nuovo elemento o integrarne uno già presente.</div>
+
+                <div style="display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.3; text-align:left;">
+                    <div style="display:flex; align-items:center; gap:8px; padding:4px 6px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:104px; height:38px; flex-shrink:0; background:#fff; color:#dc2626; border:2px solid #dc2626; border-radius:5px; font-size:10px; font-weight:700; text-align:center; line-height:1.1; padding:0 3px;">
+                            CLICCA QUI PER MAPPARE
+                        </span>
+                        <span>Apre il menu per mappare o integrare un elemento.</span>
                     </div>
-                    <div>
-                        <div style="font-size:15px; font-weight:700; color:#0f172a;">🌍 Vista generale</div>
-                        <div>Riporta la mappa all'inquadratura iniziale su Salerno e chiude eventuali pannelli aperti.</div>
+
+                    <div style="display:flex; align-items:center; gap:8px; padding:3px 4px;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🌍</span>
+                        <span><b>Vista generale:</b> torna all'inquadratura iniziale su Salerno.</span>
                     </div>
-                    <div>
-                        <div style="font-size:15px; font-weight:700; color:#0f172a;">📍 La mia posizione</div>
-                        <div>Centra la mappa sul punto in cui ti trovi. <i>Assicurati di attivare la geolocalizzazione sul dispositivo e nel browser per farlo funzionare.</i></div>
+
+                    <div style="display:flex; align-items:center; gap:8px; padding:3px 4px;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">📍</span>
+                        <span><b>La mia posizione:</b> centra su dove sei (attiva GPS e permessi browser).</span>
                     </div>
-                    <div>
-                        <div style="font-size:15px; font-weight:700; color:#0f172a;">🔍 Cerca luogo / indirizzo</div>
-                        <div>Apre la casella di ricerca per trovare rapidamente una via o una piazza a Salerno.</div>
+
+                    <div style="display:flex; align-items:center; gap:8px; padding:3px 4px;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🔍</span>
+                        <span><b>Cerca luogo:</b> apre la ricerca per via o piazza a Salerno.</span>
                     </div>
                 </div>
-                <div class="gw-btn-row">
-                    <button type="button" class="gw-btn" id="gw-btn-nav-back-choice" style="font-size:15px !important; padding:11px 14px;">← Indietro</button>
-                    <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-nav-next" style="font-size:15px !important; padding:11px 14px;">Avanti →</button>
+
+                <div class="gw-btn-row" style="margin-top:8px; gap:6px;">
+                    <button type="button" class="gw-btn" id="gw-btn-nav-back-choice" style="font-size:14px !important; padding:6px 8px;">← Indietro</button>
+                    <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-nav-next" style="font-size:14px !important; padding:6px 8px;">Avanti →</button>
                 </div>
             `;
 
@@ -3155,32 +3144,28 @@ document.addEventListener('DOMContentLoaded', () => {
         // 2B. NAVIGA - STEP 2: PANNELLO DI CONTROLLO E LENTE DI INGRANDIMENTO
         if (guidedState.step === 'nav-step-2') {
             card.innerHTML = `
-                <div class="gw-header">
+                <div class="gw-header" style="margin-bottom:6px;">
                     <div>
-                        <span class="gw-step-badge" style="font-size:12.5px; padding:4px 10px;">Navigazione · Passaggio 2 di 2</span>
-                        <h3 class="gw-title" style="font-size:20px; margin-top:4px;">Pannello di controllo e dettaglio</h3>
+                        <span class="gw-step-badge" style="font-size:12px; padding:2px 7px; margin-bottom:4px;">Navigazione · 2/2</span>
+                        <h3 class="gw-title" style="font-size:18px;">Pannello di controllo e dettaglio</h3>
                     </div>
                 </div>
-                <p class="gw-desc" style="font-size:15px !important; line-height:1.5;">
-                    Abbiamo aperto il <b>Pannello di controllo</b> così puoi vederlo subito: da qui puoi cambiare base map, attivare livelli extra e sfogliare gli elementi per tematica.
-                </p>
-                <div class="gw-summary-box" style="text-align:left; font-size:14px; line-height:1.5; max-height:none; display:flex; flex-direction:column; gap:10px; padding:12px;">
-                    <div>
-                        <div style="font-size:15px; font-weight:700; color:#0f172a;">🗂️ Pannello di controllo</div>
-                        <div>Permette di scegliere tra <b>OSM</b> e <b>Satellite</b>, mostrare o nascondere <b>Confine Comune</b> e <b>Comuni Provincia</b>, e filtrare gli elementi per <b>Tematica</b>.</div>
+
+                <div style="display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.35; text-align:left; padding:2px 0;">
+                    <div style="padding:4px 6px;">
+                        <b>🗂️ Pannello di controllo:</b> scegli base map (OSM / Satellite), livelli extra e filtra gli elementi per tematica.
                     </div>
-                    <div>
-                        <div style="font-size:15px; font-weight:700; color:#0f172a;">🔍 Pulsante lente d'ingrandimento</div>
-                        <div>Accanto a ogni elemento mappato, <b>fa zoom sul punto o sull'area</b> sulla mappa e apre il <b>pannello Dettaglio Elemento</b> con tutte le informazioni.</div>
+                    <div style="padding:4px 6px;">
+                        <b>🔍 Lente d'ingrandimento:</b> fa zoom sull'elemento scelto e apre la scheda <b>Dettaglio Elemento</b>.
                     </div>
                 </div>
-                <div class="gw-btn-row">
-                    <button type="button" class="gw-btn" id="gw-btn-nav-prev" style="font-size:15px !important; padding:11px 14px;">← Indietro</button>
-                    <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-start-nav" style="font-size:15px !important; padding:11px 14px;">Inizia a navigare</button>
+
+                <div class="gw-btn-row" style="margin-top:8px; gap:6px;">
+                    <button type="button" class="gw-btn" id="gw-btn-nav-prev" style="font-size:14px !important; padding:6px 8px;">← Indietro</button>
+                    <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-start-nav" style="font-size:14px !important; padding:6px 8px;">Inizia a navigare</button>
                 </div>
             `;
 
-            // Apre il pannello di controllo dopo il render della card per far vedere subito l'elenco
             setTimeout(() => {
                 setGuidedControlPanelOpen(true);
             }, 30);
@@ -3192,16 +3177,9 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             document.getElementById('gw-btn-start-nav').onclick = () => {
-                stopActiveDrawModes(true);
-                wizardOverlay.style.display = 'none';
-                syncNewItemUiLock();
-                wizardOverlay.classList.remove('floating-mode');
-                if (searchMarker) {
-                    map.removeLayer(searchMarker);
-                    searchMarker = null;
-                }
-                // Mantiene aperto il pannello di controllo mentre l'utente inizia a navigare
-                setGuidedControlPanelOpen(true);
+                const panel = document.getElementById('custom-bottom-panel');
+                if (panel) panel.classList.remove('open');
+                exitGuidedWizardToMap(true);
             };
             return;
         }
