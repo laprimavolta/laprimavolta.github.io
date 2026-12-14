@@ -3147,10 +3147,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button type="button" class="gw-btn gw-btn-primary" id="gw-draw-poly">⬟ Area</button>
                     </div>
                 ` : `
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                        <button type="button" class="gw-btn" id="gw-draw-edit">🛠️ Modifica area/punto</button>
-                        <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del">🗑️ Elimina elemento</button>
-                    </div>
+                   <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+    <button type="button" class="gw-btn" id="gw-draw-edit" style="padding-left:4px !important; padding-right:4px !important;">🛠️ Modifica area/punto</button>
+    <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del" style="padding-left:4px !important; padding-right:4px !important;">🗑️ Elimina elemento</button>
+</div>
                 `}
                 <div class="gw-btn-row" style="margin-top:15px;">
                     <button type="button" class="gw-btn" id="gw-btn-back">← Riposiziona</button>
