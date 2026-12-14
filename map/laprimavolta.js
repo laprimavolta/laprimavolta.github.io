@@ -149,6 +149,7 @@ customStyleTag.innerHTML = `
 .gw-input-error {
     border-color: #dc2626 !important;
     outline: none;
+}
 /* Evidenzia solo i pulsanti in alto a sinistra durante nav-step-1 (non cliccabili) */
     body.wizard-nav-step1-buttons .leaflet-top.leaflet-left {
         position: fixed !important;
