@@ -607,7 +607,7 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
     @media (min-width: 768px) {
         #custom-bottom-panel {
             position: fixed;
-            top: 90px;
+            top: 94px;
             left: 5px !important;
             bottom: auto;
             transform: none;
@@ -629,7 +629,7 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
 
         #custom-bottom-panel:not(.open) {
             position: fixed !important;
-            top: 90px !important;
+            top: 94px !important;
             left: 5px !important;
             bottom: auto !important;
             transform: none !important;
@@ -695,7 +695,7 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
 
         #feature-detail-panel {
             position: fixed !important;
-            top: 351px !important;
+            top: 356px !important;
             left: 5px !important;
             width: 500px !important;
             min-height: 230px !important;
