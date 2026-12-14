@@ -2801,8 +2801,8 @@ document.addEventListener('DOMContentLoaded', () => {
         addressStatusMsg: '',
         formData: {
             nome: '',
-            quartiere: 'Centro Storico',
-            tematica: 'Spazi pubblici',
+            quartiere: '',
+            tematica: '',
             criticita: '',
             proposta: '',
             stato_proposta: '',
@@ -3212,7 +3212,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 inputHtml = `<textarea id="gw-field-input" class="gw-textarea" placeholder="${escapeHtmlAttr(field.example || '')}">${escapeHtmlText(currentVal)}</textarea>`;
             } else if (field.type === 'select') {
                 const emptyOpt = field.includeEmptyOption
-                    ? `<option value="" ${currentVal === '' ? 'selected' : ''}>Seleziona uno stato...</option>`
+                    ? `<option value="" ${currentVal === '' ? 'selected' : ''}>Seleziona una delle opzioni</option>`
                     : '';
                 const opts = field.options.map(opt =>
                     `<option value="${escapeHtmlAttr(opt)}" ${currentVal === opt ? 'selected' : ''}>${escapeHtmlText(opt)}</option>`
