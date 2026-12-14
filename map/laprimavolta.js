@@ -831,7 +831,7 @@ customStyleTag.innerHTML = `
             top: auto;
             bottom: auto;
             /* Ancora il bordo superiore a una quota fissa su desktop */
-            inset: 550px auto auto 50% !important;
+            inset: 600px auto auto 50% !important;
             transform: translateX(-50%) !important;
             width: min(440px, calc(100vw - 24px)) !important;
             max-height: calc(100dvh - 156px) !important;
@@ -1074,7 +1074,14 @@ customStyleTag.innerHTML = `
         display: flex;
         flex-direction: column;
     }
-
+/* Su desktop mostra al massimo circa 3 risultati visibili e abilita lo scorrimento */
+    @media (min-width: 768px) {
+        .gw-suggestions-list {
+            max-height: 108px !important;
+            overflow-y: auto !important;
+            overscroll-behavior-y: contain;
+        }
+    }
     .gw-suggestion-btn {
         width: 100%;
         text-align: left;
@@ -2199,6 +2206,16 @@ document.addEventListener('DOMContentLoaded', () => {
             .openPopup();
     }
 
+  function normalizeWithoutPostalCode(displayName) {
+        return String(displayName || '')
+            .toLowerCase()
+            .replace(/\b\d{5}\b/g, '')
+            .replace(/\s*,\s*,+/g, ',')
+            .replace(/\s{2,}/g, ' ')
+            .replace(/^\s*,\s*|\s*,\s*$/g, '')
+            .trim();
+    }
+
     function searchSalernoSuggestions(rawQuery, onResults, onError) {
         const query = (rawQuery || '').trim();
         if (!query) return;
@@ -2210,7 +2227,15 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(res => res.json())
             .then(data => {
                 if (typeof onResults === 'function') {
-                    onResults(Array.isArray(data) ? data : []);
+                    const list = Array.isArray(data) ? data : [];
+                    const seen = new Set();
+                    const uniqueResults = list.filter(item => {
+                        const key = normalizeWithoutPostalCode(item.display_name);
+                        if (!key || seen.has(key)) return false;
+                        seen.add(key);
+                        return true;
+                    });
+                    onResults(uniqueResults);
                 }
             })
             .catch(err => {
@@ -3001,7 +3026,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 ${statusHtml}
                 ${suggestionsHtml}
-                <div class="gw-btn-row" style="margin-top:8px;">
+                <div class="gw-btn-row" style="margin-top:15px;">
                     <button type="button" class="gw-btn" id="gw-btn-back">← Indietro</button>
                     <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-confirm-view">Ho trovato il luogo →</button>
                 </div>
@@ -3124,7 +3149,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del">🗑️ Elimina elemento</button>
                     </div>
                 `}
-                <div class="gw-btn-row" style="margin-top:8px;">
+                <div class="gw-btn-row" style="margin-top:15px;">
                     <button type="button" class="gw-btn" id="gw-btn-back">← Riposiziona</button>
                     ${hasGeometry ? `<button type="button" class="gw-btn gw-btn-primary" id="gw-btn-start-fields">Aggiungi dettagli →</button>` : ''}
                 </div>
