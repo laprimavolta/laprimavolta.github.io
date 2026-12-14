@@ -3071,27 +3071,79 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             return;
         }
-// 2A. NAVIGA - STEP 1: PULSANTI IN ALTO A SINISTRA E GEOLOCALIZZAZIONE
+// Helper per aprire/chiudere il pannello di controllo reale (#custom-bottom-panel) nel wizard di navigazione
+        function setGuidedControlPanelOpen(shouldOpen) {
+            const panel = document.getElementById('custom-bottom-panel');
+            if (!panel) return;
+
+            const isCurrentlyOpen = panel.classList.contains('open');
+            if (isCurrentlyOpen === shouldOpen) {
+                if (typeof renderPanelContent === 'function') {
+                    renderPanelContent();
+                }
+                return;
+            }
+
+            if (shouldOpen) {
+                panel.classList.add('open');
+            } else {
+                panel.classList.remove('open');
+            }
+
+            if (typeof renderPanelContent === 'function') {
+                renderPanelContent();
+            }
+
+            if (window.innerWidth >= 768 && typeof map !== 'undefined' && map) {
+                setTimeout(() => {
+                    map.invalidateSize({ animate: true });
+                    map.panBy([shouldOpen ? -350 : 350, 0], { animate: true });
+                }, 50);
+            }
+        }
+
+        // 2A. NAVIGA - STEP 1: PULSANTI IN ALTO A SINISTRA E GEOLOCALIZZAZIONE
         if (guidedState.step === 'nav-step-1') {
+            setGuidedControlPanelOpen(false);
+
             card.innerHTML = `
                 <div class="gw-header">
                     <div>
-                        <span class="gw-step-badge">Navigazione · Passaggio 1 di 2</span>
-                        <h3 class="gw-title">I pulsanti in alto a sinistra</h3>
+                        <span class="gw-step-badge" style="font-size:12.5px; padding:4px 10px;">Navigazione · Passaggio 1 di 2</span>
+                        <h3 class="gw-title" style="font-size:20px; margin-top:4px;">I pulsanti in alto a sinistra</h3>
                     </div>
                 </div>
-                <p class="gw-desc">
-                    In alto a sinistra trovi il pulsante <b>"Clicca qui per mappare"</b> per avviare una segnalazione o un'integrazione, insieme ai tre pulsanti rapidi qui sotto:
+                <p class="gw-desc" style="font-size:15px !important; line-height:1.5;">
+                    In alto a sinistra hai il pulsante principale per partecipare e tre pulsanti rapidi per muoverti sulla mappa:
                 </p>
-                <div class="gw-summary-box" style="text-align: left;">
-                    <div><b>🌍 Vista generale:</b> riporta la mappa all'inquadratura completa di Salerno.</div>
-                    <div><b>📍 La mia posizione:</b> centra la mappa su dove ti trovi. <i>Assicurati di attivare la geolocalizzazione sul dispositivo e nel browser per farlo funzionare.</i></div>
-                    <div><b>🔍 Cerca luogo / indirizzo:</b> apre la ricerca per trovare rapidamente una via o una zona.</div>
+                <div class="gw-summary-box" style="text-align:left; font-size:14px; line-height:1.5; max-height:none; display:flex; flex-direction:column; gap:10px; padding:12px;">
+                    <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 10px;">
+                        <div style="font-size:15px; font-weight:700; color:#1e3a8a; margin-bottom:2px;">CLICCA QUI PER MAPPARE</div>
+                        <div>Apre questo menu guidato per iniziare a mappare un nuovo elemento o integrarne uno già presente.</div>
+                    </div>
+                    <div>
+                        <div style="font-size:15px; font-weight:700; color:#0f172a;">🌍 Vista generale</div>
+                        <div>Riporta la mappa all'inquadratura iniziale su Salerno e chiude eventuali pannelli aperti.</div>
+                    </div>
+                    <div>
+                        <div style="font-size:15px; font-weight:700; color:#0f172a;">📍 La mia posizione</div>
+                        <div>Centra la mappa sul punto in cui ti trovi. <i>Assicurati di attivare la geolocalizzazione sul dispositivo e nel browser per farlo funzionare.</i></div>
+                    </div>
+                    <div>
+                        <div style="font-size:15px; font-weight:700; color:#0f172a;">🔍 Cerca luogo / indirizzo</div>
+                        <div>Apre la casella di ricerca per trovare rapidamente una via o una piazza a Salerno.</div>
+                    </div>
                 </div>
                 <div class="gw-btn-row">
-                    <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-nav-next">Avanti →</button>
+                    <button type="button" class="gw-btn" id="gw-btn-nav-back-choice" style="font-size:15px !important; padding:11px 14px;">← Indietro</button>
+                    <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-nav-next" style="font-size:15px !important; padding:11px 14px;">Avanti →</button>
                 </div>
             `;
+
+            document.getElementById('gw-btn-nav-back-choice').onclick = () => {
+                guidedState.step = 'choice';
+                renderGuidedWizard();
+            };
 
             document.getElementById('gw-btn-nav-next').onclick = () => {
                 guidedState.step = 'nav-step-2';
@@ -3102,46 +3154,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 2B. NAVIGA - STEP 2: PANNELLO DI CONTROLLO E LENTE DI INGRANDIMENTO
         if (guidedState.step === 'nav-step-2') {
-            if (typeof openControlPanel === 'function') {
-                openControlPanel();
-            } else {
-                const cp = document.getElementById('control-panel') || document.querySelector('.control-panel');
-                const toggleBtn = document.getElementById('toggle-control-panel') || document.querySelector('[data-toggle="control-panel"]');
-                if (cp && cp.classList.contains('collapsed') && toggleBtn) {
-                    toggleBtn.click();
-                } else if (cp) {
-                    cp.classList.remove('collapsed', 'hidden', 'closed');
-                    cp.style.display = '';
-                }
-            }
-
             card.innerHTML = `
                 <div class="gw-header">
                     <div>
-                        <span class="gw-step-badge">Navigazione · Passaggio 2 di 2</span>
-                        <h3 class="gw-title">Pannello di controllo e dettaglio</h3>
+                        <span class="gw-step-badge" style="font-size:12.5px; padding:4px 10px;">Navigazione · Passaggio 2 di 2</span>
+                        <h3 class="gw-title" style="font-size:20px; margin-top:4px;">Pannello di controllo e dettaglio</h3>
                     </div>
                 </div>
-                <p class="gw-desc">
-                    Nel frattempo abbiamo aperto il <b>pannello di controllo</b>: da qui puoi consultare, cercare e filtrare gli elementi già presenti sulla mappa.
+                <p class="gw-desc" style="font-size:15px !important; line-height:1.5;">
+                    Abbiamo aperto il <b>Pannello di controllo</b> così puoi vederlo subito: da qui puoi cambiare base map, attivare livelli extra e sfogliare gli elementi per tematica.
                 </p>
-                <div class="gw-summary-box" style="text-align: left;">
-                    <div><b>Pannello di controllo:</b> ti mostra l'elenco degli elementi mappati e ti aiuta a trovarli o filtrarli.</div>
-                    <div><b>🔍 Icona lente di ingrandimento:</b> apre il <b>pannello di dettaglio</b> dell'elemento scelto e fa <b>zoom sulla mappa</b> per centrarlo e mostrarlo da vicino.</div>
+                <div class="gw-summary-box" style="text-align:left; font-size:14px; line-height:1.5; max-height:none; display:flex; flex-direction:column; gap:10px; padding:12px;">
+                    <div>
+                        <div style="font-size:15px; font-weight:700; color:#0f172a;">🗂️ Pannello di controllo</div>
+                        <div>Permette di scegliere tra <b>OSM</b> e <b>Satellite</b>, mostrare o nascondere <b>Confine Comune</b> e <b>Comuni Provincia</b>, e filtrare gli elementi per <b>Tematica</b>.</div>
+                    </div>
+                    <div>
+                        <div style="font-size:15px; font-weight:700; color:#0f172a;">🔍 Pulsante lente d'ingrandimento</div>
+                        <div>Accanto a ogni elemento mappato, <b>fa zoom sul punto o sull'area</b> sulla mappa e apre il <b>pannello Dettaglio Elemento</b> con tutte le informazioni.</div>
+                    </div>
                 </div>
                 <div class="gw-btn-row">
-                    <button type="button" class="gw-btn" id="gw-btn-nav-prev">← Indietro</button>
-                    <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-start-nav">Inizia a navigare</button>
+                    <button type="button" class="gw-btn" id="gw-btn-nav-prev" style="font-size:15px !important; padding:11px 14px;">← Indietro</button>
+                    <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-start-nav" style="font-size:15px !important; padding:11px 14px;">Inizia a navigare</button>
                 </div>
             `;
 
+            // Apre il pannello di controllo dopo il render della card per far vedere subito l'elenco
+            setTimeout(() => {
+                setGuidedControlPanelOpen(true);
+            }, 30);
+
             document.getElementById('gw-btn-nav-prev').onclick = () => {
+                setGuidedControlPanelOpen(false);
                 guidedState.step = 'nav-step-1';
                 renderGuidedWizard();
             };
 
             document.getElementById('gw-btn-start-nav').onclick = () => {
-                exitGuidedWizardToMap(true);
+                stopActiveDrawModes(true);
+                wizardOverlay.style.display = 'none';
+                syncNewItemUiLock();
+                wizardOverlay.classList.remove('floating-mode');
+                if (searchMarker) {
+                    map.removeLayer(searchMarker);
+                    searchMarker = null;
+                }
+                // Mantiene aperto il pannello di controllo mentre l'utente inizia a navigare
+                setGuidedControlPanelOpen(true);
             };
             return;
         }
@@ -3475,7 +3535,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </div>
                 <p class="gw-desc">
-                    Controlla i dati inseriti. Se vuoi correggere qualcosa puoi tornare indietro, altrimenti invia la segnalazione.
+                    Controlla i dati inseriti.<br> Se vuoi correggere qualcosa puoi tornare indietro, altrimenti invia la segnalazione.
                 </p>
                 <div class="gw-summary-box">
                     <div><b>Nome:</b> ${escapeHtmlText(d.nome)}</div>
