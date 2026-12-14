@@ -3225,7 +3225,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ` : `
                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
     <button type="button" class="gw-btn" id="gw-draw-edit" style="padding-left:4px !important; padding-right:4px !important;">🛠️ Modifica area/punto</button>
-    <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del" style="padding-left:4px !important; padding-right:4px !important;">🗑️ Elimina elemento</button>
+    <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del" style="padding-left:1px !important; padding-right:1px !important;">🗑️ Elimina elemento</button>
 </div>
                 `}
                 <div class="gw-btn-row" style="margin-top:15px;">
