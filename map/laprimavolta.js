@@ -745,7 +745,7 @@ customStyleTag.innerHTML = `
     /* Stile per il box di ricerca indirizzi */
     #search-box-container {
         position: fixed;
-        top: 50px;
+        top: 51px;
         left: 115px;
         height: 36px;
         box-sizing: border-box;
@@ -2926,11 +2926,11 @@ document.addEventListener('DOMContentLoaded', () => {
             wizardOverlay.classList.remove('floating-mode');
         }
 
-       // 1. BENVENUTO
+     // 1. BENVENUTO
         if (guidedState.step === 'welcome') {
             card.innerHTML = `
-                <div class="gw-header">
-                    <h3 class="gw-title">Mappiamo insieme la città</h3>
+                <div class="gw-header" style="justify-content: center;">
+                    <h3 class="gw-title" style="width: 100%; text-align: center;">Mappiamo insieme la città</h3>
                 </div>
                 <p class="gw-desc" style="text-align: center;">
                     Questa mappa interattiva è il primo <br><b>"arnese per la partecipazione"</b> <br> realizzato dal collettivo <b> "La prima volta"</b>.<br> Serve a raccogliere criticità, idee e proposte <br>sui luoghi di <b> Salerno</b> per costruire insieme<br> una mappa condivisa della città.
