@@ -826,7 +826,21 @@ customStyleTag.innerHTML = `
         padding: 0;
         pointer-events: none;
     }
+@media (min-width: 768px) {
+        #guided-wizard-overlay.floating-mode {
+            top: auto;
+            bottom: auto;
+            /* Ancora il bordo superiore a una quota fissa su desktop */
+            inset: 140px auto auto 50% !important;
+            transform: translateX(-50%) !important;
+            width: min(440px, calc(100vw - 24px)) !important;
+            max-height: calc(100dvh - 156px) !important;
+        }
 
+        #guided-wizard-overlay.floating-mode #guided-wizard-card {
+            max-height: calc(100dvh - 156px) !important;
+        }
+    }
     @media (max-width: 767px) {
         #guided-wizard-overlay.floating-mode {
             bottom: 58px !important;
