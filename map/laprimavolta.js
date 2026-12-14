@@ -3233,7 +3233,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${subtitleHtml}
                 ${inputHtml}
                 <div class="gw-btn-row">
-                    <button type="button" class="gw-btn" id="gw-btn-prev">← Indietro</button>
+                    ${idx > 0 ? `<button type="button" class="gw-btn" id="gw-btn-prev">← Indietro</button>` : ''}
                     <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-next">
                         ${idx < totalFields - 1 ? 'Avanti →' : 'Riepilogo →'}
                     </button>
@@ -3245,16 +3245,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 guidedState.formData[field.key] = fieldInputEl.value;
             };
 
-            document.getElementById('gw-btn-prev').onclick = () => {
-                saveCurrentValue();
-                if (idx > 0) {
-                    guidedState.fieldIndex = idx - 1;
-                    renderGuidedWizard();
-                } else {
-                    guidedState.step = 'new-draw';
-                    renderGuidedWizard();
-                }
-            };
+            const prevBtn = document.getElementById('gw-btn-prev');
+            if (prevBtn) {
+                prevBtn.onclick = () => {
+                    saveCurrentValue();
+                    if (idx > 0) {
+                        guidedState.fieldIndex = idx - 1;
+                        renderGuidedWizard();
+                    }
+                };
+            }
 
             const goNextField = () => {
                 saveCurrentValue();
