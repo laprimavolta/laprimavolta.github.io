@@ -3575,19 +3575,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 });
 
-                Promise.all(requests)
-                    }).then(() => {
+                Promise.all(requests).then(() => {
                     alert("Integrazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.");
                     guidedState.selectedTarget = null;
                     guidedState.expandedCat = null;
                     guidedState.step = 'welcome';
                     renderGuidedWizard();
                 }).catch((err) => {
-                        console.error("Errore invio integrazione:", err);
-                        alert("Errore durante l'invio dell'integrazione.");
-                        btnSendInt.disabled = false;
-                        btnSendInt.textContent = "Invia integrazione";
-                    });
+                    console.error("Errore invio integrazione:", err);
+                    alert("Errore durante l'invio dell'integrazione.");
+                    btnSendInt.disabled = false;
+                    btnSendInt.textContent = "Invia integrazione";
+                });
             };
         }
     }
