@@ -3362,7 +3362,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
-                }).then(() => {
+              }).then(() => {
                     alert("Segnalazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.");
                     drawnItems.removeLayer(targetLayer);
                     if (lastDrawnLayer === targetLayer) lastDrawnLayer = null;
@@ -3380,7 +3380,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         allegato: ''
                     };
                     guidedState.fieldIndex = 0;
-                    guidedState.step = 'welcome';
+                    guidedState.step = 'choice';
                     renderGuidedWizard();
                 }).catch((err) => {
                     console.error("Errore:", err);
@@ -3577,11 +3577,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 });
 
-                Promise.all(requests).then(() => {
+            Promise.all(requests).then(() => {
                     alert("Integrazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.");
                     guidedState.selectedTarget = null;
                     guidedState.expandedCat = null;
-                    guidedState.step = 'welcome';
+                    guidedState.step = 'choice';
                     renderGuidedWizard();
                 }).catch((err) => {
                     console.error("Errore invio integrazione:", err);
@@ -3589,7 +3589,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     btnSendInt.disabled = false;
                     btnSendInt.textContent = "Invia integrazione";
                 });
-            };
         }
     }
 
