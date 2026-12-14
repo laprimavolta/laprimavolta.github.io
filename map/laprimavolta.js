@@ -150,6 +150,14 @@ customStyleTag.innerHTML = `
     border-color: #dc2626 !important;
     outline: none;
 }
+body.wizard-nav-highlight-active #custom-bottom-panel,
+body.wizard-nav-highlight-active .leaflet-top.leaflet-left {
+    position: fixed !important;
+    z-index: 4600 !important;
+    opacity: 1 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+}
     /* 1. Descrizione introduttiva ("Scegli come vuoi usare la mappa...") */
     .gw-desc {
         font-size: 14px !important;
@@ -3087,8 +3095,30 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+      // Helper per tenere pannello e pulsanti in chiaro (ma non cliccabili) durante i popup di Navigazione
+        function setGuidedNavHighlight(active) {
+            document.body.classList.toggle('wizard-nav-highlight-active', !!active);
+        }
+
+        // Helper per aprire/chiudere #custom-bottom-panel senza spostare la mappa
+        function setGuidedControlPanelOpen(shouldOpen) {
+            const panel = document.getElementById('custom-bottom-panel');
+            if (!panel) return;
+
+            if (shouldOpen) {
+                panel.classList.add('open');
+            } else {
+                panel.classList.remove('open');
+            }
+
+            if (typeof renderPanelContent === 'function') {
+                renderPanelContent();
+            }
+        }
+
         // 2A. NAVIGA - STEP 1: PULSANTI IN ALTO A SINISTRA E GEOLOCALIZZAZIONE
         if (guidedState.step === 'nav-step-1') {
+            setGuidedNavHighlight(true);
             setGuidedControlPanelOpen(false);
 
             card.innerHTML = `
@@ -3104,22 +3134,31 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span style="display:inline-flex; align-items:center; justify-content:center; width:104px; height:38px; flex-shrink:0; background:#fff; color:#dc2626; border:2px solid #dc2626; border-radius:5px; font-size:10px; font-weight:700; text-align:center; line-height:1.1; padding:0 3px;">
                             CLICCA QUI PER MAPPARE
                         </span>
-                        <span>Apre il menu per mappare o integrare un elemento.</span>
+                        <span style="flex:1; min-width:0;">Apre il menu per mappare o integrare un elemento.</span>
                     </div>
 
-                    <div style="display:flex; align-items:center; gap:8px; padding:3px 4px;">
+                    <div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
                         <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🌍</span>
-                        <span><b>Vista generale:</b> torna all'inquadratura iniziale su Salerno.</span>
+                        <div style="display:flex; align-items:baseline; gap:4px; flex:1; min-width:0;">
+                            <b style="flex-shrink:0; white-space:nowrap;">Vista generale:</b>
+                            <span style="flex:1; min-width:0;">torna all'inquadratura iniziale su Salerno.</span>
+                        </div>
                     </div>
 
-                    <div style="display:flex; align-items:center; gap:8px; padding:3px 4px;">
+                    <div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
                         <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">📍</span>
-                        <span><b>La mia posizione:</b> centra su dove sei (attiva GPS e permessi browser).</span>
+                        <div style="display:flex; align-items:baseline; gap:4px; flex:1; min-width:0;">
+                            <b style="flex-shrink:0; white-space:nowrap;">La mia posizione:</b>
+                            <span style="flex:1; min-width:0;">centra su dove sei (attiva GPS e permessi browser).</span>
+                        </div>
                     </div>
 
-                    <div style="display:flex; align-items:center; gap:8px; padding:3px 4px;">
+                    <div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
                         <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🔍</span>
-                        <span><b>Cerca luogo:</b> apre la ricerca per via o piazza a Salerno.</span>
+                        <div style="display:flex; align-items:baseline; gap:4px; flex:1; min-width:0;">
+                            <b style="flex-shrink:0; white-space:nowrap;">Cerca luogo:</b>
+                            <span style="flex:1; min-width:0;">apre la ricerca per via o piazza a Salerno.</span>
+                        </div>
                     </div>
                 </div>
 
@@ -3130,6 +3169,7 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             document.getElementById('gw-btn-nav-back-choice').onclick = () => {
+                setGuidedNavHighlight(false);
                 guidedState.step = 'choice';
                 renderGuidedWizard();
             };
@@ -3143,6 +3183,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 2B. NAVIGA - STEP 2: PANNELLO DI CONTROLLO E LENTE DI INGRANDIMENTO
         if (guidedState.step === 'nav-step-2') {
+            setGuidedNavHighlight(true);
+
             card.innerHTML = `
                 <div class="gw-header" style="margin-bottom:6px;">
                     <div>
@@ -3153,10 +3195,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 <div style="display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.35; text-align:left; padding:2px 0;">
                     <div style="padding:4px 6px;">
-                        <b>🗂️ Pannello di controllo:</b> scegli base map (OSM / Satellite), livelli extra e filtra gli elementi per tematica.
+                        <b>🗂️ Pannello di controllo:</b><br>
+                        scegli base map (Open Street Maps / Satellite), livelli extra e filtra gli elementi per tematica.
                     </div>
                     <div style="padding:4px 6px;">
-                        <b>🔍 Lente d'ingrandimento:</b> fa zoom sull'elemento scelto e apre la scheda <b>Dettaglio Elemento</b>.
+                        <b>🔍 Lente d'ingrandimento:</b><br>
+                        fa zoom sull'elemento scelto e apre la scheda <b>Dettaglio Elemento</b>.
                     </div>
                 </div>
 
@@ -3177,6 +3221,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             document.getElementById('gw-btn-start-nav').onclick = () => {
+                setGuidedNavHighlight(false);
                 const panel = document.getElementById('custom-bottom-panel');
                 if (panel) panel.classList.remove('open');
                 exitGuidedWizardToMap(true);
