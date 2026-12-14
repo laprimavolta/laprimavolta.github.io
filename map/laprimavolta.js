@@ -2183,7 +2183,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.innerWidth < 768) {
             map.panBy([0, 110], { animate: false });
         } else {
-            map.panBy([0, -100], { animate: false });
+            map.panBy([0, 0], { animate: false });
         }
 
         if (searchMarker) {
