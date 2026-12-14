@@ -150,8 +150,15 @@ customStyleTag.innerHTML = `
     border-color: #dc2626 !important;
     outline: none;
 }
-body.wizard-nav-highlight-active #custom-bottom-panel,
-body.wizard-nav-highlight-active .leaflet-top.leaflet-left {
+body.wizard-nav-step1-buttons .leaflet-top.leaflet-left {
+    position: fixed !important;
+    z-index: 4600 !important;
+    opacity: 1 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+}
+
+body.wizard-nav-step2-panel #custom-bottom-panel {
     position: fixed !important;
     z-index: 4600 !important;
     opacity: 1 !important;
@@ -3079,25 +3086,14 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             return;
         }
-// Helper per aprire/chiudere #custom-bottom-panel senza spostare la mappa
-        function setGuidedControlPanelOpen(shouldOpen) {
-            const panel = document.getElementById('custom-bottom-panel');
-            if (!panel) return;
-
-            if (shouldOpen) {
-                panel.classList.add('open');
-            } else {
-                panel.classList.remove('open');
+// Helper per evidenziare in chiaro (ma non cliccabili) solo i 4 pulsanti nello step 1 o solo il pannello nello step 2
+        function setGuidedNavMode(mode) {
+            document.body.classList.remove('wizard-nav-step1-buttons', 'wizard-nav-step2-panel');
+            if (mode === 'buttons') {
+                document.body.classList.add('wizard-nav-step1-buttons');
+            } else if (mode === 'panel') {
+                document.body.classList.add('wizard-nav-step2-panel');
             }
-
-            if (typeof renderPanelContent === 'function') {
-                renderPanelContent();
-            }
-        }
-
-      // Helper per tenere pannello e pulsanti in chiaro (ma non cliccabili) durante i popup di Navigazione
-        function setGuidedNavHighlight(active) {
-            document.body.classList.toggle('wizard-nav-highlight-active', !!active);
         }
 
         // Helper per aprire/chiudere #custom-bottom-panel senza spostare la mappa
@@ -3118,19 +3114,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 2A. NAVIGA - STEP 1: PULSANTI IN ALTO A SINISTRA E GEOLOCALIZZAZIONE
         if (guidedState.step === 'nav-step-1') {
-            setGuidedNavHighlight(true);
             setGuidedControlPanelOpen(false);
+            setGuidedNavMode('buttons');
 
             card.innerHTML = `
                 <div class="gw-header" style="margin-bottom:6px;">
                     <div>
                         <span class="gw-step-badge" style="font-size:12px; padding:2px 7px; margin-bottom:4px;">Navigazione · 1/2</span>
-                        <h3 class="gw-title" style="font-size:18px;">Pulsanti in alto a sinistra</h3>
+                        <h3 class="gw-title" style="font-size:18px;">Comandi rapidi</h3>
                     </div>
                 </div>
 
                 <div style="display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.3; text-align:left;">
-                    <div style="display:flex; align-items:center; gap:8px; padding:4px 6px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px;">
+                    <div style="display:flex; align-items:center; gap:8px; padding:3px 4px;">
                         <span style="display:inline-flex; align-items:center; justify-content:center; width:104px; height:38px; flex-shrink:0; background:#fff; color:#dc2626; border:2px solid #dc2626; border-radius:5px; font-size:10px; font-weight:700; text-align:center; line-height:1.1; padding:0 3px;">
                             CLICCA QUI PER MAPPARE
                         </span>
@@ -3141,7 +3137,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🌍</span>
                         <div style="display:flex; align-items:baseline; gap:4px; flex:1; min-width:0;">
                             <b style="flex-shrink:0; white-space:nowrap;">Vista generale:</b>
-                            <span style="flex:1; min-width:0;">torna all'inquadratura iniziale su Salerno.</span>
+                            <span style="flex:1; min-width:0;">Ritorna all'inquadratura iniziale sull'intero comune di Salerno.</span>
                         </div>
                     </div>
 
@@ -3149,7 +3145,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">📍</span>
                         <div style="display:flex; align-items:baseline; gap:4px; flex:1; min-width:0;">
                             <b style="flex-shrink:0; white-space:nowrap;">La mia posizione:</b>
-                            <span style="flex:1; min-width:0;">centra su dove sei (attiva GPS e permessi browser).</span>
+                            <span style="flex:1; min-width:0;">Mostra dove ti trovi (serve il GPS e i permessi attivi).</span>
                         </div>
                     </div>
 
@@ -3157,7 +3153,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🔍</span>
                         <div style="display:flex; align-items:baseline; gap:4px; flex:1; min-width:0;">
                             <b style="flex-shrink:0; white-space:nowrap;">Cerca luogo:</b>
-                            <span style="flex:1; min-width:0;">apre la ricerca per via o piazza a Salerno.</span>
+                            <span style="flex:1; min-width:0;">Apre la ricerca per un indirizzo o una zona a Salerno.</span>
                         </div>
                     </div>
                 </div>
@@ -3169,7 +3165,7 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             document.getElementById('gw-btn-nav-back-choice').onclick = () => {
-                setGuidedNavHighlight(false);
+                setGuidedNavMode(null);
                 guidedState.step = 'choice';
                 renderGuidedWizard();
             };
@@ -3183,24 +3179,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 2B. NAVIGA - STEP 2: PANNELLO DI CONTROLLO E LENTE DI INGRANDIMENTO
         if (guidedState.step === 'nav-step-2') {
-            setGuidedNavHighlight(true);
+            setGuidedNavMode('panel');
 
             card.innerHTML = `
                 <div class="gw-header" style="margin-bottom:6px;">
                     <div>
                         <span class="gw-step-badge" style="font-size:12px; padding:2px 7px; margin-bottom:4px;">Navigazione · 2/2</span>
-                        <h3 class="gw-title" style="font-size:18px;">Pannello di controllo e dettaglio</h3>
+                        <h3 class="gw-title" style="font-size:18px;">Pannello di controllo e pannello di dettaglio</h3>
                     </div>
                 </div>
 
                 <div style="display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.35; text-align:left; padding:2px 0;">
                     <div style="padding:4px 6px;">
                         <b>🗂️ Pannello di controllo:</b><br>
-                        scegli base map (Open Street Maps / Satellite), livelli extra e filtra gli elementi per tematica.
+                        Scegli base map (Open Street Maps / Satellite), livelli extra e filtra gli elementi mappati per gruppi tematici.
                     </div>
                     <div style="padding:4px 6px;">
                         <b>🔍 Lente d'ingrandimento:</b><br>
-                        fa zoom sull'elemento scelto e apre la scheda <b>Dettaglio Elemento</b>.
+                        Fai zoom sull'elemento scelto e apri la scheda <b>Dettaglio Elemento</b> con tutte le informazioni disponibili.
                     </div>
                 </div>
 
@@ -3221,7 +3217,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             document.getElementById('gw-btn-start-nav').onclick = () => {
-                setGuidedNavHighlight(false);
+                setGuidedNavMode(null);
                 const panel = document.getElementById('custom-bottom-panel');
                 if (panel) panel.classList.remove('open');
                 exitGuidedWizardToMap(true);
