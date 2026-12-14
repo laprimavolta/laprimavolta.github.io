@@ -3114,7 +3114,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc" style="margin-bottom:15px;">
-                    Conferma se l’inquadratura sulla mappa corrisponde al luogo in cui vuoi inserire il nuovo elemento, oppure riposizionati.
+                    Conferma se l’inquadratura sulla mappa corrisponde al luogo in cui vuoi inserire il nuovo elemento, oppure riposizionati. Puoi cliccare sui punti e sulle aree già mappate in questa zona per controllare che non sia già stata mappato lo stesso elemento.
                 </p>
                 <div class="gw-btn-row" style="margin-top:8px;">
                     <button type="button" class="gw-btn" id="gw-btn-reposition">Riposiziona</button>
@@ -3145,14 +3145,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="gw-header">
                     <div>
                         <span class="gw-step-badge">Nuovo elemento · 3. Mappa il tuo elemento</span>
-                        <h3 class="gw-title">${hasGeometry ? 'Elemento mappato!' : 'Seleziona un punto o disegna un\'area'}</h3>
+                        <h3 class="gw-title">${hasGeometry ? 'Elemento mappato!' : 'Seleziona un punto o disegna un’area'}</h3>
                     </div>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc" style="margin-bottom:8px;">
                     ${hasGeometry
-                        ? 'Puoi modificare o eliminare l\'elemento e riprovare, oppure proseguire inserendo i dettagli dell\'elemento mappato.'
-                        : 'Scegli se tracciare un punto o un’area sulla mappa, oppure torna a riposizionarti. Per disegnare un’area usa lo zoom per maggiore precisione nella mappatura, dopo aver selezionato il primo punto dell’area non è più possibile zoomare o spostarsi nella mappa.'}
+                        ? 'Puoi modificare o eliminare l’elemento e riprovare, oppure proseguire inserendo i dettagli dell’elemento mappato.'
+                        : 'Scegli se tracciare un punto o un’area sulla mappa, oppure torna a riposizionarti. Per disegnare un’area usa lo zoom per maggiore precisione, dopo aver selezionato il primo punto dell’area lo zoom e la mappa vengono disabilitati.'}
                 </p>
                 ${!hasGeometry ? `
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
