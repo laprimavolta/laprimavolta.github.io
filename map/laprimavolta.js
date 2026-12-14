@@ -2929,7 +2929,6 @@ document.addEventListener('DOMContentLoaded', () => {
             card.innerHTML = `
                 <div class="gw-header">
                     <h3 class="gw-title">Mappiamo insieme la città</h3>
-                    <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci dal tutorial">✕</button>
                 </div>
                 <p class="gw-desc" style="text-align: center;">
                     Questa mappa interattiva è il primo <br><b>"arnese per la partecipazione"</b> <br> realizzato dal collettivo <b> "La prima volta"</b>.<br> Serve a raccogliere criticità, idee e proposte <br>sui luoghi di <b> Salerno</b> per costruire insieme<br> una mappa condivisa della città.
@@ -2953,7 +2952,6 @@ document.addEventListener('DOMContentLoaded', () => {
             card.innerHTML = `
                 <div class="gw-header">
                     <h3 class="gw-title">Cosa puoi fare</h3>
-                    <button type="button" class="gw-close-x" id="gw-exit-top" title="Chiudi">✕</button>
                 </div>
                 <p class="gw-desc">
                     Scegli come vuoi usare la mappa: puoi esplorare liberamente i punti già inseriti, segnalare un nuovo luogo oppure integrare un elemento già mappato.
@@ -3018,7 +3016,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="gw-step-badge">Nuovo elemento · 1. Individua il luogo</span>
                         <h3 class="gw-title">Dove si trova l’elemento che vuoi mappare?</h3>
                     </div>
-                    <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc" style="margin-bottom:8px;">
                     Cerca una via, piazza o zona a Salerno per vedere i suggerimenti, oppure sposta e ingrandisci direttamente la mappa.
@@ -3107,7 +3104,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="gw-step-badge">Nuovo elemento · 2. Conferma il luogo</span>
                         <h3 class="gw-title">È questo il punto o l’area che vuoi mappare?</h3>
                     </div>
-                    <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc" style="margin-bottom:15px;">
                     Conferma se l’inquadratura sulla mappa corrisponde al luogo in cui vuoi inserire il nuovo elemento, oppure riposizionati. Puoi cliccare sui punti e sulle aree già mappate in questa zona per controllare che non sia già stato mappato lo stesso elemento.
@@ -3143,7 +3139,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="gw-step-badge">Nuovo elemento · 3. Mappa il tuo elemento</span>
                         <h3 class="gw-title">${hasGeometry ? 'Elemento mappato!' : 'Seleziona un punto o disegna un’area'}</h3>
                     </div>
-                    <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc" style="margin-bottom:8px;">
                     ${hasGeometry
@@ -3239,7 +3234,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="gw-step-badge">Scheda di dettaglio · Sezione ${idx + 1} di ${totalFields} ${field.required ? '· Obbligatorio' : '· Opzionale'}</span>
                         <h3 class="gw-title">${escapeHtmlText(field.title)}</h3>
                     </div>
-                    <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc">${escapeHtmlText(field.question)}</p>
                 ${subtitleHtml}
@@ -3315,7 +3309,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="gw-step-badge">Ultimo passaggio · Controlla dati e invia</span>
                         <h3 class="gw-title">Conferma e invia segnalazione</h3>
                     </div>
-                    <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc">
                     Controlla i dati inseriti. Se vuoi correggere qualcosa puoi tornare indietro, altrimenti invia la segnalazione.
@@ -3444,7 +3437,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="gw-step-badge">Integra elemento · 1. Scelta elemento</span>
                         <h3 class="gw-title">Seleziona l’elemento da integrare</h3>
                     </div>
-                    <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc">
                     Apri una tematica per scorrere gli elementi già mappati e seleziona quello che vuoi integrare.
