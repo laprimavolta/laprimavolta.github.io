@@ -171,22 +171,50 @@ customStyleTag.innerHTML = `
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 0px;
+    gap: 0;
     background: transparent;
     border: none;
+}
+
+#top-left-quick-controls .partecipa-top-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    width: 108px;
+    height: 50px;
+    padding: 0;
+    margin-bottom: 1px;
+    align-self: flex-start;
+    background-color: #ffffff;
+    color: #dc2626;
+    border: 3px solid #dc2626;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    font-family: sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#top-left-quick-controls .partecipa-top-btn:hover {
+    background-color: #f8fafc;
 }
 
 #top-left-quick-controls .quick-map-btn {
     width: 36px;
     height: 36px;
-    line-height: 36px;
     text-align: center;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 18px;
-    background-color: white;
-    color: #333;
+    background-color: #ffffff;
+    color: #333333;
     text-decoration: none;
     border: 1px solid #b0b0b0;
     border-radius: 4px;
@@ -429,64 +457,7 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
         display: none !important;
     }
 
-    /* Pulsante PARTECIPA sopra i tre pulsanti in alto a sinistra */
-    .partecipa-top-btn {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        top: 5px !important;
-        text-align: center !important;
-        flex-direction: column !important;
-        width: 108px !important;
-        height: 50px !important;
-        padding: 0px 0px !important;
-        margin-bottom: 1px !important;
-        background-color: #ffffff !important;
-        color: #dc2626 !important;
-        border: 3px solid #dc2626 !important;
-        border-radius: 6px !important;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
-        font-family: sans-serif !important;
-        font-size: 12px !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.6px !important;
-        text-transform: uppercase !important;
-        text-decoration: none !important;
-        cursor: pointer !important;
-        align-self: flex-start !important;
-    }
-
-    .partecipa-top-btn:hover {
-        background-color: #f8fafc !important;
-    }
-
-    .top-left-controls-wrapper {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-    }
-
-    .top-left-action-row {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        gap: 0px !important;
-    }
-
     @media (max-width: 768px) {
-        #top-left-quick-controls {
-            top: 6px !important;
-            left: 6px !important;
-            width: 110px !important;
-            z-index: 2060 !important;
-            display: flex !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-            transform: none !important;
-        }
         .leaflet-top.leaflet-right {
             position: fixed !important;
             top: 4px !important;
@@ -634,12 +605,6 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
 
     /* ==================== DESKTOP STYLES ==================== */
     @media (min-width: 768px) {
-        #top-left-quick-controls {
-            top: 5px;
-            left: 5px;
-        }
-    }
-    @media (min-width: 768px) {
         #custom-bottom-panel {
             position: fixed;
             top: 90px;
@@ -757,6 +722,11 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
             top: 6px !important;
             left: 6px !important;
             width: 110px !important;
+            z-index: 2060 !important;
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            transform: none !important;
         }
         #feature-detail-panel {
             position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -2737,7 +2707,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- PULSANTI IN ALTO A SINISTRA (STACCATI DA LEAFLET E AGGANCIATI AL BODY) ---
     const quickControlsWrapper = document.createElement('div');
     quickControlsWrapper.id = 'top-left-quick-controls';
-    quickControlsWrapper.className = 'top-left-controls-wrapper';
 
     ['mousewheel', 'wheel', 'touchstart', 'pointerdown', 'mousedown', 'click'].forEach(evName => {
         quickControlsWrapper.addEventListener(evName, (e) => {
@@ -2747,7 +2716,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const partecipaBtn = document.createElement('a');
     partecipaBtn.className = 'partecipa-top-btn';
-    partecipaBtn.innerHTML = 'CLICCA QUI PER MAPPARE';
+    partecipaBtn.textContent = 'CLICCA QUI PER MAPPARE';
     partecipaBtn.title = "Apri guida interattiva";
     partecipaBtn.href = '#';
     partecipaBtn.addEventListener('click', (e) => {
@@ -2761,10 +2730,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const actionRow = document.createElement('div');
     actionRow.className = 'top-left-action-row';
-    actionRow.style.display = 'flex';
-    actionRow.style.flexDirection = 'row';
-    actionRow.style.background = 'transparent';
-    actionRow.style.border = 'none';
 
     const createQuickBtn = (html, title, onClick, className) => {
         const btn = document.createElement('a');
@@ -2772,20 +2737,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.innerHTML = html;
         btn.title = title;
         btn.href = '#';
-        btn.style.width = '36px';
-        btn.style.height = '36px';
-        btn.style.lineHeight = '36px';
-        btn.style.textAlign = 'center';
-        btn.style.display = 'flex';
-        btn.style.alignItems = 'center';
-        btn.style.justifyContent = 'center';
-        btn.style.fontSize = '18px';
-        btn.style.backgroundColor = 'white';
-        btn.style.color = '#333';
-        btn.style.textDecoration = 'none';
-        btn.style.border = '1px solid #b0b0b0';
-        btn.style.borderRadius = '4px';
-        btn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.15)';
 
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -4000,34 +3951,34 @@ document.addEventListener('DOMContentLoaded', () => {
             color: #0f172a;
             border-radius: 12px;
             padding: 18px 16px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-            border: 1px solid #e2e8f0;
-            box-sizing: border-box;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
             text-align: center;
         ">
-            <div style="font-size: 16px; font-weight: 700; margin-bottom: 8px; color: #0f172a;">
-                Apri la mappa nel browser esterno
+            <div style="font-size: 16px; font-weight: 700; margin-bottom: 8px;">
+                Apri nel browser esterno
             </div>
-            <p style="margin: 0 0 14px 0; font-size: 13px; line-height: 1.45; color: #334155;">
-                Per usare al meglio la mappa, tocca i tre puntini <b>•••</b> e scegli <b>"Apri nel browser esterno"</b>.
-            </p>
-            <button type="button" id="btn-ok-inapp" style="
-                width: 100%;
-                padding: 9px 14px;
-                border-radius: 8px;
-                border: none;
-                background: #2563eb;
+            <div style="font-size: 13px; line-height: 1.45; color: #334155; margin-bottom: 14px;">
+                Per un’esperienza più fluida sulla mappa, apri questa pagina in Safari o Chrome dal menu in alto a destra.
+            </div>
+            <button id="dismiss-external-browser-prompt" style="
+                background: #0f172a;
                 color: #ffffff;
-                font-size: 14px;
-                font-weight: 700;
+                border: none;
+                border-radius: 8px;
+                padding: 9px 14px;
+                font-size: 13px;
+                font-weight: 600;
                 cursor: pointer;
-            ">OK</button>
+                width: 100%;
+            ">
+                Continua qui
+            </button>
         </div>
     `;
 
     document.body.appendChild(overlay);
 
-    document.getElementById('btn-ok-inapp').addEventListener('click', () => {
+    document.getElementById('dismiss-external-browser-prompt').addEventListener('click', () => {
         sessionStorage.setItem('dismissedExternalBrowserPrompt', '1');
         overlay.remove();
     });
