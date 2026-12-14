@@ -335,7 +335,6 @@ customStyleTag.innerHTML = `
         width: 108px !important;
         height: 50px !important;
         padding: 0px 0px !important;
-        margin-bottom: 2px !important;
         background-color: #ffffff !important;
         color: #dc2626 !important;
         border: 3px solid #b0b0b0 !important;
@@ -537,14 +536,14 @@ customStyleTag.innerHTML = `
     /* ==================== DESKTOP STYLES ==================== */
     @media (min-width: 768px) {
         .leaflet-top.leaflet-left {
-            left: 10px !important;
+            left: 5px !important;
         }
     }
     @media (min-width: 768px) {
         #custom-bottom-panel {
             position: fixed;
             top: 90px;
-            left: 10px !important;
+            left: 5px !important;
             bottom: auto;
             transform: none;
             width: 600px !important;
@@ -566,7 +565,7 @@ customStyleTag.innerHTML = `
         #custom-bottom-panel:not(.open) {
             position: fixed !important;
             top: 90px !important;
-            left: 10px !important;
+            left: 5px !important;
             bottom: auto !important;
             transform: none !important;
             width: 200px !important;
@@ -632,7 +631,7 @@ customStyleTag.innerHTML = `
         #feature-detail-panel {
             position: fixed !important;
             top: 351px !important;
-            left: 10px !important;
+            left: 5px !important;
             width: 500px !important;
             min-height: 230px !important;
             max-height: 230px !important;
