@@ -103,7 +103,53 @@ customStyleTag.innerHTML = `
             font-size: 12px;
         }
     }
+.gw-error-msg {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background-color: #fef2f2;
+    border: 1px solid #dc2626;
+    color: #b91c1c;
+    font-size: 13px;
+    font-weight: 600;
+}
 
+.gw-success-msg {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background-color: #f0fdf4;
+    border: 1px solid #16a34a;
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.gw-toast-notice {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5200;
+    max-width: min(420px, calc(100vw - 24px));
+    padding: 9px 14px;
+    border-radius: 8px;
+    background: #1e293b;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+    font-family: sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    pointer-events: none;
+}
+
+.gw-input-error {
+    border-color: #dc2626 !important;
+    outline: none;
+}
     /* 1. Descrizione introduttiva ("Scegli come vuoi usare la mappa...") */
     .gw-desc {
         font-size: 14px !important;
@@ -1460,6 +1506,19 @@ function escapeHtmlText(str) {
         .replace(/>/g, '&gt;');
 }
 
+function showFloatingNotice(msg, duration = 3200) {
+    const existing = document.getElementById('gw-floating-notice');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.id = 'gw-floating-notice';
+    toast.className = 'gw-toast-notice';
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+    }, duration);
+}
+
 const initialBounds = [
     [40.6269, 14.755],
     [40.7269, 14.857]
@@ -2052,7 +2111,7 @@ document.addEventListener('DOMContentLoaded', () => {
             syncPolygonMapLock();
             startTooltipSync();
         } else if (!wasActive && drawnItems.getLayers().length === 0) {
-            alert("Disegna prima un punto o un poligono da modificare.");
+            showFloatingNotice("Disegna prima un punto o un poligono da modificare.");
         }
     }
 
@@ -2236,7 +2295,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (typeof onError === 'function') {
                     onError(err);
                 } else {
-                    alert("Errore durante la ricerca dell'indirizzo.");
+                    showFloatingNotice("Errore durante la ricerca dell'indirizzo.");
                 }
             });
     }
@@ -2248,7 +2307,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (results.length > 0) {
                 focusOnFoundAddress(results[0]);
             } else {
-                alert("Indirizzo non trovato nel comune di Salerno.");
+                showFloatingNotice("Indirizzo non trovato nel comune di Salerno.");
             }
         });
     }
@@ -2633,7 +2692,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     map.on('locationerror', function(e) {
-        alert("Impossibile determinare la posizione: " + e.message);
+        showFloatingNotice("Impossibile determinare la posizione: " + e.message);
     });
 
     // --- PULSANTI IN ALTO A SINISTRA ---
@@ -2916,6 +2975,23 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderGuidedWizard() {
         const card = document.getElementById('guided-wizard-card');
         if (!card) return;
+
+        const clearCardFeedback = () => {
+            card.querySelectorAll('.gw-error-msg, .gw-success-msg').forEach(el => el.remove());
+        };
+
+        const showCardFeedback = (msg, type = 'error', anchorSelector = '.gw-btn-row') => {
+            clearCardFeedback();
+            const box = document.createElement('div');
+            box.className = type === 'success' ? 'gw-success-msg' : 'gw-error-msg';
+            box.textContent = msg;
+            const anchor = anchorSelector ? card.querySelector(anchorSelector) : null;
+            if (anchor) {
+                card.insertBefore(box, anchor);
+            } else {
+                card.appendChild(box);
+            }
+        };
 
         wizardOverlay.style.display = 'flex';
         syncNewItemUiLock();
@@ -3218,12 +3294,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         : 'Scegli se tracciare un punto o un’area sulla mappa, oppure torna a riposizionarti. Per disegnare un’area usa lo zoom per maggiore precisione; dopo aver selezionato il primo punto dell’area lo spostamento della mappa viene disabilitato.'}
                 </p>
                 ${!hasGeometry ? `
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;" class="gw-draw-actions">
                         <button type="button" class="gw-btn gw-btn-primary" id="gw-draw-point">📍 Punto</button>
                         <button type="button" class="gw-btn gw-btn-primary" id="gw-draw-poly">⬟ Area</button>
                     </div>
                 ` : `
-                   <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                   <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;" class="gw-draw-actions">
     <button type="button" class="gw-btn" id="gw-draw-edit" style="padding-left:4px !important; padding-right:4px !important;">🛠️ Modifica area/punto</button>
     <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del" style="padding-left:1px !important; padding-right:1px !important;">🗑️ Elimina elemento</button>
 </div>
@@ -3235,13 +3311,22 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             const drawPointBtn = document.getElementById('gw-draw-point');
-            if (drawPointBtn) drawPointBtn.onclick = () => startMarkerDrawMode();
+            if (drawPointBtn) drawPointBtn.onclick = () => {
+                clearCardFeedback();
+                startMarkerDrawMode();
+            };
 
             const drawPolyBtn = document.getElementById('gw-draw-poly');
-            if (drawPolyBtn) drawPolyBtn.onclick = () => startPolygonDrawMode();
+            if (drawPolyBtn) drawPolyBtn.onclick = () => {
+                clearCardFeedback();
+                startPolygonDrawMode();
+            };
 
             const editBtn = document.getElementById('gw-draw-edit');
-            if (editBtn) editBtn.onclick = () => startEditDrawnMode();
+            if (editBtn) editBtn.onclick = () => {
+                clearCardFeedback();
+                startEditDrawnMode();
+            };
 
             const delBtn = document.getElementById('gw-draw-del');
             if (delBtn) delBtn.onclick = () => deleteDrawnGeometryDirectly();
@@ -3260,8 +3345,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 nextFieldsBtn.onclick = () => {
                     stopActiveDrawModes(true);
                     if (drawnItems.getLayers().length === 0) {
-                        alert("Disegna prima un punto o un'area sulla mappa.");
-                        renderGuidedWizard();
+                        showCardFeedback("Disegna prima un punto o un'area sulla mappa.", 'error');
                         return;
                     }
                     guidedState.fieldIndex = 0;
@@ -3272,7 +3356,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-       // 3D. NUOVO ELEMENTO - STEP 4: COMPILAZIONE CAMPI IN SEQUENZA
+      // 3D. NUOVO ELEMENTO - STEP 4: COMPILAZIONE CAMPI IN SEQUENZA
         if (guidedState.step === 'new-fields') {
             const idx = guidedState.fieldIndex;
             const field = NEW_ITEM_FIELDS[idx];
@@ -3321,6 +3405,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 guidedState.formData[field.key] = fieldInputEl.value;
             };
 
+            const clearFieldError = () => {
+                fieldInputEl.classList.remove('gw-input-error');
+                clearCardFeedback();
+            };
+
+            const showFieldError = (msg) => {
+                fieldInputEl.classList.add('gw-input-error');
+                showCardFeedback(msg, 'error');
+                fieldInputEl.focus();
+            };
+
+            fieldInputEl.addEventListener('input', clearFieldError);
+            fieldInputEl.addEventListener('change', clearFieldError);
+
             const prevBtn = document.getElementById('gw-btn-prev');
             if (prevBtn) {
                 prevBtn.onclick = () => {
@@ -3336,13 +3434,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 saveCurrentValue();
                 const valTrimmed = String(guidedState.formData[field.key] || '').trim();
                 if (field.required && !valTrimmed) {
-                    alert("Questo campo è obbligatorio per proseguire.");
-                    fieldInputEl.focus();
+                    showFieldError("Questo campo è obbligatorio per proseguire.");
                     return;
                 }
                 if (field.type === 'email' && valTrimmed && !valTrimmed.includes('@')) {
-                    alert("Inserisci un indirizzo email valido.");
-                    fieldInputEl.focus();
+                    showFieldError("Inserisci un indirizzo email valido.");
                     return;
                 }
 
@@ -3434,9 +3530,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const btnSend = document.getElementById('gw-btn-send-new');
             btnSend.onclick = () => {
+                clearCardFeedback();
+
                 const targetLayer = getTargetDrawLayer();
                 if (!targetLayer) {
-                    alert("Nessuna geometria trovata. Torna al disegno per inserire un punto o un'area.");
+                    showCardFeedback("Nessuna geometria trovata. Torna al disegno per inserire un punto o un'area.", 'error');
                     return;
                 }
 
@@ -3455,7 +3553,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 };
 
                 if (!payload.nome || !payload.criticita || !payload.email) {
-                    alert("Compila le sezioni obbligatorie (Nome, Criticità, Email).");
+                    showCardFeedback("Compila le sezioni obbligatorie (Nome, Criticità, Email).", 'error');
                     return;
                 }
 
@@ -3468,7 +3566,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 }).then(() => {
-                    alert("Segnalazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.");
                     drawnItems.removeLayer(targetLayer);
                     if (lastDrawnLayer === targetLayer) lastDrawnLayer = null;
                     stopActiveDrawModes(true);
@@ -3485,11 +3582,29 @@ document.addEventListener('DOMContentLoaded', () => {
                         allegato: ''
                     };
                     guidedState.fieldIndex = 0;
-                    guidedState.step = 'choice';
-                    renderGuidedWizard();
+
+                    card.innerHTML = `
+                        <div class="gw-header">
+                            <div>
+                                <span class="gw-step-badge">Invio completato</span>
+                                <h3 class="gw-title">Segnalazione inviata</h3>
+                            </div>
+                        </div>
+                        <div class="gw-success-msg">
+                            Segnalazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.
+                        </div>
+                        <div class="gw-btn-row" style="margin-top: 12px;">
+                            <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-done-new">Torna al menu</button>
+                        </div>
+                    `;
+
+                    document.getElementById('gw-btn-done-new').onclick = () => {
+                        guidedState.step = 'choice';
+                        renderGuidedWizard();
+                    };
                 }).catch((err) => {
                     console.error("Errore:", err);
-                    alert("Errore durante l'invio.");
+                    showCardFeedback("Errore durante l'invio.", 'error');
                     btnSend.disabled = false;
                     btnSend.textContent = "Invia segnalazione";
                 });
@@ -3631,6 +3746,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="gw-btn gw-btn-success" id="gw-btn-send-int">Invia integrazione</button>
                 </div>
             `;
+
+            const intEmailEl = document.getElementById('gw-int-email');
+            const clearIntFeedback = () => {
+                card.querySelectorAll('.gw-input-error').forEach(el => el.classList.remove('gw-input-error'));
+                clearCardFeedback();
+            };
+
+            card.querySelectorAll('.gw-int-field').forEach(el => {
+                el.addEventListener('input', clearIntFeedback);
+            });
+            if (intEmailEl) {
+                intEmailEl.addEventListener('input', clearIntFeedback);
+            }
             
           document.getElementById('gw-btn-back').onclick = () => {
                 guidedState.step = 'int-select';
@@ -3639,7 +3767,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const btnSendInt = document.getElementById('gw-btn-send-int');
             btnSendInt.onclick = () => {
-                const email = document.getElementById('gw-int-email').value.trim();
+                clearIntFeedback();
+
+                const email = intEmailEl.value.trim();
                 const modifiche = [];
 
                 card.querySelectorAll('.gw-int-field').forEach(el => {
@@ -3651,12 +3781,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 if (modifiche.length === 0) {
-                    alert("Compila almeno un campo da integrare prima di inviare.");
+                    const firstField = card.querySelector('.gw-int-field');
+                    if (firstField) firstField.classList.add('gw-input-error');
+                    showCardFeedback("Compila almeno un campo da integrare prima di inviare.", 'error');
+                    if (firstField) firstField.focus();
                     return;
                 }
                 if (!email || !email.includes('@')) {
-                    alert("Inserisci una email valida per inviare l'integrazione.");
-                    document.getElementById('gw-int-email').focus();
+                    intEmailEl.classList.add('gw-input-error');
+                    showCardFeedback("Inserisci una email valida per inviare l'integrazione.", 'error');
+                    intEmailEl.focus();
                     return;
                 }
 
@@ -3683,14 +3817,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
             Promise.all(requests).then(() => {
-                    alert("Integrazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.");
                     guidedState.selectedTarget = null;
                     guidedState.expandedCat = null;
-                    guidedState.step = 'choice';
-                    renderGuidedWizard();
+
+                    card.innerHTML = `
+                        <div class="gw-header">
+                            <div>
+                                <span class="gw-step-badge">Invio completato</span>
+                                <h3 class="gw-title">Integrazione inviata</h3>
+                            </div>
+                        </div>
+                        <div class="gw-success-msg">
+                            Integrazione inviata con successo! Ti invieremo una mail quando sarà visibile sulla mappa.
+                        </div>
+                        <div class="gw-btn-row" style="margin-top: 12px;">
+                            <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-done-int">Torna al menu</button>
+                        </div>
+                    `;
+
+                    document.getElementById('gw-btn-done-int').onclick = () => {
+                        guidedState.step = 'choice';
+                        renderGuidedWizard();
+                    };
                 }).catch((err) => {
                     console.error("Errore invio integrazione:", err);
-                    alert("Errore durante l'invio dell'integrazione.");
+                    showCardFeedback("Errore durante l'invio dell'integrazione.", 'error');
                     btnSendInt.disabled = false;
                     btnSendInt.textContent = "Invia integrazione";
                 });
