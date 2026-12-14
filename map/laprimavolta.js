@@ -666,7 +666,10 @@ customStyleTag.innerHTML = `
             overflow-y: auto;
             overscroll-behavior: none;
         }
+   body.wizard-new-item-active #feature-detail-panel {
+        z-index: 4600 !important;
     }
+}
 
     #custom-bottom-panel:not(.open) .desktop-main-container { display: none !important; }
 
@@ -851,13 +854,15 @@ customStyleTag.innerHTML = `
     body.wizard-new-item-active .leaflet-top.leaflet-left,
     body.wizard-new-item-active .top-left-controls-wrapper,
     body.wizard-new-item-active #search-box-container,
-    body.wizard-new-item-active #custom-bottom-panel,
-    body.wizard-new-item-active #feature-detail-panel {
+    body.wizard-new-item-active #custom-bottom-panel {
         pointer-events: none !important;
         opacity: 0.45 !important;
         user-select: none !important;
     }
-
+body.wizard-new-item-active #feature-detail-panel {
+    pointer-events: auto !important;
+    opacity: 1 !important;
+}
     #guided-wizard-card {
         width: 100%;
         max-width: 420px;
@@ -2820,6 +2825,16 @@ document.addEventListener('DOMContentLoaded', () => {
     L.DomEvent.disableClickPropagation(wizardOverlay);
     L.DomEvent.disableScrollPropagation(wizardOverlay);
 
+    wizardOverlay.addEventListener('pointerdown', () => {
+    const detailPanel = document.getElementById('feature-detail-panel');
+    if (detailPanel && detailPanel.style.display !== 'none') {
+        detailPanel.style.display = 'none';
+    }
+    if (selectedLayer) {
+        resetFeatureStyle({ target: selectedLayer });
+        selectedLayer = null;
+    }
+});
     const NEW_ITEM_STEPS = [
         'new-locate',
         'new-confirm-place',
