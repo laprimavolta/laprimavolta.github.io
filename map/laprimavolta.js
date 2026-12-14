@@ -335,6 +335,7 @@ customStyleTag.innerHTML = `
         width: 108px !important;
         height: 50px !important;
         padding: 0px 0px !important;
+        margin-bottom: 1px !important;
         background-color: #ffffff !important;
         color: #dc2626 !important;
         border: 3px solid #dc2626 !important;
