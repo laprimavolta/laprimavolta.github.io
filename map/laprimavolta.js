@@ -744,8 +744,8 @@ customStyleTag.innerHTML = `
     /* Stile per il box di ricerca indirizzi */
     #search-box-container {
         position: fixed;
-        top: 42px;
-        left: 110px;
+        top: 50px;
+        left: 115px;
         height: 36px;
         box-sizing: border-box;
         background: white;
