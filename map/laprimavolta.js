@@ -2954,12 +2954,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     <h3 class="gw-title">Cosa puoi fare</h3>
                 </div>
                 <p class="gw-desc">
-                    Scegli come vuoi usare la mappa: puoi esplorare liberamente i punti già inseriti, segnalare un nuovo luogo oppure integrare un elemento già mappato.
+                    Scegli come vuoi usare la mappa: puoi esplorare liberamente gli elementi già mappati, segnalare un nuovo elemento oppure integrare un elemento già mappato.
                 </p>
                 <div class="gw-btn-stack">
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-nav">
                         <span>🗺️ Naviga</span>
-                        <small>Vai alla vista iniziale ed esplora liberamente la mappa e le tematiche tramite il pannello di controllo.</small>
+                        <small>Vai alla vista iniziale ed esplora la mappa e gli elementi mappati suddivisi per tematiche tramite il pannello di controllo.</small>
                     </button>
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-new">
                         <span>🚩 Mappa nuovo elemento</span>
@@ -2978,7 +2978,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 guidedState.step = 'welcome';
                 renderGuidedWizard();
             };
-            document.getElementById('gw-opt-nav').onclick = () => exitGuidedWizardToMap(true);
+           document.getElementById('gw-opt-nav').onclick = () => {
+           guidedState.step = 'nav-step-1';
+           renderGuidedWizard();
+            };
             document.getElementById('gw-opt-new').onclick = () => {
                 stopActiveDrawModes(true);
                 guidedState.step = 'new-locate';
@@ -2992,7 +2995,80 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             return;
         }
+// 2A. NAVIGA - STEP 1: PULSANTI IN ALTO A SINISTRA E GEOLOCALIZZAZIONE
+        if (guidedState.step === 'nav-step-1') {
+            card.innerHTML = `
+                <div class="gw-header">
+                    <div>
+                        <span class="gw-step-badge">Navigazione · Passaggio 1 di 2</span>
+                        <h3 class="gw-title">I pulsanti in alto a sinistra</h3>
+                    </div>
+                </div>
+                <p class="gw-desc">
+                    In alto a sinistra trovi il pulsante <b>"Clicca qui per mappare"</b> per avviare una segnalazione o un'integrazione, insieme ai tre pulsanti rapidi qui sotto:
+                </p>
+                <div class="gw-summary-box" style="text-align: left;">
+                    <div><b>🌍 Vista generale:</b> riporta la mappa all'inquadratura completa di Salerno.</div>
+                    <div><b>📍 La mia posizione:</b> centra la mappa su dove ti trovi. <i>Assicurati di attivare la geolocalizzazione sul dispositivo e nel browser per farlo funzionare.</i></div>
+                    <div><b>🔍 Cerca luogo / indirizzo:</b> apre la ricerca per trovare rapidamente una via o una zona.</div>
+                </div>
+                <div class="gw-btn-row">
+                    <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-nav-next">Avanti →</button>
+                </div>
+            `;
 
+            document.getElementById('gw-btn-nav-next').onclick = () => {
+                guidedState.step = 'nav-step-2';
+                renderGuidedWizard();
+            };
+            return;
+        }
+
+        // 2B. NAVIGA - STEP 2: PANNELLO DI CONTROLLO E LENTE DI INGRANDIMENTO
+        if (guidedState.step === 'nav-step-2') {
+            if (typeof openControlPanel === 'function') {
+                openControlPanel();
+            } else {
+                const cp = document.getElementById('control-panel') || document.querySelector('.control-panel');
+                const toggleBtn = document.getElementById('toggle-control-panel') || document.querySelector('[data-toggle="control-panel"]');
+                if (cp && cp.classList.contains('collapsed') && toggleBtn) {
+                    toggleBtn.click();
+                } else if (cp) {
+                    cp.classList.remove('collapsed', 'hidden', 'closed');
+                    cp.style.display = '';
+                }
+            }
+
+            card.innerHTML = `
+                <div class="gw-header">
+                    <div>
+                        <span class="gw-step-badge">Navigazione · Passaggio 2 di 2</span>
+                        <h3 class="gw-title">Pannello di controllo e dettaglio</h3>
+                    </div>
+                </div>
+                <p class="gw-desc">
+                    Nel frattempo abbiamo aperto il <b>pannello di controllo</b>: da qui puoi consultare, cercare e filtrare gli elementi già presenti sulla mappa.
+                </p>
+                <div class="gw-summary-box" style="text-align: left;">
+                    <div><b>Pannello di controllo:</b> ti mostra l'elenco degli elementi mappati e ti aiuta a trovarli o filtrarli.</div>
+                    <div><b>🔍 Icona lente di ingrandimento:</b> apre il <b>pannello di dettaglio</b> dell'elemento scelto e fa <b>zoom sulla mappa</b> per centrarlo e mostrarlo da vicino.</div>
+                </div>
+                <div class="gw-btn-row">
+                    <button type="button" class="gw-btn" id="gw-btn-nav-prev">← Indietro</button>
+                    <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-start-nav">Inizia a navigare</button>
+                </div>
+            `;
+
+            document.getElementById('gw-btn-nav-prev').onclick = () => {
+                guidedState.step = 'nav-step-1';
+                renderGuidedWizard();
+            };
+
+            document.getElementById('gw-btn-start-nav').onclick = () => {
+                exitGuidedWizardToMap(true);
+            };
+            return;
+        }
         // 3A. NUOVO ELEMENTO - STEP 1: SCEGLI LUOGO (CERCA INDIRIZZO CON SUGGERIMENTI O NAVIGA MAPPA)
         if (guidedState.step === 'new-locate') {
             const suggestionsHtml = (guidedState.addressSuggestions && guidedState.addressSuggestions.length > 0)
