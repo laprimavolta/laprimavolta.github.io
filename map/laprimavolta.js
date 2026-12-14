@@ -2924,7 +2924,7 @@ document.addEventListener('DOMContentLoaded', () => {
             wizardOverlay.classList.remove('floating-mode');
         }
 
-        // 1. BENVENUTO
+       // 1. BENVENUTO
         if (guidedState.step === 'welcome') {
             card.innerHTML = `
                 <div class="gw-header">
@@ -2938,7 +2938,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="gw-btn gw-btn-primary" id="gw-btn-next">Avanti →</button>
                 </div>
             `;
-            document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
             document.getElementById('gw-btn-exit').onclick = () => exitGuidedWizardToMap(true);
             document.getElementById('gw-btn-next').onclick = () => {
                 guidedState.step = 'choice';
@@ -2946,8 +2945,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             return;
         }
-
-        // 2. COSA PUOI FARE
+      // 2. COSA PUOI FARE
         if (guidedState.step === 'choice') {
             card.innerHTML = `
                 <div class="gw-header">
@@ -2974,7 +2972,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="gw-btn" id="gw-btn-back">← Indietro</button>
                 </div>
             `;
-            document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
             document.getElementById('gw-btn-back').onclick = () => {
                 guidedState.step = 'welcome';
                 renderGuidedWizard();
@@ -3040,22 +3037,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 guidedState.addressStatusMsg = 'Ricerca suggerimenti a Salerno...';
                 renderGuidedWizard();
 
-              searchSalernoSuggestions(q, (results) => {
-                guidedState.addressSuggestions = results;
-                if (results.length > 0) {
-                    guidedState.addressStatusMsg = `Trovati ${results.length} suggerimenti a Salerno (tocca per centrare):`;
-                    focusOnFoundAddress(results[0]);
-                } else {
-                    guidedState.addressStatusMsg = 'Nessun suggerimento preciso trovato: puoi muoverti direttamente sulla mappa.';
-                }
-                renderGuidedWizard();
-            }, () => {
-                guidedState.addressStatusMsg = 'Errore durante la ricerca: puoi muoverti direttamente sulla mappa.';
-                renderGuidedWizard();
-            });
+                searchSalernoSuggestions(q, (results) => {
+                    guidedState.addressSuggestions = results;
+                    if (results.length > 0) {
+                        guidedState.addressStatusMsg = `Trovati ${results.length} suggerimenti a Salerno (tocca per centrare):`;
+                        focusOnFoundAddress(results[0]);
+                    } else {
+                        guidedState.addressStatusMsg = 'Nessun suggerimento preciso trovato: puoi muoverti direttamente sulla mappa.';
+                    }
+                    renderGuidedWizard();
+                }, () => {
+                    guidedState.addressStatusMsg = 'Errore durante la ricerca: puoi muoverti direttamente sulla mappa.';
+                    renderGuidedWizard();
+                });
             };
 
-            document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
             document.getElementById('gw-btn-back').onclick = () => {
                 guidedState.step = 'choice';
                 renderGuidedWizard();
@@ -3068,7 +3064,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             };
 
-         card.querySelectorAll('.gw-suggestion-btn').forEach(btn => {
+            card.querySelectorAll('.gw-suggestion-btn').forEach(btn => {
                 btn.onclick = () => {
                     const sIdx = parseInt(btn.getAttribute('data-sugg-idx'), 10);
                     const chosen = guidedState.addressSuggestions[sIdx];
@@ -3078,7 +3074,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 };
             });
 
-          // Limita a 2 voci visibili con scorrimento sia su desktop sia su mobile
+            // Limita a 2 voci visibili con scorrimento sia su desktop sia su mobile
             const listEl = card.querySelector('.gw-suggestions-list');
             if (listEl) {
                 const items = Array.from(listEl.querySelectorAll('.gw-suggestion-btn'));
@@ -3096,7 +3092,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             return;
         }
-        // 3B. NUOVO ELEMENTO - STEP 2: CONFERMA POSIZIONE
+       // 3B. NUOVO ELEMENTO - STEP 2: CONFERMA POSIZIONE
         if (guidedState.step === 'new-confirm-place') {
             card.innerHTML = `
                 <div class="gw-header">
@@ -3113,7 +3109,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="gw-btn gw-btn-success" id="gw-btn-yes-place">Sì, procedi →</button>
                 </div>
             `;
-            document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
             document.getElementById('gw-btn-reposition').onclick = () => {
                 resetLocationSearchState();
                 guidedState.step = 'new-locate';
@@ -3129,7 +3124,6 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             return;
         }
-
         // 3C. NUOVO ELEMENTO - STEP 3: DISEGNA / MODIFICA / ELIMINA PUNTO O AREA
         if (guidedState.step === 'new-draw') {
             const hasGeometry = drawnItems.getLayers().length > 0;
@@ -3143,7 +3137,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p class="gw-desc" style="margin-bottom:8px;">
                     ${hasGeometry
                         ? 'Puoi modificare o eliminare l’elemento e riprovare, oppure proseguire inserendo i dettagli dell’elemento mappato.'
-                        : 'Scegli se tracciare un punto o un’area sulla mappa, oppure torna a riposizionarti. Per disegnare un’area usa lo zoom per maggiore precisione, dopo aver selezionato il primo punto dell’area lo spostamento nella mappa engono disabilitati.'}
+                        : 'Scegli se tracciare un punto o un’area sulla mappa, oppure torna a riposizionarti. Per disegnare un’area usa lo zoom per maggiore precisione; dopo aver selezionato il primo punto dell’area lo spostamento della mappa viene disabilitato.'}
                 </p>
                 ${!hasGeometry ? `
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
@@ -3161,8 +3155,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${hasGeometry ? `<button type="button" class="gw-btn gw-btn-primary" id="gw-btn-start-fields">Aggiungi dettagli →</button>` : ''}
                 </div>
             `;
-
-            document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
 
             const drawPointBtn = document.getElementById('gw-draw-point');
             if (drawPointBtn) drawPointBtn.onclick = () => startMarkerDrawMode();
@@ -3202,7 +3194,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 3D. NUOVO ELEMENTO - STEP 4: COMPILAZIONE CAMPI IN SEQUENZA
+       // 3D. NUOVO ELEMENTO - STEP 4: COMPILAZIONE CAMPI IN SEQUENZA
         if (guidedState.step === 'new-fields') {
             const idx = guidedState.fieldIndex;
             const field = NEW_ITEM_FIELDS[idx];
@@ -3251,8 +3243,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 guidedState.formData[field.key] = fieldInputEl.value;
             };
 
-            document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
-
             document.getElementById('gw-btn-prev').onclick = () => {
                 saveCurrentValue();
                 if (idx > 0) {
@@ -3300,7 +3290,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 3E. NUOVO ELEMENTO - STEP 5: RIEPILOGO E INVIO FINALE
+       // 3E. NUOVO ELEMENTO - STEP 5: RIEPILOGO E INVIO FINALE
         if (guidedState.step === 'new-submit') {
             const d = guidedState.formData;
             card.innerHTML = `
@@ -3329,7 +3319,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
 
-            document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
             document.getElementById('gw-btn-prev').onclick = () => {
                 guidedState.fieldIndex = NEW_ITEM_FIELDS.length - 1;
                 guidedState.step = 'new-fields';
@@ -3397,7 +3386,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 4A. INTEGRA ELEMENTO MAPPATO - SELEZIONE AD ALBERO PER TEMATICA
+      // 4A. INTEGRA ELEMENTO MAPPATO - SELEZIONE AD ALBERO PER TEMATICA
         if (guidedState.step === 'int-select') {
             const cats = Object.keys(atlasCategories || {});
             let treeHtml = '';
@@ -3447,7 +3436,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
 
-            document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
             document.getElementById('gw-btn-back').onclick = () => {
                 guidedState.step = 'choice';
                 renderGuidedWizard();
@@ -3481,8 +3469,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             return;
         }
-
-        // 4B. INTEGRA ELEMENTO MAPPATO - FORM CON TUTTI I CAMPI INTEGRABILI INSIEME
+// 4B. INTEGRA ELEMENTO MAPPATO - FORM CON TUTTI I CAMPI INTEGRABILI INSIEME
         if (guidedState.step === 'int-form' && guidedState.selectedTarget) {
             const { props, tavoloName, layer } = guidedState.selectedTarget;
             const elementoId = props.ID || (layer && layer.feature && layer.feature.id) || '';
@@ -3517,7 +3504,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="gw-step-badge">Integra elemento mappato · 2. Scheda di dettaglio </span>
                         <h3 class="gw-title">✏️ ${escapeHtmlText(nomeElemento)}</h3>
                     </div>
-                    <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
                 <p class="gw-desc" style="margin-bottom:8px;">
                     Compila una o più sezioni che vuoi integrare, inserisci la tua email e invia la segnalazione.
@@ -3534,9 +3520,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button type="button" class="gw-btn gw-btn-success" id="gw-btn-send-int">Invia integrazione</button>
                 </div>
             `;
-
-            document.getElementById('gw-exit-top').onclick = () => exitGuidedWizardToMap(true);
-            document.getElementById('gw-btn-back').onclick = () => {
+            
+          document.getElementById('gw-btn-back').onclick = () => {
                 guidedState.step = 'int-select';
                 renderGuidedWizard();
             };
