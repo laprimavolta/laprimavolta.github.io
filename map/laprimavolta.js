@@ -3086,6 +3086,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 guidedState.step = 'new-confirm-place';
                 renderGuidedWizard();
             };
+            return;
+        }
         // 3B. NUOVO ELEMENTO - STEP 2: CONFERMA POSIZIONE
         if (guidedState.step === 'new-confirm-place') {
             card.innerHTML = `
