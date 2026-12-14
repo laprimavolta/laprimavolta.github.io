@@ -150,25 +150,25 @@ customStyleTag.innerHTML = `
     border-color: #dc2626 !important;
     outline: none;
 }
-/* Evidenzia solo i pulsanti in alto a sinistra durante nav-step-1 (senza spostarli e non cliccabili) */
-    body.wizard-nav-step1-buttons #map .leaflet-control-container {
-        z-index: 4600 !important;
-    }
+body.wizard-nav-step1-buttons #map {
+    z-index: 4550 !important;
+}
 
-    body.wizard-nav-step1-buttons #map .leaflet-top.leaflet-left {
-        z-index: 4601 !important;
-        opacity: 1 !important;
-        pointer-events: none !important;
-        user-select: none !important;
-    }
+body.wizard-nav-step1-buttons #map .leaflet-control-container,
+body.wizard-nav-step1-buttons #map .leaflet-top.leaflet-left {
+    z-index: 4601 !important;
+    opacity: 1 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+}
 
-    /* Evidenzia solo il pannello di controllo durante nav-step-2 (senza spostarlo e non cliccabile) */
-    body.wizard-nav-step2-panel #custom-bottom-panel {
-        z-index: 4600 !important;
-        opacity: 1 !important;
-        pointer-events: none !important;
-        user-select: none !important;
-    }
+/* Evidenzia solo il pannello di controllo durante nav-step-2 (senza spostarlo e non cliccabile) */
+body.wizard-nav-step2-panel #custom-bottom-panel {
+    z-index: 4600 !important;
+    opacity: 1 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+}
     /* 1. Descrizione introduttiva ("Scegli come vuoi usare la mappa...") */
     .gw-desc {
         font-size: 14px !important;
