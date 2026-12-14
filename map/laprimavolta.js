@@ -3072,7 +3072,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                     <button type="button" class="gw-close-x" id="gw-exit-top" title="Esci">✕</button>
                 </div>
-                <p class="gw-desc" style="margin-bottom:8px;">
+                <p class="gw-desc" style="margin-bottom:15px;">
                     Conferma se l’inquadratura sulla mappa corrisponde al luogo in cui vuoi inserire il nuovo elemento, oppure riposizionati.
                 </p>
                 <div class="gw-btn-row" style="margin-top:8px;">
