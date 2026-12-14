@@ -150,19 +150,15 @@ customStyleTag.innerHTML = `
     border-color: #dc2626 !important;
     outline: none;
 }
-body.wizard-nav-step1-buttons #map {
-    z-index: 4550 !important;
-}
-
-body.wizard-nav-step1-buttons #map .leaflet-control-container,
-body.wizard-nav-step1-buttons #map .leaflet-top.leaflet-left {
+/* In nav-step-1: il popup (4500) resta visibile, salgono solo i 4 pulsanti in alto a sinistra */
+body.wizard-nav-step1-buttons .leaflet-top.leaflet-left {
     z-index: 4601 !important;
     opacity: 1 !important;
     pointer-events: none !important;
     user-select: none !important;
 }
 
-/* Evidenzia solo il pannello di controllo durante nav-step-2 (senza spostarlo e non cliccabile) */
+/* In nav-step-2: il popup (4500) resta visibile, sale solo il pannello di controllo */
 body.wizard-nav-step2-panel #custom-bottom-panel {
     z-index: 4600 !important;
     opacity: 1 !important;
