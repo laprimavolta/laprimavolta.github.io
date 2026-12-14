@@ -731,10 +731,10 @@ customStyleTag.innerHTML = `
             overflow-y: auto;
             overscroll-behavior: none;
         }
-   body.wizard-new-item-active #feature-detail-panel {
-        z-index: 4600 !important;
+        body.wizard-new-item-active #feature-detail-panel {
+            z-index: 4600 !important;
+        }
     }
-}
 
     #custom-bottom-panel:not(.open) .desktop-main-container { display: none !important; }
 
@@ -894,7 +894,7 @@ customStyleTag.innerHTML = `
         padding: 0;
         pointer-events: none;
     }
-@media (min-width: 768px) {
+    @media (min-width: 768px) {
         #guided-wizard-overlay.floating-mode {
             top: auto;
             bottom: auto;
@@ -924,10 +924,10 @@ customStyleTag.innerHTML = `
         opacity: 0.45 !important;
         user-select: none !important;
     }
-body.wizard-new-item-active #feature-detail-panel {
-    pointer-events: auto !important;
-    opacity: 1 !important;
-}
+    body.wizard-new-item-active #feature-detail-panel {
+        pointer-events: auto !important;
+        opacity: 1 !important;
+    }
     #guided-wizard-card {
         width: 100%;
         max-width: 420px;
@@ -1536,6 +1536,15 @@ function showFloatingNotice(msg, duration = 3200) {
     setTimeout(() => {
         if (toast.parentNode) toast.remove();
     }, duration);
+}
+
+function setGuidedNavMode(mode) {
+    document.body.classList.remove('wizard-nav-step1-buttons', 'wizard-nav-step2-panel');
+    if (mode === 'buttons') {
+        document.body.classList.add('wizard-nav-step1-buttons');
+    } else if (mode === 'panel') {
+        document.body.classList.add('wizard-nav-step2-panel');
+    }
 }
 
 const initialBounds = [
@@ -2277,7 +2286,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .openPopup();
     }
 
-  function normalizeWithoutPostalCode(displayName) {
+    function normalizeWithoutPostalCode(displayName) {
         return String(displayName || '')
             .toLowerCase()
             .replace(/\b\d{5}\b/g, '')
@@ -2374,7 +2383,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ">
                 <b style="font-size:12px; color:#2c3e50;">🗂️ Pannello di controllo</b>
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-size:12px; font-weight:bold; color:#3498db; padding:0 4px;">${arrowSymbol}</span>
+                    <span style="font-size:${checkMobile ? '12px' : '14px'}; font-weight:bold; color:#3498db; padding:0 4px;">${arrowSymbol}</span>
                 </div>
             </div>
         `;
@@ -2384,9 +2393,9 @@ document.addEventListener('DOMContentLoaded', () => {
             currentActiveTab = tavoloKeys[0];
         }
 
-        html += `<div class="mobile-content-container" style="display: flex; flex-direction: column; gap: 6px; flex-grow: 1; overflow: hidden; height: 210px;">`;
-
         if (checkMobile) {
+            html += `<div class="mobile-content-container" style="display: flex; flex-direction: column; gap: 6px; flex-grow: 1; overflow: hidden; height: 210px;">`;
+
             html += `
                 <div style="display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e1e1e1; padding-bottom: 5px; margin-bottom: 2px; flex-shrink: 0; width: 100%; box-sizing: border-box;">
 
@@ -2445,33 +2454,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 html += `</div>`;
             }
 
-            html += `</div></div>`;
+            html += `</div></div></div>`;
 
         } else {
-            html = `
-                <div class="panel-main-header" onclick="
-                    const panel = document.getElementById('custom-bottom-panel');
-                    const willBeOpen = !panel.classList.contains('open');
-                    panel.classList.toggle('open');
-                    renderPanelContent();
-                    if(window.innerWidth >= 768) {
-                        setTimeout(() => {
-                            map.invalidateSize({animate: true});
-                            if (willBeOpen) {
-                                map.panBy([-350, 0], {animate: true});
-                            } else {
-                                map.panBy([350, 0], {animate: true});
-                            }
-                        }, 50);
-                    }
-                ">
-                    <b style="font-size:12px; color:#2c3e50;">🗂️ Pannello di controllo</b>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span style="font-size:14px; font-weight:bold; color:#3498db; padding:0 4px;">${arrowSymbol}</span>
-                    </div>
-                </div>
-                <div class="desktop-main-container">
-            `;
+            html += `<div class="desktop-main-container">`;
 
             html += `
                 <div style="display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #e1e1e1; padding-bottom: 6px; flex-shrink: 0; width: 100%; box-sizing: border-box;">
@@ -2548,10 +2534,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             html += `</div></div></div>`;
-        }
-
-        if (checkMobile) {
-            html += `</div>`;
         }
 
         bottomPanel.innerHTML = html;
@@ -2902,15 +2884,16 @@ document.addEventListener('DOMContentLoaded', () => {
     L.DomEvent.disableScrollPropagation(wizardOverlay);
 
     wizardOverlay.addEventListener('pointerdown', () => {
-    const detailPanel = document.getElementById('feature-detail-panel');
-    if (detailPanel && detailPanel.style.display !== 'none') {
-        detailPanel.style.display = 'none';
-    }
-    if (selectedLayer) {
-        resetFeatureStyle({ target: selectedLayer });
-        selectedLayer = null;
-    }
-});
+        const detailPanel = document.getElementById('feature-detail-panel');
+        if (detailPanel && detailPanel.style.display !== 'none') {
+            detailPanel.style.display = 'none';
+        }
+        if (selectedLayer) {
+            resetFeatureStyle({ target: selectedLayer });
+            selectedLayer = null;
+        }
+    });
+
     const NEW_ITEM_STEPS = [
         'new-locate',
         'new-confirm-place',
@@ -2943,6 +2926,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function exitGuidedWizardToMap(resetView = true) {
+        setGuidedNavMode(null);
         stopActiveDrawModes(true);
         wizardOverlay.style.display = 'none';
         syncNewItemUiLock();
@@ -3021,7 +3005,7 @@ document.addEventListener('DOMContentLoaded', () => {
             wizardOverlay.classList.remove('floating-mode');
         }
 
-     // 1. BENVENUTO
+        // 1. BENVENUTO
         if (guidedState.step === 'welcome') {
             card.innerHTML = `
                 <div class="gw-header" style="justify-content: center;">
@@ -3042,7 +3026,8 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             return;
         }
-      // 2. COSA PUOI FARE
+
+        // 2. COSA PUOI FARE
         if (guidedState.step === 'choice') {
             card.innerHTML = `
                 <div class="gw-header">
@@ -3073,9 +3058,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 guidedState.step = 'welcome';
                 renderGuidedWizard();
             };
-           document.getElementById('gw-opt-nav').onclick = () => {
-           guidedState.step = 'nav-step-1';
-           renderGuidedWizard();
+            document.getElementById('gw-opt-nav').onclick = () => {
+                guidedState.step = 'nav-step-1';
+                renderGuidedWizard();
             };
             document.getElementById('gw-opt-new').onclick = () => {
                 stopActiveDrawModes(true);
@@ -3089,14 +3074,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderGuidedWizard();
             };
             return;
-        }
-function setGuidedNavMode(mode) {
-            document.body.classList.remove('wizard-nav-step1-buttons', 'wizard-nav-step2-panel');
-            if (mode === 'buttons') {
-                document.body.classList.add('wizard-nav-step1-buttons');
-            } else if (mode === 'panel') {
-                document.body.classList.add('wizard-nav-step2-panel');
-            }
         }
 
         function setGuidedControlPanelState(shouldOpen) {
@@ -3222,6 +3199,7 @@ function setGuidedNavMode(mode) {
             };
             return;
         }
+
         // 3A. NUOVO ELEMENTO - STEP 1: SCEGLI LUOGO (CERCA INDIRIZZO CON SUGGERIMENTI O NAVIGA MAPPA)
         if (guidedState.step === 'new-locate') {
             const suggestionsHtml = (guidedState.addressSuggestions && guidedState.addressSuggestions.length > 0)
@@ -3323,7 +3301,8 @@ function setGuidedNavMode(mode) {
             };
             return;
         }
-       // 3B. NUOVO ELEMENTO - STEP 2: CONFERMA POSIZIONE
+
+        // 3B. NUOVO ELEMENTO - STEP 2: CONFERMA POSIZIONE
         if (guidedState.step === 'new-confirm-place') {
             card.innerHTML = `
                 <div class="gw-header">
@@ -3355,6 +3334,7 @@ function setGuidedNavMode(mode) {
             };
             return;
         }
+
         // 3C. NUOVO ELEMENTO - STEP 3: DISEGNA / MODIFICA / ELIMINA PUNTO O AREA
         if (guidedState.step === 'new-draw') {
             const hasGeometry = drawnItems.getLayers().length > 0;
@@ -3376,10 +3356,10 @@ function setGuidedNavMode(mode) {
                         <button type="button" class="gw-btn gw-btn-primary" id="gw-draw-poly">⬟ Area</button>
                     </div>
                 ` : `
-                   <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;" class="gw-draw-actions">
-    <button type="button" class="gw-btn" id="gw-draw-edit" style="padding-left:0px !important; padding-right:0px !important;">🛠️ Modifica area/punto</button>
-    <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del" style="padding-left:1px !important; padding-right:1px !important;">🗑️ Elimina elemento</button>
-</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;" class="gw-draw-actions">
+                        <button type="button" class="gw-btn" id="gw-draw-edit" style="padding-left:0px !important; padding-right:0px !important;">🛠️ Modifica area/punto</button>
+                        <button type="button" class="gw-btn gw-btn-danger-outline" id="gw-draw-del" style="padding-left:1px !important; padding-right:1px !important;">🗑️ Elimina elemento</button>
+                    </div>
                 `}
                 <div class="gw-btn-row" style="margin-top:15px;">
                     <button type="button" class="gw-btn" id="gw-btn-back">← Riposiziona</button>
@@ -3433,7 +3413,7 @@ function setGuidedNavMode(mode) {
             return;
         }
 
-      // 3D. NUOVO ELEMENTO - STEP 4: COMPILAZIONE CAMPI IN SEQUENZA
+        // 3D. NUOVO ELEMENTO - STEP 4: COMPILAZIONE CAMPI IN SEQUENZA
         if (guidedState.step === 'new-fields') {
             const idx = guidedState.fieldIndex;
             const field = NEW_ITEM_FIELDS[idx];
@@ -3541,7 +3521,7 @@ function setGuidedNavMode(mode) {
             return;
         }
 
-       // 3E. NUOVO ELEMENTO - STEP 5: RIEPILOGO E INVIO FINALE
+        // 3E. NUOVO ELEMENTO - STEP 5: RIEPILOGO E INVIO FINALE
         if (guidedState.step === 'new-submit') {
             const d = guidedState.formData;
             card.innerHTML = `
@@ -3689,7 +3669,7 @@ function setGuidedNavMode(mode) {
             return;
         }
 
-      // 4A. INTEGRA ELEMENTO MAPPATO - SELEZIONE AD ALBERO PER TEMATICA
+        // 4A. INTEGRA ELEMENTO MAPPATO - SELEZIONE AD ALBERO PER TEMATICA
         if (guidedState.step === 'int-select') {
             const cats = Object.keys(atlasCategories || {});
             let treeHtml = '';
@@ -3772,7 +3752,8 @@ function setGuidedNavMode(mode) {
             });
             return;
         }
-// 4B. INTEGRA ELEMENTO MAPPATO - FORM CON TUTTI I CAMPI INTEGRABILI INSIEME
+
+        // 4B. INTEGRA ELEMENTO MAPPATO - FORM CON TUTTI I CAMPI INTEGRABILI INSIEME
         if (guidedState.step === 'int-form' && guidedState.selectedTarget) {
             const { props, tavoloName, layer } = guidedState.selectedTarget;
             const elementoId = props.ID || (layer && layer.feature && layer.feature.id) || '';
@@ -3836,8 +3817,8 @@ function setGuidedNavMode(mode) {
             if (intEmailEl) {
                 intEmailEl.addEventListener('input', clearIntFeedback);
             }
-            
-          document.getElementById('gw-btn-back').onclick = () => {
+
+            document.getElementById('gw-btn-back').onclick = () => {
                 guidedState.step = 'int-select';
                 renderGuidedWizard();
             };
@@ -3893,7 +3874,7 @@ function setGuidedNavMode(mode) {
                     });
                 });
 
-            Promise.all(requests).then(() => {
+                Promise.all(requests).then(() => {
                     guidedState.selectedTarget = null;
                     guidedState.expandedCat = null;
 
