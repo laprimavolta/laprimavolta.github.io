@@ -150,8 +150,52 @@ customStyleTag.innerHTML = `
     border-color: #dc2626 !important;
     outline: none;
 }
+
+/* Contenitore autonomo dei 4 pulsanti rapidi in alto a sinistra (staccato da Leaflet/#map) */
+#top-left-quick-controls {
+    position: fixed;
+    top: 5px;
+    left: 5px;
+    z-index: 2060;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+}
+
+#top-left-quick-controls .top-left-action-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0px;
+    background: transparent;
+    border: none;
+}
+
+#top-left-quick-controls .quick-map-btn {
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    background-color: white;
+    color: #333;
+    text-decoration: none;
+    border: 1px solid #b0b0b0;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+}
+
 /* In nav-step-1: il popup (4500) resta visibile, salgono solo i 4 pulsanti in alto a sinistra */
-body.wizard-nav-step1-buttons .leaflet-top.leaflet-left {
+body.wizard-nav-step1-buttons #top-left-quick-controls {
     z-index: 4601 !important;
     opacity: 1 !important;
     pointer-events: none !important;
@@ -433,11 +477,10 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
     }
 
     @media (max-width: 768px) {
-        .leaflet-top.leaflet-left {
-            position: fixed !important;
-            width: 110px !important;
+        #top-left-quick-controls {
             top: 6px !important;
             left: 6px !important;
+            width: 110px !important;
             z-index: 2060 !important;
             display: flex !important;
             visibility: visible !important;
@@ -549,12 +592,6 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
     .leaflet-interactive {
         transition: none !important;
     }
-    .leaflet-top.leaflet-left .leaflet-control {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        margin: 0 0 0 0px !important;
-    }
 
     /* ==================== STILE MOBILE ==================== */
     #custom-bottom-panel {
@@ -597,8 +634,9 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
 
     /* ==================== DESKTOP STYLES ==================== */
     @media (min-width: 768px) {
-        .leaflet-top.leaflet-left {
-            left: 5px !important;
+        #top-left-quick-controls {
+            top: 5px;
+            left: 5px;
         }
     }
     @media (min-width: 768px) {
@@ -715,6 +753,11 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
     }
 
     @media (max-width: 767px) {
+        #top-left-quick-controls {
+            top: 6px !important;
+            left: 6px !important;
+            width: 110px !important;
+        }
         #feature-detail-panel {
             position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
             width: 100%; max-width: 1000px; height: 225px !important;
@@ -912,8 +955,7 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
     }
 
     /* Blocca pulsanti e barre esterne durante il flusso "Mappa nuovo elemento" */
-    body.wizard-new-item-active .leaflet-top.leaflet-left,
-    body.wizard-new-item-active .top-left-controls-wrapper,
+    body.wizard-new-item-active #top-left-quick-controls,
     body.wizard-new-item-active #search-box-container,
     body.wizard-new-item-active #custom-bottom-panel {
         pointer-events: none !important;
@@ -2692,83 +2734,91 @@ document.addEventListener('DOMContentLoaded', () => {
         showFloatingNotice("Impossibile determinare la posizione: " + e.message);
     });
 
-    // --- PULSANTI IN ALTO A SINISTRA ---
-    const btnControl = L.control({ position: 'topleft' });
-    btnControl.onAdd = function(map) {
-        const wrapper = L.DomUtil.create('div', 'top-left-controls-wrapper');
-        wrapper.style.marginTop = '0px';
-        wrapper.style.marginRight = '0px';
+    // --- PULSANTI IN ALTO A SINISTRA (STACCATI DA LEAFLET E AGGANCIATI AL BODY) ---
+    const quickControlsWrapper = document.createElement('div');
+    quickControlsWrapper.id = 'top-left-quick-controls';
+    quickControlsWrapper.className = 'top-left-controls-wrapper';
 
-        L.DomEvent.disableClickPropagation(wrapper);
-        L.DomEvent.on(wrapper, 'mousewheel', L.DomEvent.stopPropagation);
-        L.DomEvent.on(wrapper, 'touchstart', L.DomEvent.stopPropagation);
-        L.DomEvent.on(wrapper, 'pointerdown', L.DomEvent.stopPropagation);
-
-        // Pulsante PARTECIPA al di sopra dei tre pulsanti in alto a sinistra
-        const partecipaBtn = L.DomUtil.create('a', 'partecipa-top-btn', wrapper);
-        partecipaBtn.innerHTML = 'CLICCA QUI PER MAPPARE';
-        partecipaBtn.title = "Apri guida interattiva";
-        partecipaBtn.href = '#';
-        L.DomEvent.on(partecipaBtn, 'click', e => {
-            L.DomEvent.stopPropagation(e);
-            L.DomEvent.preventDefault(e);
-            if (typeof window.openGuidedWizard === 'function') {
-                window.openGuidedWizard('welcome');
-            }
+    ['mousewheel', 'wheel', 'touchstart', 'pointerdown', 'mousedown', 'click'].forEach(evName => {
+        quickControlsWrapper.addEventListener(evName, (e) => {
+            e.stopPropagation();
         });
+    });
 
-        const actionRow = L.DomUtil.create('div', 'top-left-action-row', wrapper);
-        actionRow.style.display = 'flex';
-        actionRow.style.flexDirection = 'row';
-        actionRow.style.background = 'transparent';
-        actionRow.style.border = 'none';
+    const partecipaBtn = document.createElement('a');
+    partecipaBtn.className = 'partecipa-top-btn';
+    partecipaBtn.innerHTML = 'CLICCA QUI PER MAPPARE';
+    partecipaBtn.title = "Apri guida interattiva";
+    partecipaBtn.href = '#';
+    partecipaBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        if (typeof window.openGuidedWizard === 'function') {
+            window.openGuidedWizard('welcome');
+        }
+    });
+    quickControlsWrapper.appendChild(partecipaBtn);
 
-        const createBtn = (html, title, onClick, className) => {
-            const btn = L.DomUtil.create('a', className || '', actionRow);
-            btn.innerHTML = html;
-            btn.title = title;
-            btn.href = '#';
-            btn.style.width = '36px';
-            btn.style.height = '36px';
-            btn.style.lineHeight = '36px';
-            btn.style.textAlign = 'center';
-            btn.style.display = 'flex';
-            btn.style.alignItems = 'center';
-            btn.style.justifyContent = 'center';
-            btn.style.fontSize = '18px';
-            btn.style.backgroundColor = 'white';
-            btn.style.color = '#333';
-            btn.style.textDecoration = 'none';
-            btn.style.border = '1px solid #b0b0b0';
-            btn.style.borderRadius = '4px';
-            btn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.15)';
+    const actionRow = document.createElement('div');
+    actionRow.className = 'top-left-action-row';
+    actionRow.style.display = 'flex';
+    actionRow.style.flexDirection = 'row';
+    actionRow.style.background = 'transparent';
+    actionRow.style.border = 'none';
 
-            L.DomEvent.on(btn, 'click', e => { L.DomEvent.stopPropagation(e); L.DomEvent.preventDefault(e); onClick(); });
-            return btn;
-        };
+    const createQuickBtn = (html, title, onClick, className) => {
+        const btn = document.createElement('a');
+        btn.className = `quick-map-btn ${className || ''}`.trim();
+        btn.innerHTML = html;
+        btn.title = title;
+        btn.href = '#';
+        btn.style.width = '36px';
+        btn.style.height = '36px';
+        btn.style.lineHeight = '36px';
+        btn.style.textAlign = 'center';
+        btn.style.display = 'flex';
+        btn.style.alignItems = 'center';
+        btn.style.justifyContent = 'center';
+        btn.style.fontSize = '18px';
+        btn.style.backgroundColor = 'white';
+        btn.style.color = '#333';
+        btn.style.textDecoration = 'none';
+        btn.style.border = '1px solid #b0b0b0';
+        btn.style.borderRadius = '4px';
+        btn.style.boxShadow = '0 1px 3px rgba(0,0,0,0.15)';
 
-        // Pulsante Home 🌍
-        createBtn('🌍', "Torna alla vista iniziale", () => {
-            resetMapToInitialView(true);
-        }, 'btn-tutorial-home');
-
-        // Pulsante Posizione 📍
-        createBtn('📍', "Posizione", () => { map.locate(); }, 'btn-tutorial-locate');
-
-        // Pulsante Cerca 🔍
-        createBtn('🔍', "Cerca indirizzo a Salerno", () => {
-            const box = document.getElementById('search-box-container');
-            if (box.style.display === 'flex') {
-                box.style.display = 'none';
-            } else {
-                box.style.display = 'flex';
-                document.getElementById('search-input').focus();
-            }
-        }, 'btn-tutorial-search');
-
-        return wrapper;
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            onClick();
+        });
+        actionRow.appendChild(btn);
+        return btn;
     };
-    btnControl.addTo(map);
+
+    // Pulsante Home 🌍
+    createQuickBtn('🌍', "Torna alla vista iniziale", () => {
+        resetMapToInitialView(true);
+    }, 'btn-tutorial-home');
+
+    // Pulsante Posizione 📍
+    createQuickBtn('📍', "Posizione", () => {
+        if (map) map.locate();
+    }, 'btn-tutorial-locate');
+
+    // Pulsante Cerca 🔍
+    createQuickBtn('🔍', "Cerca indirizzo a Salerno", () => {
+        const box = document.getElementById('search-box-container');
+        if (box.style.display === 'flex') {
+            box.style.display = 'none';
+        } else {
+            box.style.display = 'flex';
+            document.getElementById('search-input').focus();
+        }
+    }, 'btn-tutorial-search');
+
+    quickControlsWrapper.appendChild(actionRow);
+    document.body.appendChild(quickControlsWrapper);
 
     L.DomEvent.disableClickPropagation(bottomPanel);
     L.DomEvent.disableScrollPropagation(bottomPanel);
