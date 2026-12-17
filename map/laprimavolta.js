@@ -597,6 +597,42 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
     #custom-bottom-panel:not(.open) .mobile-content-container {
         display: none !important;
     }
+    @media (max-width: 767px) {
+        /* Titolo e freccia del pannello */
+        #custom-bottom-panel .panel-main-header b {
+            font-size: 12px !important;
+        }
+        #custom-bottom-panel .panel-main-header span {
+            font-size: 12px !important;
+        }
+
+        /* Sottotitoli: Base Map, Altro, Tematiche, Elementi mappati */
+        #custom-bottom-panel .sub-section-title {
+            font-size: 11px !important;
+        }
+
+        /* Etichette Base Map (Classica / Sat) e livelli Altro */
+        #custom-bottom-panel .mobile-content-container label {
+            font-size: 11px !important;
+        }
+
+        /* Pulsanti delle tematiche a sinistra */
+        #custom-bottom-panel .sidebar-tab-btn {
+            font-size: 10px !important;
+            padding: 3px 4px !important;
+        }
+
+        /* Nome degli elementi mappati a destra */
+        #custom-bottom-panel .mobile-content-container span[style*="text-overflow:ellipsis"] {
+            font-size: 11px !important;
+        }
+
+        /* Pulsante lente 🔍 */
+        #custom-bottom-panel .vola-btn {
+            font-size: 10px !important;
+            padding: 2px 5px !important;
+        }
+    }
 
     .comune-label {
         background: #ffffff;
@@ -616,7 +652,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
     }
 
     /* ==================== DESKTOP STYLES ==================== */
-    @media (min-width: 768px) {
+        @media (min-width: 768px) {
         #custom-bottom-panel {
             position: fixed;
             top: 94px;
@@ -683,6 +719,11 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
             font-size: 14px !important;
             padding: 0 !important;
         }
+
+        #custom-bottom-panel .panel-header-arrow {
+            font-size: 14px;
+        }
+
         #custom-bottom-panel:not(.open) .panel-main-header div {
             display: flex !important;
         }
@@ -2611,7 +2652,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.renderPanelContent = function() {
+  window.renderPanelContent = function() {
         const isOpen = bottomPanel.classList.contains('open');
         const checkMobile = window.innerWidth < 768;
 
@@ -2639,9 +2680,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     }, 50);
                 }
             ">
-                <b style="font-size:12px; color:#2c3e50;">🗂️ Pannello di controllo</b>
+                <b class="panel-header-title" style="color:#2c3e50;">🗂️ Pannello di controllo</b>
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-size:${checkMobile ? '12px' : '14px'}; font-weight:bold; color:#3498db; padding:0 4px;">${arrowSymbol}</span>
+                    <span class="panel-header-arrow" style="font-weight:bold; color:#3498db; padding:0 4px;">${arrowSymbol}</span>
                 </div>
             </div>
         `;
@@ -2658,11 +2699,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div style="display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e1e1e1; padding-bottom: 5px; margin-bottom: 2px; flex-shrink: 0; width: 100%; box-sizing: border-box;">
 
                     <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap;">
-                        <span class="sub-section-title" style="margin:0; font-size:11px;">Base Map:</span>
-                        <label style="display:inline-flex; align-items:center; gap:2px; cursor:pointer; font-size:11px;">
+                        <span class="sub-section-title" style="margin:0;">Base Map:</span>
+                        <label class="mobile-option-label" style="display:inline-flex; align-items:center; gap:2px; cursor:pointer;">
                             <input type="radio" name="baseMapChoice" value="Classica" ${map.hasLayer(layer_OpenStreetMap_4) ? 'checked' : ''}> Classica
                         </label>
-                        <label style="display:inline-flex; align-items:center; gap:2px; cursor:pointer; font-size:11px;">
+                        <label class="mobile-option-label" style="display:inline-flex; align-items:center; gap:2px; cursor:pointer;">
                             <input type="radio" name="baseMapChoice" value="Satellite" ${map.hasLayer(layer_GoogleSatellite_3) ? 'checked' : ''}> Sat
                         </label>
                     </div>
@@ -2670,27 +2711,27 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div style="width: 1px; height: 14px; background: #dcdde1; flex-shrink: 0;"></div>
 
                     <div style="display: flex; align-items: center; gap: 6px; flex-grow: 1; min-width: 0;">
-                        <span class="sub-section-title" style="margin:0; flex-shrink:0; font-size:11px;">Altro:</span>
+                        <span class="sub-section-title" style="margin:0; flex-shrink:0;">Altro:</span>
                         <div style="display: flex; align-items: center; gap: 8px; overflow-x: auto; white-space: nowrap; flex-grow: 1; min-width: 0; padding-bottom: 2px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: none;">
             `;
 
             contextLayers.forEach((ctx, idx) => {
                 const isChecked = map.hasLayer(ctx.layer);
-                html += `<label style="display:inline-flex; align-items:center; gap:3px; cursor:pointer; font-size:11px; flex-shrink:0;"><input type="checkbox" class="custom-context-chk" data-index="${idx}" ${isChecked ? 'checked' : ''}> ${ctx.name}</label>`;
+                html += `<label class="mobile-option-label" style="display:inline-flex; align-items:center; gap:3px; cursor:pointer; flex-shrink:0;"><input type="checkbox" class="custom-context-chk" data-index="${idx}" ${isChecked ? 'checked' : ''}> ${ctx.name}</label>`;
             });
             html += `</div></div></div>`;
 
             html += `
                 <div style="display: flex; gap: 6px; flex-grow: 1; min-height: 0; height: 0; overflow: hidden;">
                     <div style="display: flex; flex-direction: column; gap: 3px; width: 110px; flex-shrink: 0; overflow-y: auto; border-right: 1px solid #e1e1e1; padding-right: 4px; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch;">
-                        <div class="sub-section-title" style="font-size:11px; margin-bottom:2px;">Tematiche</div>
+                        <div class="sub-section-title" style="margin-bottom:2px;">Tematiche</div>
             `;
 
             tavoloKeys.forEach(tavolo => {
                 const catColor = getTavoloColor(tavolo);
                 const isActive = (tavolo === currentActiveTab);
                 const activeStyle = isActive ? `background:${catColor}; color:${['#f1c40f'].includes(catColor) ? '#333' : 'white'}; border-color:${catColor};` : 'background:#f1f2f6; color:#57606f;';
-                html += `<button class="sidebar-tab-btn" data-tavolo-name="${tavolo}" style="font-size:10px; padding:3px 4px; border-radius:4px; border:1px solid #dcdde1; text-align:left; cursor:pointer; font-weight:bold; ${activeStyle}">${tavolo.toUpperCase()}</button>`;
+                html += `<button class="sidebar-tab-btn" data-tavolo-name="${tavolo}" style="padding:3px 4px; border-radius:4px; border:1px solid #dcdde1; text-align:left; cursor:pointer; font-weight:bold; ${activeStyle}">${tavolo.toUpperCase()}</button>`;
             });
 
             html += `</div><div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0; height: 100%; overflow: hidden;">`;
@@ -2698,14 +2739,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentActiveTab && atlasCategories[currentActiveTab]) {
                 const items = atlasCategories[currentActiveTab];
                 html += `
-                    <div class="sub-section-title" style="font-size:11px; margin-bottom:4px; flex-shrink:0;">Elementi mappati: ${items.length}</div>
+                    <div class="sub-section-title" style="margin-bottom:4px; flex-shrink:0;">Elementi mappati: ${items.length}</div>
                     <div style="flex-grow: 1; min-height: 0; height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 2px; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch;">
                 `;
                 items.forEach((item, globalIdx) => {
                     html += `
                         <div style="display:flex; justify-content:space-between; align-items:center; padding:2px 4px; background:#f8f9fa; border:1px solid #e9ecef; border-radius:4px; flex-shrink:0;">
-                            <span style="font-size:11px; color:#333; flex-grow:1; margin-right:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.name}</span>
-                            <button class="vola-btn" data-tavolo="${currentActiveTab}" data-index="${globalIdx}" style="font-size:10px; padding:2px 5px; cursor:pointer; background:white; border:1px solid #333; border-radius:3px; flex-shrink:0;">🔍</button>
+                            <span class="mobile-item-name" style="color:#333; flex-grow:1; margin-right:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.name}</span>
+                            <button class="vola-btn" data-tavolo="${currentActiveTab}" data-index="${globalIdx}" style="padding:2px 5px; cursor:pointer; background:white; border:1px solid #333; border-radius:3px; flex-shrink:0;">🔍</button>
                         </div>
                     `;
                 });
@@ -2894,7 +2935,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     renderPanelContent();
-
+    
     function setVh() {
         const currentMapEl = document.getElementById('map');
         if (!currentMapEl || !map) return;
