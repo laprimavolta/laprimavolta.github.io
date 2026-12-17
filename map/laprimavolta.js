@@ -1019,7 +1019,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         margin: 0 0 12px 0;
         font-size: 13px;
         line-height: 1.45;
-        color: #334155;
+        color: #000000;
     }
 
     .gw-desc-justified {
