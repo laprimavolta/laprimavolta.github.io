@@ -2489,7 +2489,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap;">
                         <span class="sub-section-title" style="margin:0; font-size:11px;">Base Map:</span>
                         <label style="display:inline-flex; align-items:center; gap:2px; cursor:pointer; font-size:11px;">
-                            <input type="radio" name="baseMapChoice" value="osm" ${map.hasLayer(layer_OpenStreetMap_4) ? 'checked' : ''}> OSM
+                            <input type="radio" name="baseMapChoice" value="Classica" ${map.hasLayer(layer_OpenStreetMap_4) ? 'checked' : ''}> OSM
                         </label>
                         <label style="display:inline-flex; align-items:center; gap:2px; cursor:pointer; font-size:11px;">
                             <input type="radio" name="baseMapChoice" value="Satellite" ${map.hasLayer(layer_GoogleSatellite_3) ? 'checked' : ''}> Sat
@@ -2551,7 +2551,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
                         <span class="sub-section-title" style="margin:0;">Base Map:</span>
                         <label style="display:inline-flex; align-items:center; gap:3px; cursor:pointer;">
-                            <input type="radio" name="baseMapChoice" value="osm" ${map.hasLayer(layer_OpenStreetMap_4) ? 'checked' : ''}> OSM
+                            <input type="radio" name="baseMapChoice" value="Classica" ${map.hasLayer(layer_OpenStreetMap_4) ? 'checked' : ''}> OSM
                         </label>
                         <label style="display:inline-flex; align-items:center; gap:3px; cursor:pointer;">
                             <input type="radio" name="baseMapChoice" value="Satellite" ${map.hasLayer(layer_GoogleSatellite_3) ? 'checked' : ''}> Satellite
@@ -2703,7 +2703,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         bottomPanel.querySelectorAll('input[name="baseMapChoice"]').forEach(radio => {
             radio.onchange = (e) => {
-                if (e.target.value === 'osm') {
+                if (e.target.value === 'Classica') {
                     map.addLayer(layer_OpenStreetMap_4);
                     map.removeLayer(layer_GoogleSatellite_3);
                 } else {
