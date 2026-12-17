@@ -3626,7 +3626,7 @@ function setGuidedControlPanelState(shouldOpen) {
                             <b>BASE MAP:</b> Scegli lo sfondo della mappa tra vista Classica e vista da Satellite.
                         </div>
                         <div style="margin-top:6px;">
-                            <b>ALTRI LIVELLI:</b> Attiva livelli extra quali ad es. i confini del Comune di Salerno.
+                            <b>ALTRI LIVELLI:</b> Attiva livelli extra.
                         </div>
                         <div style="margin-top:6px;">
                             <b>TEMATICHE:</b> Seleziona una delle tematiche ed esplora gli elementi mappati.
@@ -3634,7 +3634,7 @@ function setGuidedControlPanelState(shouldOpen) {
                     </div>
                     <div style="margin-top:10px;">
                         <b>📋 Dettaglio elemento</b><br>
-                        In <b> ELEMENTI MAPPATI</b> clicca su 🔍 per spostare la mappa su quel punto e consultare tutte le informazioni raccolte a riguardo.
+                        In <b> ELEMENTI MAPPATI</b> clicca su 🔍 per spostare la mappa su quel punto e consultare le informazioni.
                     </div>
                 </div>
 
