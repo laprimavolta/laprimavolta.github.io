@@ -1017,7 +1017,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
 
     .gw-desc {
         margin: 0 0 12px 0;
-        font-size: 13px;
+        font-size: 14px !important;
         line-height: 1.45;
         color: #000000;
     }
