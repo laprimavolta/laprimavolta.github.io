@@ -3246,14 +3246,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </div>
 
-                <div style="display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.35; text-align:left; padding:2px 0;">
-                    <div style="padding:4px 6px;">
-                        <b>🗂️ Pannello di controllo</b><br>
-                       <b>BASE MAP:</b> Scegli lo sfondo della mappa tra vista Classica e vista da Satellite.<br>
-                       <b>Altro:</b> Livelli extra quali ad es. i confini del Comune di Salerno e dei comuni della Provincia.<br>
-                       <b>Tematiche:</b> Gli elementi mappati sono suddivisi per gruppi tematici; seleziona quello di tuo interesse ed esplora gli elementi mappati.<br>
+                <div style="padding:4px 6px;">
+                        <b>🗂️ Pannello di controllo</b>
+                        <div style="margin-top:4px;">
+                            <b>Sfondo:</b> Scegli lo sfondo della mappa tra vista Classica e vista da Satellite.
+                        </div>
+                        <div style="margin-top:6px;">
+                            <b>Altro:</b> Livelli extra quali ad es. i confini del Comune di Salerno e dei comuni della Provincia.
+                        </div>
+                        <div style="margin-top:6px;">
+                            <b>Tematiche:</b> Gli elementi mappati sono suddivisi per gruppi tematici; seleziona quello di tuo interesse ed esplora gli elementi mappati.
+                        </div>
                     </div>
-                    <div style="padding:4px 6px;">
                         <b>🔍 Dettaglio elemento</b><br>
                         Clicca sulla lente di ingrandimento a destra dell'elemento mappato di tuo interesse per spostare la mappa su quel punto e consultare tutte le informazioni raccolte a riguardo.
                     </div>
