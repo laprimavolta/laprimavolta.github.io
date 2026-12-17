@@ -961,9 +961,9 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
      @media (max-width: 767px) {
         #top-search-results {
             position: fixed !important;
-            top: 67px !important; /* 57px top + 36px altezza box + 4px spazio */
+            top: 60px !important; /* 57px top + 36px altezza box + 4px spazio */
             left: 118px !important;
-            right: 10px !important;
+            right: 5px !important;
             width: auto !important;
             max-width: none !important;
             max-height: 150px;
