@@ -758,11 +758,11 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         }
         body.wizard-step-choice #guided-wizard-overlay {
             align-items: flex-start;
-            padding-top: 84px;
+            padding-top: 120px;
         }
         body.wizard-step-nav2 #guided-wizard-overlay {
             align-items: flex-start;
-            padding-top: 28px;
+            padding-top: 50px;
         }
     }
 
