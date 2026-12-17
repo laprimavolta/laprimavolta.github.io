@@ -3153,8 +3153,8 @@ function setGuidedControlPanelState(shouldOpen) {
                 </p>
                 <div class="gw-btn-stack">
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-nav" style="color: #000000;">
-                        <span>🗺️ Naviga</span>
-                        <small style="color: #000000;">Esplora la mappa e gli elementi mappati suddivisi per tematiche tramite il pannello di controllo e il pannello di dettaglio.</small>
+                        <span>🗺️ Naviga la mappa</span>
+                        <small style="color: #000000;">Esplora gli elementi mappati suddivisi per tematiche tramite il pannello di controllo e il pannello di dettaglio.</small>
                     </button>
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-new" style="color: #000000;">
                         <span>🚩 Mappa nuovo elemento</span>
@@ -3204,30 +3204,30 @@ function setGuidedControlPanelState(shouldOpen) {
                     </div>
                 </div>
 
-                <div style="display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.3; text-align:left;">
+            <div style="display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.3; text-align:left;">
                     <div style="display:flex; align-items:center; gap:8px; padding:3px 4px;">
-                        <span style="display:inline-flex; align-items:center; justify-content:center; width:104px; height:38px; flex-shrink:0; background:#fff; color:#dc2626; border:2px solid #dc2626; border-radius:5px; font-size:10px; font-weight:700; text-align:center; line-height:1.1; padding:0 3px;">
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:104px; height:38px; flex-shrink:0; background:#fff; color:#dc2626; border:2px solid #dc2626; border-radius:5px; font-size:10px; font-weight:700; text-align:center; line-height:1.1; padding:0 3px; box-shadow:0 2px 5px rgba(220, 38, 38, 0.22), 0 1px 2px rgba(15, 23, 42, 0.14);">
                             CLICCA QUI PER MAPPARE
                         </span>
                         <span style="flex:1; min-width:0;">Apri il percorso guidato per mappare o integrare un elemento.</span>
                     </div>
 
 <div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
-    <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🌍</span>
+    <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px; box-shadow:0 2px 4px rgba(15, 23, 42, 0.18);">🌍</span>
     <div style="flex:1; min-width:0; line-height:1.35;">
         Riporta la mappa alla visuale iniziale sull'intero Comune di Salerno.
     </div>
 </div>
 
 <div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
-    <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">📍</span>
+    <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px; box-shadow:0 2px 4px rgba(15, 23, 42, 0.18);">📍</span>
     <div style="flex:1; min-width:0; line-height:1.35;">
         Sposta la mappa su dove ti trovi in questo momento (necessari GPS e permessi attivi nel browser).
     </div>
 </div>
 
 <div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
-    <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🔍</span>
+    <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px; box-shadow:0 2px 4px rgba(15, 23, 42, 0.18);">🔍</span>
     <div style="flex:1; min-width:0; line-height:1.35;">
         Cerca indirizzo o zona e sposta la mappa in un luogo specifico.
     </div>
