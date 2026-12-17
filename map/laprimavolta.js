@@ -3249,7 +3249,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div style="padding:4px 6px;">
                         <b>🗂️ Pannello di controllo</b>
                         <div style="margin-top:4px;">
-                            <b>Sfondo:</b> Scegli lo sfondo della mappa tra vista Classica e vista da Satellite.
+                            <b>BASE MAP:</b> Scegli lo sfondo della mappa tra vista Classica e vista da Satellite.
                         </div>
                         <div style="margin-top:6px;">
                             <b>Altro:</b> Livelli extra quali ad es. i confini del Comune di Salerno e dei comuni della Provincia.
