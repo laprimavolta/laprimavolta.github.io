@@ -3054,7 +3054,22 @@ document.addEventListener('DOMContentLoaded', () => {
             searchMarker = null;
         }
     }
+function setGuidedControlPanelState(shouldOpen) {
+    const panel = document.getElementById('custom-bottom-panel');
+    if (!panel) return;
 
+    if (shouldOpen) {
+        panel.classList.add('open');
+    } else {
+        panel.classList.remove('open');
+    }
+
+    if (typeof window.renderPanelContent === 'function') {
+        window.renderPanelContent();
+    } else if (typeof renderPanelContent === 'function') {
+        renderPanelContent();
+    }
+}
     function renderGuidedWizard() {
         const card = document.getElementById('guided-wizard-card');
         if (!card) return;
