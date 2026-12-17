@@ -2690,7 +2690,7 @@ document.addEventListener('DOMContentLoaded', () => {
             currentActiveTab = tavoloKeys[0];
         }
 
-        if (checkMobile) {
+        if(checkMobile) {
             html += `<div class="mobile-content-container" style="display: flex; flex-direction: column; gap: 6px; flex-grow: 1; overflow: hidden; height: 210px;">`;
 
             html += `
@@ -2721,7 +2721,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             html += `
                 <div style="display: flex; gap: 6px; flex-grow: 1; min-height: 0; height: 0; overflow: hidden;">
-                    <div style="display: flex; flex-direction: column; gap: 3px; width: 110px; flex-shrink: 0; overflow-y: auto; border-right: 1px solid #e1e1e1; padding-right: 4px; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch;">
+                    <div class="mobile-tematiche-col" style="display: flex; flex-direction: column; gap: 3px; width: 135px; flex-shrink: 0; overflow-y: auto; border-right: 1px solid #e1e1e1; padding-right: 4px; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch;">
                         <div class="sub-section-title" style="margin-bottom:2px;">Tematiche</div>
             `;
 
@@ -2835,13 +2835,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         bottomPanel.innerHTML = html;
 
-        const tabBtns = bottomPanel.querySelectorAll('.sidebar-tab-btn');
+         const tabBtns = bottomPanel.querySelectorAll('.sidebar-tab-btn');
         const tabContents = bottomPanel.querySelectorAll('.sidebar-tab-content');
         tabBtns.forEach(btn => {
             btn.onclick = () => {
                 if (checkMobile) {
+                    const tabsCol = bottomPanel.querySelector('.mobile-tematiche-col');
+                    const prevScrollTop = tabsCol ? tabsCol.scrollTop : 0;
+
                     currentActiveTab = btn.getAttribute('data-tavolo-name');
                     renderPanelContent();
+
+                    const updatedTabsCol = bottomPanel.querySelector('.mobile-tematiche-col');
+                    if (updatedTabsCol) {
+                        updatedTabsCol.scrollTop = prevScrollTop;
+                    }
                 } else {
                     tabBtns.forEach(b => { b.classList.remove('active'); b.style.background = '#f1f2f6'; b.style.color = '#57606f'; b.style.borderColor = '#dcdde1'; });
                     tabContents.forEach(c => c.classList.remove('active'));
