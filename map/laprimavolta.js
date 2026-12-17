@@ -925,14 +925,15 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         }
     }
 
-    @media (min-width: 768px) {
+       @media (min-width: 768px) {
         #top-search-results {
-            top: 0;
-            left: calc(100% + 8px);
+            position: fixed;
+            top: 2px !important;
+            left: 360px !important;
             right: auto;
             width: 340px;
-            max-width: calc(100vw - 100% - 24px);
-            max-height: 220px;
+            max-width: calc(100vw - 384px);
+            max-height: 240px;
         }
     }
 
