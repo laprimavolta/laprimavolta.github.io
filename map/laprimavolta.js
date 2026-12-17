@@ -978,7 +978,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
             right: auto;
             width: 340px;
             max-width: calc(100vw - 384px);
-            max-height: 85px;
+            max-height: 90px;
         }
     }
 
