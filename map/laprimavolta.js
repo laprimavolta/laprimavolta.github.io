@@ -3238,7 +3238,7 @@ document.addEventListener('DOMContentLoaded', () => {
             setGuidedControlPanelState(true);
             setGuidedDetailPreview(true);
 
-        card.innerHTML = `
+                   card.innerHTML = `
                 <div class="gw-header" style="margin-bottom:6px;">
                     <div>
                         <span class="gw-step-badge" style="font-size:12px; padding:2px 7px; margin-bottom:4px;">Navigazione · 2/2</span>
@@ -3264,7 +3264,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         Clicca su 🔍 a destra dell'elemento mappato di tuo interesse per spostare la mappa su quel punto e consultare tutte le informazioni raccolte a riguardo.
                     </div>
                 </div>
-            `;
 
                 <div class="gw-btn-row" style="margin-top:8px; gap:6px;">
                     <button type="button" class="gw-btn" id="gw-btn-nav-prev" style="font-size:14px !important; padding:6px 8px;">← Indietro</button>
