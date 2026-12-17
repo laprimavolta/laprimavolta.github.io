@@ -1567,6 +1567,12 @@ function setGuidedNavMode(mode) {
         document.body.classList.add('wizard-nav-step2-panel');
     }
 }
+
+function isNavStep2WizardLockActive() {
+    const overlay = document.getElementById('guided-wizard-overlay');
+    const isWizardOpen = overlay && overlay.style.display !== 'none';
+    return Boolean(isWizardOpen && document.body.classList.contains('wizard-nav-step2-panel'));
+}
 function getSpecificGuidedFeature(preferredName = '') {
     const cats = Object.keys(window.atlasCategories || {});
     for (const cat of cats) {
@@ -2294,7 +2300,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let searchMarker = null;
 
+   let searchMarker = null;
+
     map.on('click', () => {
+        if (isNavStep2WizardLockActive()) {
+            return;
+        }
         if (selectedLayer) {
             resetFeatureStyle({ target: selectedLayer });
             selectedLayer = null;
@@ -2951,6 +2962,9 @@ document.addEventListener('DOMContentLoaded', () => {
     L.DomEvent.disableScrollPropagation(wizardOverlay);
 
     wizardOverlay.addEventListener('pointerdown', () => {
+        if (isNavStep2WizardLockActive()) {
+            return;
+        }
         const detailPanel = document.getElementById('feature-detail-panel');
         if (detailPanel && detailPanel.style.display !== 'none') {
             detailPanel.style.display = 'none';
