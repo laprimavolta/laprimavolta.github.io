@@ -3273,7 +3273,7 @@ function setGuidedControlPanelState(shouldOpen) {
                             <b>BASE MAP:</b> Scegli lo sfondo della mappa tra vista Classica e vista da Satellite.
                         </div>
                         <div style="margin-top:6px;">
-                            <b>ALTRO:</b> Livelli extra quali ad es. i confini del Comune di Salerno e dei comuni della Provincia.
+                            <b>ALTRO:</b> Attiva livelli extra quali ad es. i confini del Comune di Salerno e dei comuni della Provincia.
                         </div>
                         <div style="margin-top:6px;">
                             <b>TEMATICHE:</b> Gli elementi mappati sono suddivisi per gruppi tematici; seleziona quello di tuo interesse ed esplora gli elementi mappati.
@@ -3281,7 +3281,7 @@ function setGuidedControlPanelState(shouldOpen) {
                     </div>
                     <div style="margin-top:10px;">
                         <b>📋 Dettaglio elemento</b><br>
-                        Clicca su 🔍 a destra dell'elemento mappato di tuo interesse per spostare la mappa su quel punto e consultare tutte le informazioni raccolte a riguardo.
+                        In <b> ELEMENTI MAPPATI</b> clicca su 🔍 per spostare la mappa su quel punto e consultare tutte le informazioni raccolte a riguardo.
                     </div>
                 </div>
 
