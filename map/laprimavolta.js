@@ -191,7 +191,7 @@ customStyleTag.innerHTML = `
     color: #dc2626 !important;
     border: 3px solid #dc2626;
     border-radius: 6px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 5px rgba(220, 38, 38, 0.22), 0 1px 2px rgba(15, 23, 42, 0.14);
     font-family: sans-serif;
     font-size: 12px;
     font-weight: 700;
@@ -218,7 +218,7 @@ customStyleTag.innerHTML = `
     text-decoration: none;
     border: 1px solid #b0b0b0;
     border-radius: 4px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.18);
     cursor: pointer;
 }
 
