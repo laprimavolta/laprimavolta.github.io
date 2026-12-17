@@ -2300,8 +2300,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let searchMarker = null;
 
-   let searchMarker = null;
-
     map.on('click', () => {
         if (isNavStep2WizardLockActive()) {
             return;
