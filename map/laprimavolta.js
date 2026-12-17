@@ -2847,7 +2847,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     <div class="extra-layers-wrapper">
                         <button type="button" class="extra-layers-btn" id="btn-toggle-extra-layers">
-                            🗂️ Altri livelli
+                            Altri livelli
                         </button>
                     </div>
                 </div>
