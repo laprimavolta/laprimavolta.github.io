@@ -188,7 +188,7 @@ customStyleTag.innerHTML = `
     margin-bottom: 1px;
     align-self: flex-start;
     background-color: #ffffff;
-    color: #dc2626;
+    color: #dc2626 !important;
     border: 3px solid #dc2626;
     border-radius: 6px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
