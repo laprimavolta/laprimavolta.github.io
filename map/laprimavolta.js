@@ -753,8 +753,16 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
             overflow-y: auto;
             overscroll-behavior: none;
         }
-        body.wizard-new-item-active #feature-detail-panel {
+         body.wizard-new-item-active #feature-detail-panel {
             z-index: 4600 !important;
+        }
+        body.wizard-step-choice #guided-wizard-overlay {
+            align-items: flex-start;
+            padding-top: 84px;
+        }
+        body.wizard-step-nav2 #guided-wizard-overlay {
+            align-items: flex-start;
+            padding-top: 28px;
         }
     }
 
@@ -1568,6 +1576,14 @@ function setGuidedNavMode(mode) {
     }
 }
 
+function setGuidedStepBodyClass(step) {
+    document.body.classList.remove('wizard-step-choice', 'wizard-step-nav2');
+    if (step === 'choice') {
+        document.body.classList.add('wizard-step-choice');
+    } else if (step === 'nav-step-2') {
+        document.body.classList.add('wizard-step-nav2');
+    }
+}
 function isNavStep2WizardLockActive() {
     const overlay = document.getElementById('guided-wizard-overlay');
     const isWizardOpen = overlay && overlay.style.display !== 'none';
@@ -3004,9 +3020,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-       function exitGuidedWizardToMap(resetView = true) {
+    function exitGuidedWizardToMap(resetView = true) {
         setGuidedDetailPreview(false);
         setGuidedNavMode(null);
+        setGuidedStepBodyClass(null);
         stopActiveDrawModes(true);
         wizardOverlay.style.display = 'none';
         syncNewItemUiLock();
@@ -3090,8 +3107,9 @@ function setGuidedControlPanelState(shouldOpen) {
                 card.appendChild(box);
             }
         };
-
+        
         wizardOverlay.style.display = 'flex';
+        setGuidedStepBodyClass(guidedState.step);
         syncNewItemUiLock();
         const floatingSteps = ['new-locate', 'new-confirm-place', 'new-draw'];
         if (floatingSteps.includes(guidedState.step)) {
