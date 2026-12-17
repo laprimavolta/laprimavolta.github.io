@@ -957,7 +957,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         background: #ffffff;
         color: #0f172a;
         border-radius: 14px;
-        padding: 18px 16px;
+        padding: 12px 8px;
         box-shadow: 0 14px 36px rgba(15, 23, 42, 0.32);
         border: 1px solid #e2e8f0;
         box-sizing: border-box;
