@@ -2514,7 +2514,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         map.setView([lat, lon], 18, { animate: false });
         if (window.innerWidth < 768) {
-            map.panBy([0, 80], { animate: false });
+            map.panBy([0, 0], { animate: false });
         } else {
             map.panBy([0, 0], { animate: false });
         }
