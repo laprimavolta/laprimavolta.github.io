@@ -970,11 +970,11 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         #top-search-results {
             position: fixed;
             top: 2px !important;
-            left: 400px !important;
+            left: 420px !important;
             right: auto;
             width: 340px;
             max-width: calc(100vw - 384px);
-            max-height: 120px;
+            max-height: 80px;
         }
     }
 
