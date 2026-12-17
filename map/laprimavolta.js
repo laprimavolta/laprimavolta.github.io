@@ -3238,7 +3238,7 @@ document.addEventListener('DOMContentLoaded', () => {
             setGuidedControlPanelState(true);
             setGuidedDetailPreview(true);
 
-            card.innerHTML = `
+        card.innerHTML = `
                 <div class="gw-header" style="margin-bottom:6px;">
                     <div>
                         <span class="gw-step-badge" style="font-size:12px; padding:2px 7px; margin-bottom:4px;">Navigazione · 2/2</span>
@@ -3246,22 +3246,25 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </div>
 
-                <div style="padding:4px 6px;">
+                <div style="font-size:14px; line-height:1.35; padding:2px 3px;">
+                    <div>
                         <b>🗂️ Pannello di controllo</b>
                         <div style="margin-top:4px;">
                             <b>BASE MAP:</b> Scegli lo sfondo della mappa tra vista Classica e vista da Satellite.
                         </div>
                         <div style="margin-top:6px;">
-                            <b>Altro:</b> Livelli extra quali ad es. i confini del Comune di Salerno e dei comuni della Provincia.
+                            <b>ALTRO:</b> Livelli extra quali ad es. i confini del Comune di Salerno e dei comuni della Provincia.
                         </div>
                         <div style="margin-top:6px;">
-                            <b>Tematiche:</b> Gli elementi mappati sono suddivisi per gruppi tematici; seleziona quello di tuo interesse ed esplora gli elementi mappati.
+                            <b>TEMATICHE:</b> Gli elementi mappati sono suddivisi per gruppi tematici; seleziona quello di tuo interesse ed esplora gli elementi mappati.
                         </div>
                     </div>
-                        <b>🔍 Dettaglio elemento</b><br>
-                        Clicca sulla lente di ingrandimento a destra dell'elemento mappato di tuo interesse per spostare la mappa su quel punto e consultare tutte le informazioni raccolte a riguardo.
+                    <div style="margin-top:10px;">
+                        <b>📋 Dettaglio elemento</b><br>
+                        Clicca su 🔍 a destra dell'elemento mappato di tuo interesse per spostare la mappa su quel punto e consultare tutte le informazioni raccolte a riguardo.
                     </div>
                 </div>
+            `;
 
                 <div class="gw-btn-row" style="margin-top:8px; gap:6px;">
                     <button type="button" class="gw-btn" id="gw-btn-nav-prev" style="font-size:14px !important; padding:6px 8px;">← Indietro</button>
