@@ -2388,13 +2388,16 @@ document.addEventListener('DOMContentLoaded', () => {
             detailPanel.style.display = 'none';
         }
 
-        if (searchMarker) {
+           if (searchMarker) {
             map.removeLayer(searchMarker);
             searchMarker = null;
         }
 
         const searchInput = document.getElementById('search-input');
         if (searchInput) searchInput.value = '';
+        if (typeof clearTopSearchSuggestions === 'function') {
+            clearTopSearchSuggestions();
+        }
     });
 
     const bottomPanel = document.createElement('div');
@@ -2460,7 +2463,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         map.setView([lat, lon], 18, { animate: false });
         if (window.innerWidth < 768) {
-            map.panBy([0, 110], { animate: false });
+            map.panBy([0, 190], { animate: false });
         } else {
             map.panBy([0, 0], { animate: false });
         }
@@ -2519,18 +2522,31 @@ document.addEventListener('DOMContentLoaded', () => {
             });
     }
 
- function renderTopSearchSuggestions(results, statusText = '') {
+  function formatSearchSuggestionLabel(displayName) {
+        if (!displayName) return '';
+        return String(displayName)
+            .replace(/,\s*Italia\s*$/i, '')
+            .replace(/,\s*Campania(?=\s*,|\s*$)/i, '')
+            .replace(/^\s*,\s*|\s*,\s*$/g, '')
+            .replace(/\s*,\s*,+/g, ',')
+            .trim();
+    }
+
+    function renderTopSearchSuggestions(results, statusText = '') {
         if (!topSearchResultsEl) return;
         let html = '';
         if (statusText) {
             html += `<div class="top-search-status">${escapeHtmlText(statusText)}</div>`;
         }
         if (Array.isArray(results) && results.length > 0) {
-            html += results.map((item, idx) => `
-                <button type="button" class="top-search-suggestion-btn" data-top-sugg-idx="${idx}">
-                    📍 ${escapeHtmlText(item.display_name)}
-                </button>
-            `).join('');
+            html += results.map((item, idx) => {
+                const cleanLabel = formatSearchSuggestionLabel(item.display_name);
+                return `
+                    <button type="button" class="top-search-suggestion-btn" data-top-sugg-idx="${idx}">
+                        📍 ${escapeHtmlText(cleanLabel)}
+                    </button>
+                `;
+            }).join('');
         }
         topSearchResultsEl.innerHTML = html;
         topSearchResultsEl.style.display = html ? 'flex' : 'none';
@@ -2936,7 +2952,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    const partecipaBtn = document.createElement('a');
+   const partecipaBtn = document.createElement('a');
     partecipaBtn.className = 'partecipa-top-btn';
     partecipaBtn.textContent = 'CLICCA QUI PER MAPPARE';
     partecipaBtn.title = "Apri guida interattiva";
@@ -2944,6 +2960,27 @@ document.addEventListener('DOMContentLoaded', () => {
     partecipaBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         e.preventDefault();
+
+        if (typeof closePanelsForSearch === 'function') {
+            closePanelsForSearch();
+        }
+
+        const searchBoxEl = document.getElementById('search-box-container');
+        if (searchBoxEl) {
+            searchBoxEl.style.display = 'none';
+        }
+        const searchInputEl = document.getElementById('search-input');
+        if (searchInputEl) {
+            searchInputEl.value = '';
+        }
+        if (typeof clearTopSearchSuggestions === 'function') {
+            clearTopSearchSuggestions();
+        }
+        if (searchMarker && map) {
+            map.removeLayer(searchMarker);
+            searchMarker = null;
+        }
+
         if (typeof window.openGuidedWizard === 'function') {
             window.openGuidedWizard('welcome');
         }
