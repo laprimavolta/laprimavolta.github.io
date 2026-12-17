@@ -882,7 +882,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         margin-left: 2px;
     }
 
-    @media (max-width: 767px) {
+       @media (max-width: 767px) {
         #search-box-container {
             top: 57px;
             left: 118px;
@@ -899,6 +899,62 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
             width: auto;
         }
     }
+
+   #top-search-results {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        max-height: 170px;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24);
+        display: none;
+        flex-direction: column;
+        z-index: 3005;
+    }
+
+    @media (max-width: 767px) {
+        #top-search-results {
+            left: -112px;
+            right: -52px;
+            max-height: 150px;
+        }
+    }
+
+    .top-search-status {
+        padding: 5px 8px;
+        font-size: 11px;
+        color: #475569;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .top-search-suggestion-btn {
+        width: 100%;
+        text-align: left;
+        padding: 7px 9px;
+        border: none;
+        border-bottom: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 12px;
+        line-height: 1.3;
+        cursor: pointer;
+    }
+
+    .top-search-suggestion-btn:last-child {
+        border-bottom: none;
+    }
+
+    .top-search-suggestion-btn:hover,
+    .top-search-suggestion-btn.active {
+        background: #eff6ff;
+    }
+
 
     /* ==================== PERCORSO GUIDATO A POP-UP ==================== */
     #guided-wizard-overlay {
@@ -2352,15 +2408,45 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchBoxContainer = document.createElement('div');
     searchBoxContainer.id = 'search-box-container';
     searchBoxContainer.innerHTML = `
-        <input type="text" id="search-input" placeholder="Es: Via/piazza..." />
-        <button id="search-btn-submit">Cerca</button>
+        <input type="text" id="search-input" placeholder="Es: Via/piazza..." autocomplete="off" />
+        <button type="button" id="search-btn-submit">Cerca</button>
         <span id="search-close" title="Chiudi">✕</span>
+        <div id="top-search-results"></div>
     `;
     document.body.appendChild(searchBoxContainer);
+
+    const topSearchResultsEl = document.getElementById('top-search-results');
+
+    function clearTopSearchSuggestions() {
+        if (!topSearchResultsEl) return;
+        topSearchResultsEl.innerHTML = '';
+        topSearchResultsEl.style.display = 'none';
+    }
+
+    function closePanelsForSearch() {
+        const bottomPanelEl = document.getElementById('custom-bottom-panel');
+        if (bottomPanelEl && bottomPanelEl.classList.contains('open')) {
+            bottomPanelEl.classList.remove('open');
+            if (typeof renderPanelContent === 'function') {
+                renderPanelContent();
+            }
+        }
+
+        const detailPanelEl = document.getElementById('feature-detail-panel');
+        if (detailPanelEl) {
+            detailPanelEl.style.display = 'none';
+        }
+
+        if (selectedLayer) {
+            resetFeatureStyle({ target: selectedLayer });
+            selectedLayer = null;
+        }
+    }
 
     document.getElementById('search-close').addEventListener('click', () => {
         searchBoxContainer.style.display = 'none';
         document.getElementById('search-input').value = '';
+        clearTopSearchSuggestions();
         if (searchMarker) {
             map.removeLayer(searchMarker);
             searchMarker = null;
@@ -2433,21 +2519,60 @@ document.addEventListener('DOMContentLoaded', () => {
             });
     }
 
+ function renderTopSearchSuggestions(results, statusText = '') {
+        if (!topSearchResultsEl) return;
+        let html = '';
+        if (statusText) {
+            html += `<div class="top-search-status">${escapeHtmlText(statusText)}</div>`;
+        }
+        if (Array.isArray(results) && results.length > 0) {
+            html += results.map((item, idx) => `
+                <button type="button" class="top-search-suggestion-btn" data-top-sugg-idx="${idx}">
+                    📍 ${escapeHtmlText(item.display_name)}
+                </button>
+            `).join('');
+        }
+        topSearchResultsEl.innerHTML = html;
+        topSearchResultsEl.style.display = html ? 'flex' : 'none';
+
+        topSearchResultsEl.querySelectorAll('.top-search-suggestion-btn').forEach((btn, idx) => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                topSearchResultsEl.querySelectorAll('.top-search-suggestion-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const chosen = results[idx];
+                if (chosen) {
+                    focusOnFoundAddress(chosen);
+                }
+            };
+        });
+    }
+
     function executeSearch() {
         const query = document.getElementById('search-input').value.trim();
         if (!query) return;
+
+        renderTopSearchSuggestions([], 'Ricerca suggerimenti a Salerno...');
         searchSalernoSuggestions(query, (results) => {
             if (results.length > 0) {
-                focusOnFoundAddress(results[0]);
+                renderTopSearchSuggestions(
+                    results,
+                    `Trovati ${results.length} suggerimenti a Salerno (tocca per centrare):`
+                );
             } else {
-                showFloatingNotice("Indirizzo non trovato nel comune di Salerno.");
+                renderTopSearchSuggestions([], 'Nessun risultato trovato nel comune di Salerno.');
             }
+        }, () => {
+            renderTopSearchSuggestions([], "Errore durante la ricerca dell'indirizzo.");
         });
     }
 
     document.getElementById('search-btn-submit').onclick = executeSearch;
     document.getElementById('search-input').onkeypress = (e) => {
-        if (e.key === 'Enter') executeSearch();
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            executeSearch();
+        }
     };
 
     window.closeFeaturePanel = function() {
@@ -2855,11 +2980,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 'btn-tutorial-locate');
 
     // Pulsante Cerca 🔍
-    createQuickBtn('🔍', "Cerca indirizzo a Salerno", () => {
+   createQuickBtn('🔍', "Cerca indirizzo a Salerno", () => {
         const box = document.getElementById('search-box-container');
         if (box.style.display === 'flex') {
             box.style.display = 'none';
+            clearTopSearchSuggestions();
         } else {
+            closePanelsForSearch();
             box.style.display = 'flex';
             document.getElementById('search-input').focus();
         }
