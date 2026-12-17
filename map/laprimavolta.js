@@ -600,7 +600,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
     @media (max-width: 767px) {
         /* Titolo e freccia del pannello */
         #custom-bottom-panel .panel-main-header b {
-            font-size: 12px !important;
+            font-size: 14px !important;
         }
         #custom-bottom-panel .panel-main-header span {
             font-size: 12px !important;
@@ -608,28 +608,28 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
 
         /* Sottotitoli: Base Map, Altro, Tematiche, Elementi mappati */
         #custom-bottom-panel .sub-section-title {
-            font-size: 11px !important;
+            font-size: 12px !important;
         }
 
         /* Etichette Base Map (Classica / Sat) e livelli Altro */
         #custom-bottom-panel .mobile-content-container label {
-            font-size: 11px !important;
+            font-size: 12px !important;
         }
 
         /* Pulsanti delle tematiche a sinistra */
         #custom-bottom-panel .sidebar-tab-btn {
-            font-size: 10px !important;
+            font-size: 12px !important;
             padding: 3px 4px !important;
         }
 
         /* Nome degli elementi mappati a destra */
         #custom-bottom-panel .mobile-content-container span[style*="text-overflow:ellipsis"] {
-            font-size: 11px !important;
+            font-size: 12px !important;
         }
 
         /* Pulsante lente 🔍 */
         #custom-bottom-panel .vola-btn {
-            font-size: 10px !important;
+            font-size: 12px !important;
             padding: 2px 5px !important;
         }
     }
@@ -925,7 +925,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
 
        @media (max-width: 767px) {
         #search-box-container {
-            top: 25px;
+            top: 20px;
             left: 118px;
             right: 65px;
             width: auto;
@@ -961,7 +961,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
      @media (max-width: 767px) {
         #top-search-results {
             position: fixed !important;
-            top: 97px !important; /* 57px top + 36px altezza box + 4px spazio */
+            top: 67px !important; /* 57px top + 36px altezza box + 4px spazio */
             left: 118px !important;
             right: 10px !important;
             width: auto !important;
@@ -2445,18 +2445,12 @@ document.addEventListener('DOMContentLoaded', () => {
             detailPanel.style.display = 'none';
         }
 
-           if (searchMarker) {
+        if (searchMarker) {
             map.removeLayer(searchMarker);
             searchMarker = null;
         }
-
-        const searchInput = document.getElementById('search-input');
-        if (searchInput) searchInput.value = '';
-        if (typeof clearTopSearchSuggestions === 'function') {
-            clearTopSearchSuggestions();
-        }
     });
-
+    
     const bottomPanel = document.createElement('div');
     bottomPanel.id = 'custom-bottom-panel';
     document.body.appendChild(bottomPanel);
@@ -2630,7 +2624,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (results.length > 0) {
                 renderTopSearchSuggestions(
                     results,
-                    `Trovati ${results.length} suggerimenti a Salerno (tocca per centrare):`
+                    `Trovati ${results.length} suggerimenti a Salerno:`
                 );
             } else {
                 renderTopSearchSuggestions([], 'Nessun risultato trovato nel comune di Salerno.');
