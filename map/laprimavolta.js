@@ -575,7 +575,69 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
     .leaflet-interactive {
         transition: none !important;
     }
+    .extra-layers-wrapper {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+    }
 
+    .extra-layers-btn {
+        background: #f1f2f6;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        padding: 3px 8px;
+        font-family: sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: #1e293b;
+        cursor: pointer;
+        white-space: nowrap;
+        line-height: 1.2;
+    }
+
+    .extra-layers-btn:hover {
+        background: #e2e8f0;
+    }
+
+    .extra-layers-popover {
+        position: fixed;
+        z-index: 3500;
+        min-width: 190px;
+        max-width: calc(100vw - 20px);
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
+        padding: 8px 10px;
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        font-family: sans-serif;
+        font-size: 12px;
+        color: #1e293b;
+    }
+
+    .extra-layers-popover.open {
+        display: flex;
+    }
+
+    .extra-layers-popover label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        margin: 0;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    @media (min-width: 768px) {
+        .extra-layers-btn {
+            font-size: 12px;
+            padding: 4px 9px;
+        }
+    }
     /* ==================== STILE MOBILE ==================== */
     #custom-bottom-panel {
         position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -2429,9 +2491,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     // =========================================================================================
 
+   function closeExtraLayersPopover() {
+        const pop = document.getElementById('extra-layers-popover');
+        if (pop) pop.classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#btn-toggle-extra-layers') && !e.target.closest('#extra-layers-popover')) {
+            closeExtraLayersPopover();
+        }
+    });
+
     let searchMarker = null;
 
     map.on('click', () => {
+        closeExtraLayersPopover();
         if (isNavStep2WizardLockActive()) {
             return;
         }
@@ -2478,6 +2552,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function closePanelsForSearch() {
+        closeExtraLayersPopover();
         const bottomPanelEl = document.getElementById('custom-bottom-panel');
         if (bottomPanelEl && bottomPanelEl.classList.contains('open')) {
             bottomPanelEl.classList.remove('open');
@@ -2666,6 +2741,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const panel = document.getElementById('custom-bottom-panel');
                 const willBeOpen = !panel.classList.contains('open');
                 panel.classList.toggle('open');
+                if (!willBeOpen && typeof closeExtraLayersPopover === 'function') {
+                    closeExtraLayersPopover();
+                }
                 renderPanelContent();
                 if(window.innerWidth >= 768) {
                     setTimeout(() => {
@@ -2690,7 +2768,7 @@ document.addEventListener('DOMContentLoaded', () => {
             currentActiveTab = tavoloKeys[0];
         }
 
-        if(checkMobile) {
+        if (checkMobile) {
             html += `<div class="mobile-content-container" style="display: flex; flex-direction: column; gap: 6px; flex-grow: 1; overflow: hidden; height: 210px;">`;
 
             html += `
@@ -2708,16 +2786,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     <div style="width: 1px; height: 14px; background: #dcdde1; flex-shrink: 0;"></div>
 
-                    <div style="display: flex; align-items: center; gap: 6px; flex-grow: 1; min-width: 0;">
-                        <span class="sub-section-title" style="margin:0; flex-shrink:0;">Altro:</span>
-                        <div style="display: flex; align-items: center; gap: 8px; overflow-x: auto; white-space: nowrap; flex-grow: 1; min-width: 0; padding-bottom: 2px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: none;">
+                    <div class="extra-layers-wrapper">
+                        <button type="button" class="extra-layers-btn" id="btn-toggle-extra-layers">
+                            🗂️ Altri livelli
+                        </button>
+                    </div>
+                </div>
             `;
-
-            contextLayers.forEach((ctx, idx) => {
-                const isChecked = map.hasLayer(ctx.layer);
-                html += `<label class="mobile-option-label" style="display:inline-flex; align-items:center; gap:3px; cursor:pointer; flex-shrink:0;"><input type="checkbox" class="custom-context-chk" data-index="${idx}" ${isChecked ? 'checked' : ''}> ${ctx.name}</label>`;
-            });
-            html += `</div></div></div>`;
 
             html += `
                 <div style="display: flex; gap: 6px; flex-grow: 1; min-height: 0; height: 0; overflow: hidden;">
@@ -2770,15 +2845,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     <div style="width: 1px; height: 16px; background: #dcdde1; flex-shrink: 0;"></div>
 
-                    <div style="display: flex; align-items: center; gap: 8px; flex-grow: 1; min-width: 0;">
-                        <span class="sub-section-title" style="margin:0; flex-shrink:0;">Altro:</span>
-                        <div style="display: flex; align-items: center; gap: 12px; overflow-x: auto; white-space: nowrap; flex-grow: 1; min-width: 0; padding-bottom: 2px; overscroll-behavior-x: none;">
+                    <div class="extra-layers-wrapper">
+                        <button type="button" class="extra-layers-btn" id="btn-toggle-extra-layers">
+                            🗂️ Altri livelli
+                        </button>
+                    </div>
+                </div>
             `;
-            contextLayers.forEach((ctx, idx) => {
-                const isChecked = map.hasLayer(ctx.layer);
-                html += `<label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; flex-shrink:0;"><input type="checkbox" class="custom-context-chk" data-index="${idx}" ${isChecked ? 'checked' : ''}> ${ctx.name}</label>`;
-            });
-            html += `</div></div></div>`;
 
             html += `
                 <div style="display: flex; gap: 10px; flex-grow: 1; min-height: 0; height: 0; overflow: hidden;">
@@ -2835,7 +2908,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         bottomPanel.innerHTML = html;
 
-         const tabBtns = bottomPanel.querySelectorAll('.sidebar-tab-btn');
+        const tabBtns = bottomPanel.querySelectorAll('.sidebar-tab-btn');
         const tabContents = bottomPanel.querySelectorAll('.sidebar-tab-content');
         tabBtns.forEach(btn => {
             btn.onclick = () => {
@@ -2870,7 +2943,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.stopPropagation();
                 const targetBtn = e.currentTarget;
                 const tavolo = targetBtn.getAttribute('data-tavolo');
-                const idx = parseInt(targetBtn.getAttribute('data-index'));
+                const idx = parseInt(targetBtn.getAttribute('data-index'), 10);
                 const targetItem = atlasCategories[tavolo] ? atlasCategories[tavolo][idx] : null;
 
                 if (!targetItem || !targetItem.layer) return;
@@ -2931,17 +3004,74 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         });
 
-        bottomPanel.querySelectorAll('.custom-context-chk').forEach(chk => {
+        let extraPopover = document.getElementById('extra-layers-popover');
+        if (!extraPopover) {
+            extraPopover = document.createElement('div');
+            extraPopover.id = 'extra-layers-popover';
+            extraPopover.className = 'extra-layers-popover';
+            document.body.appendChild(extraPopover);
+
+            ['click', 'pointerdown', 'mousedown', 'touchstart', 'wheel'].forEach(evName => {
+                extraPopover.addEventListener(evName, (e) => e.stopPropagation());
+            });
+        }
+
+        extraPopover.innerHTML = contextLayers.map((ctx, idx) => {
+            const isChecked = map.hasLayer(ctx.layer);
+            return `
+                <label>
+                    <input type="checkbox" class="custom-context-chk" data-index="${idx}" ${isChecked ? 'checked' : ''}>
+                    <span>${escapeHtmlText(ctx.name)}</span>
+                </label>
+            `;
+        }).join('');
+
+        extraPopover.querySelectorAll('.custom-context-chk').forEach(chk => {
             chk.onchange = (e) => {
-                const index = parseInt(e.target.getAttribute('data-index'));
+                const index = parseInt(e.target.getAttribute('data-index'), 10);
                 const targetLayer = contextLayers[index].layer;
-                if (e.target.checked) { map.addLayer(targetLayer); } else { map.removeLayer(targetLayer); }
+                if (e.target.checked) {
+                    map.addLayer(targetLayer);
+                } else {
+                    map.removeLayer(targetLayer);
+                }
             };
         });
+
+        const toggleExtraBtn = bottomPanel.querySelector('#btn-toggle-extra-layers');
+        if (toggleExtraBtn) {
+            toggleExtraBtn.onclick = (e) => {
+                e.stopPropagation();
+                const isAlreadyOpen = extraPopover.classList.contains('open');
+                if (isAlreadyOpen) {
+                    extraPopover.classList.remove('open');
+                    return;
+                }
+
+                const rect = toggleExtraBtn.getBoundingClientRect();
+                extraPopover.classList.add('open');
+
+                const popHeight = extraPopover.offsetHeight || 90;
+                const popWidth = extraPopover.offsetWidth || 190;
+                const spaceBelow = window.innerHeight - rect.bottom;
+
+                let topPos = (spaceBelow >= popHeight + 10)
+                    ? rect.bottom + 6
+                    : Math.max(8, rect.top - popHeight - 6);
+
+                let leftPos = rect.left;
+                if (leftPos + popWidth > window.innerWidth - 8) {
+                    leftPos = Math.max(8, window.innerWidth - popWidth - 8);
+                }
+
+                extraPopover.style.top = `${topPos}px`;
+                extraPopover.style.left = `${leftPos}px`;
+            };
+        }
     };
 
     renderPanelContent();
-    
+
     function setVh() {
         const currentMapEl = document.getElementById('map');
         if (!currentMapEl || !map) return;
