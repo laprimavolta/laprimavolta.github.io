@@ -491,21 +491,21 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
             margin-right: 4px !important;
         }
         /* Posizionamento fisso tooltip su mobile */
-        .leaflet-draw-tooltip,
+      .leaflet-draw-tooltip,
         #map .leaflet-draw-tooltip {
             position: fixed !important;
-            left: 16px !important;
-            top: 108px !important;
+            left: 5px !important;
+            top: 104px !important;
             right: auto !important;
             bottom: auto !important;
             transform: none !important;
             pointer-events: none !important;
             width: auto !important;
             min-width: 180px !important;
-            max-width: calc(100vw - 32px) !important;
+            max-width: calc(100vw - 16px) !important;
             white-space: normal !important;
-            text-align: center !important;
-            z-index: 4000 !important;
+            text-align: left !important;
+            z-index: 4700 !important;
             margin: 0 !important;
             font-size: 13px !important;
             line-height: 1.35 !important;
@@ -758,7 +758,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         }
         body.wizard-step-choice #guided-wizard-overlay {
             align-items: flex-start;
-            padding-top: 120px;
+            padding-top: 110px;
         }
         body.wizard-step-nav2 #guided-wizard-overlay {
             align-items: flex-start;
@@ -2050,15 +2050,16 @@ document.addEventListener('DOMContentLoaded', () => {
         setPolygonMapLock(drawingPolygon || editingPolygon);
     }
 
-    function applyMobileTooltipLock(el) {
+   function applyMobileTooltipLock(el) {
         if (!el || !isMobileNow()) return;
         el.style.setProperty('position', 'fixed', 'important');
-        el.style.setProperty('left', '16px', 'important');
-        el.style.setProperty('top', '108px', 'important');
+        el.style.setProperty('left', '5px', 'important');
+        el.style.setProperty('top', '104px', 'important');
         el.style.setProperty('right', 'auto', 'important');
         el.style.setProperty('bottom', 'auto', 'important');
         el.style.setProperty('transform', 'none', 'important');
-        el.style.setProperty('max-width', 'calc(100vw - 32px)', 'important');
+        el.style.setProperty('max-width', 'calc(100vw - 16px)', 'important');
+        el.style.setProperty('z-index', '4700', 'important');
         el.style.setProperty('opacity', '1', 'important');
     }
 
