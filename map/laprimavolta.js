@@ -957,7 +957,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         pointer-events: auto !important;
         opacity: 1 !important;
     }
-    #guided-wizard-card {
+      #guided-wizard-card {
         width: 100%;
         max-width: 420px;
         max-height: calc(100dvh - 32px);
@@ -970,6 +970,8 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         border: 1px solid #e2e8f0;
         box-sizing: border-box;
         pointer-events: auto;
+        -webkit-user-select: none;
+        user-select: none;
     }
 
     #guided-wizard-overlay.floating-mode #guided-wizard-card {
