@@ -588,7 +588,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         border-radius: 5px;
         padding: 3px 8px;
         font-family: sans-serif;
-        font-size: 11px;
+        font-size: 14px;
         font-weight: 700;
         color: #1e293b;
         cursor: pointer;
@@ -864,7 +864,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         }
         body.wizard-step-nav2 #guided-wizard-overlay {
             align-items: flex-start;
-            padding-top: 50px;
+            padding-top: 100px;
         }
     }
 
@@ -2788,7 +2788,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     <div class="extra-layers-wrapper">
                         <button type="button" class="extra-layers-btn" id="btn-toggle-extra-layers">
-                            🗂️ Altri livelli
+                            Altri livelli
                         </button>
                     </div>
                 </div>
@@ -3626,10 +3626,10 @@ function setGuidedControlPanelState(shouldOpen) {
                             <b>BASE MAP:</b> Scegli lo sfondo della mappa tra vista Classica e vista da Satellite.
                         </div>
                         <div style="margin-top:6px;">
-                            <b>ALTRO:</b> Attiva livelli extra quali ad es. i confini del Comune di Salerno e dei comuni della Provincia.
+                            <b>ALTRI LIVELLI:</b> Attiva livelli extra quali ad es. i confini del Comune di Salerno.
                         </div>
                         <div style="margin-top:6px;">
-                            <b>TEMATICHE:</b> Gli elementi mappati sono suddivisi per gruppi tematici; seleziona quello di tuo interesse ed esplora gli elementi mappati.
+                            <b>TEMATICHE:</b> Seleziona una delle tematiche ed esplora gli elementi mappati.
                         </div>
                     </div>
                     <div style="margin-top:10px;">
