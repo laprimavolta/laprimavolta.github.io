@@ -900,7 +900,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         }
     }
 
-   #top-search-results {
+    #top-search-results {
         position: absolute;
         top: calc(100% + 4px);
         left: 0;
@@ -922,6 +922,17 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
             left: -112px;
             right: -52px;
             max-height: 150px;
+        }
+    }
+
+    @media (min-width: 768px) {
+        #top-search-results {
+            top: 0;
+            left: calc(100% + 8px);
+            right: auto;
+            width: 340px;
+            max-width: calc(100vw - 100% - 24px);
+            max-height: 220px;
         }
     }
 
