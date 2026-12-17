@@ -885,10 +885,10 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
     @media (max-width: 767px) {
         #search-box-container {
             top: 57px;
-            left: 120px;
-            right: 62px;
+            left: 118px;
+            right: 58px;
             width: auto;
-            max-width: calc(100vw - 188px);
+            max-width: calc(100vw - 176px);
             height: 36px;
             justify-content: space-between;
             box-shadow: 0 2px 8px rgba(0,0,0,0.18);
