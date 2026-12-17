@@ -185,13 +185,13 @@ customStyleTag.innerHTML = `
     width: 108px;
     height: 50px;
     padding: 0;
-    margin-bottom: 1px;
+    margin-bottom: 2px;
     align-self: flex-start;
     background-color: #ffffff;
     color: #dc2626 !important;
     border: 3px solid #dc2626;
     border-radius: 6px;
-    box-shadow: 0 2px 5px rgba(220, 38, 38, 0.22), 0 1px 2px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.36), 0 2px 5px rgba(220, 38, 38, 0.28) !important;
     font-family: sans-serif;
     font-size: 12px;
     font-weight: 700;
@@ -218,7 +218,7 @@ customStyleTag.innerHTML = `
     text-decoration: none;
     border: 1px solid #b0b0b0;
     border-radius: 4px;
-    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.18);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.34), 0 1px 3px rgba(0, 0, 0, 0.22) !important;
     cursor: pointer;
 }
 
