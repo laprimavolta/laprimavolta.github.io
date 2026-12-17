@@ -925,9 +925,9 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
 
        @media (max-width: 767px) {
         #search-box-container {
-            top: 57px;
+            top: 25px;
             left: 118px;
-            right: 58px;
+            right: 65px;
             width: auto;
             max-width: calc(100vw - 176px);
             height: 36px;
