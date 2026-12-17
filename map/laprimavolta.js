@@ -3107,31 +3107,31 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 2. COSA PUOI FARE
+               // 2. COSA PUOI FARE
         if (guidedState.step === 'choice') {
             card.innerHTML = `
                 <div class="gw-header">
-                    <h3 class="gw-title">Cosa puoi fare</h3>
+                    <h3 class="gw-title" style="color: #000000;">Cosa puoi fare</h3>
                 </div>
-                <p class="gw-desc">
+                <p class="gw-desc" style="color: #000000;">
                     Scegli come vuoi usare la mappa: puoi esplorare liberamente gli elementi già mappati, segnalare un nuovo elemento oppure integrare un elemento già mappato.
                 </p>
                 <div class="gw-btn-stack">
-                    <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-nav">
+                    <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-nav" style="color: #000000;">
                         <span>🗺️ Naviga</span>
-                        <small>Esplora la mappa e gli elementi mappati suddivisi per tematiche tramite il pannello di controllo e il pannello di dettaglio.</small>
+                        <small style="color: #000000;">Esplora la mappa e gli elementi mappati suddivisi per tematiche tramite il pannello di controllo e il pannello di dettaglio.</small>
                     </button>
-                    <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-new">
+                    <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-new" style="color: #000000;">
                         <span>🚩 Mappa nuovo elemento</span>
-                        <small>Individua un luogo, disegna un punto o un’area, compila la scheda di dettaglio e invia la tua segnalazione.</small>
+                        <small style="color: #000000;">Individua un luogo, disegna un punto o un’area, compila la scheda di dettaglio e invia la tua segnalazione.</small>
                     </button>
-                    <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-integrate">
+                    <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-integrate" style="color: #000000;">
                         <span>✏️ Integra elemento mappato</span>
-                        <small>Scegli un elemento già mappato e aggiungi informazioni o aggiornamenti per le sezioni disponibili.</small>
+                        <small style="color: #000000;">Scegli un elemento già mappato e aggiungi informazioni o aggiornamenti per le sezioni disponibili.</small>
                     </button>
                 </div>
                 <div class="gw-btn-row">
-                    <button type="button" class="gw-btn" id="gw-btn-back">← Indietro</button>
+                    <button type="button" class="gw-btn" id="gw-btn-back" style="color: #000000;">← Indietro</button>
                 </div>
             `;
             document.getElementById('gw-btn-back').onclick = () => {
@@ -3154,21 +3154,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderGuidedWizard();
             };
             return;
-        }
-
-        function setGuidedControlPanelState(shouldOpen) {
-            const panel = document.getElementById('custom-bottom-panel');
-            if (!panel) return;
-
-            if (shouldOpen) {
-                panel.classList.add('open');
-            } else {
-                panel.classList.remove('open');
-            }
-
-            if (typeof renderPanelContent === 'function') {
-                renderPanelContent();
-            }
         }
 
         // 2A. NAVIGA - STEP 1: PULSANTI IN ALTO A SINISTRA (PANNELLO CHIUSO E SPENTO)
