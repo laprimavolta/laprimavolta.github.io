@@ -840,7 +840,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
     /* Stile per il box di ricerca indirizzi */
     #search-box-container {
         position: fixed;
-        top: 51px;
+        top: 56px;
         left: 115px;
         height: 36px;
         box-sizing: border-box;
@@ -885,7 +885,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
 
     @media (max-width: 767px) {
         #search-box-container {
-            top: 46px;
+            top: 57px;
             left: 120px;
             right: 62px;
             width: auto;
