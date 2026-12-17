@@ -917,10 +917,10 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         z-index: 3005;
     }
 
-    @media (max-width: 767px) {
+      @media (max-width: 767px) {
         #top-search-results {
-            left: -112px;
-            right: -52px;
+            left: 0;
+            right: 0;
             max-height: 150px;
         }
     }
@@ -929,11 +929,11 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         #top-search-results {
             position: fixed;
             top: 2px !important;
-            left: 360px !important;
+            left: 400px !important;
             right: auto;
             width: 340px;
             max-width: calc(100vw - 384px);
-            max-height: 240px;
+            max-height: 120px;
         }
     }
 
