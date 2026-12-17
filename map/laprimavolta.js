@@ -957,7 +957,7 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         background: #ffffff;
         color: #0f172a;
         border-radius: 14px;
-        padding: 12px 8px;
+        padding: 10px 8px;
         box-shadow: 0 14px 36px rgba(15, 23, 42, 0.32);
         border: 1px solid #e2e8f0;
         box-sizing: border-box;
@@ -3100,13 +3100,13 @@ function setGuidedControlPanelState(shouldOpen) {
             wizardOverlay.classList.remove('floating-mode');
         }
 
-        // 1. BENVENUTO
+           // 1. BENVENUTO
         if (guidedState.step === 'welcome') {
             card.innerHTML = `
                 <div class="gw-header" style="justify-content: center;">
                     <h3 class="gw-title" style="width: 100%; text-align: center;">Mappiamo insieme la città</h3>
                 </div>
-                <p class="gw-desc" style="text-align: center;">
+                <p class="gw-desc" style="text-align: center; font-size: 14px !important; line-height: 1.45;">
                     Questa mappa interattiva è il primo <br><b>"arnese per la partecipazione"</b> <br> realizzato dal collettivo <b> "La prima volta"</b>.<br> Serve a raccogliere criticità, idee e proposte <br>sui luoghi di <b> Salerno</b> per costruire insieme<br> una <b>mappa condivisa</b> della città.
                 </p>
                 <div class="gw-btn-row">
@@ -3234,10 +3234,10 @@ function setGuidedControlPanelState(shouldOpen) {
 
               // 2B. NAVIGA - STEP 2: PANNELLO DI CONTROLLO APERTO E ACCESO (PULSANTI IN ALTO SPENTI)
         if (guidedState.step === 'nav-step-2') {
-            setGuidedNavMode('panel');
-            setGuidedControlPanelState(true);
-            setGuidedDetailPreview(true);
-
+    const isDesktop = window.innerWidth >= 768;
+    setGuidedNavMode('panel');
+    setGuidedControlPanelState(true);
+    setGuidedDetailPreview(isDesktop);
                    card.innerHTML = `
                 <div class="gw-header" style="margin-bottom:6px;">
                     <div>
