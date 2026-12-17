@@ -166,7 +166,6 @@ customStyleTag.innerHTML = `
     margin: 0;
     padding: 0;
 }
-
 #top-left-quick-controls .top-left-action-row {
     display: flex;
     flex-direction: row;
@@ -206,6 +205,7 @@ customStyleTag.innerHTML = `
 }
 
 #top-left-quick-controls .quick-map-btn {
+    position: relative;
     width: 36px;
     height: 36px;
     text-align: center;
@@ -218,10 +218,9 @@ customStyleTag.innerHTML = `
     text-decoration: none;
     border: 1px solid #b0b0b0;
     border-radius: 4px;
-    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.34), 0 1px 3px rgba(0, 0, 0, 0.22) !important;
+    box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.32) !important;
     cursor: pointer;
 }
-
 /* In nav-step-1: il popup (4500) resta visibile, salgono solo i 4 pulsanti in alto a sinistra */
 body.wizard-nav-step1-buttons #top-left-quick-controls {
     z-index: 4601 !important;
