@@ -958,10 +958,14 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         z-index: 3005;
     }
 
-      @media (max-width: 767px) {
+     @media (max-width: 767px) {
         #top-search-results {
-            left: 0;
-            right: 0;
+            position: fixed !important;
+            top: 97px !important; /* 57px top + 36px altezza box + 4px spazio */
+            left: 118px !important;
+            right: 10px !important;
+            width: auto !important;
+            max-width: none !important;
             max-height: 150px;
         }
     }
@@ -2516,7 +2520,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         map.setView([lat, lon], 18, { animate: false });
         if (window.innerWidth < 768) {
-            map.panBy([0, 190], { animate: false });
+            map.panBy([0, 80], { animate: false });
         } else {
             map.panBy([0, 0], { animate: false });
         }
