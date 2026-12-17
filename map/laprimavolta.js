@@ -974,11 +974,11 @@ body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
         #top-search-results {
             position: fixed;
             top: 2px !important;
-            left: 420px !important;
+            left: 430px !important;
             right: auto;
             width: 340px;
             max-width: calc(100vw - 384px);
-            max-height: 80px;
+            max-height: 85px;
         }
     }
 
