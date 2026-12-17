@@ -243,6 +243,13 @@ body.wizard-nav-step2-panel #feature-detail-panel {
     pointer-events: none !important;
     user-select: none !important;
 }
+body.wizard-nav-step2-panel #feature-detail-panel .close-feature-btn {
+    display: flex !important;
+    opacity: 0.4 !important;
+    pointer-events: none !important;
+    cursor: default !important;
+    user-select: none !important;
+}
     /* 1. Descrizione introduttiva ("Scegli come vuoi usare la mappa...") */
     .gw-desc {
         font-size: 14px !important;
