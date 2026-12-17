@@ -237,6 +237,12 @@ body.wizard-nav-step2-panel #custom-bottom-panel {
     pointer-events: none !important;
     user-select: none !important;
 }
+body.wizard-nav-step2-panel #feature-detail-panel {
+    z-index: 4600 !important;
+    opacity: 1 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+}
     /* 1. Descrizione introduttiva ("Scegli come vuoi usare la mappa...") */
     .gw-desc {
         font-size: 14px !important;
@@ -1554,7 +1560,64 @@ function setGuidedNavMode(mode) {
         document.body.classList.add('wizard-nav-step2-panel');
     }
 }
+function getSpecificGuidedFeature(preferredName = '') {
+    const cats = Object.keys(window.atlasCategories || {});
+    for (const cat of cats) {
+        const list = window.atlasCategories[cat] || [];
+        for (const item of list) {
+            if (!item || !item.layer || !item.layer.feature) continue;
+            const props = item.layer.feature.properties || {};
+            const nome = String(props.Nome || item.name || '');
+            if (preferredName && nome.toLowerCase().includes(preferredName.toLowerCase())) {
+                return { layer: item.layer, tavoloName: props.Tematica || cat };
+            }
+        }
+    }
+    for (const cat of cats) {
+        const list = window.atlasCategories[cat] || [];
+        const firstValid = list.find(it => it && it.layer && it.layer.feature);
+        if (firstValid) {
+            const props = firstValid.layer.feature.properties || {};
+            return { layer: firstValid.layer, tavoloName: props.Tematica || cat };
+        }
+    }
+    return null;
+}
 
+function setGuidedDetailPreview(enable, preferredName = '') {
+    const detailPanel = document.getElementById('feature-detail-panel');
+    if (!detailPanel) return;
+
+    if (enable) {
+        const target = getSpecificGuidedFeature(preferredName);
+        if (target && typeof showFeatureDetailsOnly === 'function') {
+            showFeatureDetailsOnly(target.layer, target.tavoloName);
+        } else {
+            window.currentDetailTableData = {
+                tavoloName: 'Spazi pubblici',
+                props: {
+                    'Nome': preferredName || 'Elemento di esempio',
+                    'Tematica': 'Spazi pubblici',
+                    'Criticità': 'Esempio di criticità segnalata in questo punto o area.',
+                    'Proposta': 'Esempio di proposta o intervento condiviso.',
+                    'Azioni/Referente': 'Gruppo di lavoro / referente locale'
+                }
+            };
+            window.currentDetailSlide = 1;
+            if (typeof window.renderDetailSlide === 'function') {
+                window.renderDetailSlide();
+            }
+        }
+        detailPanel.style.display = 'flex';
+    } else {
+        if (selectedLayer) {
+            resetFeatureStyle({ target: selectedLayer });
+            selectedLayer = null;
+        }
+        window.currentDetailTableData = null;
+        detailPanel.style.display = 'none';
+    }
+}
 const initialBounds = [
     [40.6269, 14.755],
     [40.7269, 14.857]
@@ -2922,7 +2985,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function exitGuidedWizardToMap(resetView = true) {
+       function exitGuidedWizardToMap(resetView = true) {
+        setGuidedDetailPreview(false);
         setGuidedNavMode(null);
         stopActiveDrawModes(true);
         wizardOverlay.style.display = 'none';
@@ -3036,11 +3100,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="gw-btn-stack">
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-nav">
                         <span>🗺️ Naviga</span>
-                        <small>Vai alla vista iniziale ed esplora la mappa e gli elementi mappati suddivisi per tematiche tramite il pannello di controllo.</small>
+                        <small>Esplora la mappa e gli elementi mappati suddivisi per tematiche tramite il pannello di controllo e il pannello di dettaglio.</small>
                     </button>
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-new">
                         <span>🚩 Mappa nuovo elemento</span>
-                        <small>Individua un luogo, disegna un punto o un’area e compila la scheda di dettaglio.</small>
+                        <small>Individua un luogo, disegna un punto o un’area, compila la scheda di dettaglio e invia la tua segnalazione.</small>
                     </button>
                     <button type="button" class="gw-btn gw-btn-choice" id="gw-opt-integrate">
                         <span>✏️ Integra elemento mappato</span>
@@ -3106,33 +3170,29 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span style="display:inline-flex; align-items:center; justify-content:center; width:104px; height:38px; flex-shrink:0; background:#fff; color:#dc2626; border:2px solid #dc2626; border-radius:5px; font-size:10px; font-weight:700; text-align:center; line-height:1.1; padding:0 3px;">
                             CLICCA QUI PER MAPPARE
                         </span>
-                        <span style="flex:1; min-width:0;">Apre il menu per mappare o integrare un elemento.</span>
+                        <span style="flex:1; min-width:0;">Apri il percorso guidato per mappare o integrare un elemento.</span>
                     </div>
 
-                    <div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
-                        <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🌍</span>
-                        <div style="display:flex; align-items:baseline; gap:4px; flex:1; min-width:0;">
-                            <b style="flex-shrink:0; white-space:nowrap;">Vista generale:</b>
-                            <span style="flex:1; min-width:0;">torna all'inquadratura iniziale su Salerno.</span>
-                        </div>
-                    </div>
+<div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
+    <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🌍</span>
+    <div style="flex:1; min-width:0; line-height:1.35;">
+        Riporta la mappa alla visuale iniziale sull'intero Comune di Salerno.
+    </div>
+</div>
 
-                    <div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
-                        <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">📍</span>
-                        <div style="display:flex; align-items:baseline; gap:4px; flex:1; min-width:0;">
-                            <b style="flex-shrink:0; white-space:nowrap;">La mia posizione:</b>
-                            <span style="flex:1; min-width:0;">ti centra sulla mappa (servono GPS e permessi attivi).</span>
-                        </div>
-                    </div>
+<div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
+    <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">📍</span>
+    <div style="flex:1; min-width:0; line-height:1.35;">
+        Sposta la mappa su dove ti trovi in questo momento (necessari GPS e permessi attivi nel browser).
+    </div>
+</div>
 
-                    <div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
-                        <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🔍</span>
-                        <div style="display:flex; align-items:baseline; gap:4px; flex:1; min-width:0;">
-                            <b style="flex-shrink:0; white-space:nowrap;">Cerca luogo:</b>
-                            <span style="flex:1; min-width:0;">apre la ricerca per via o piazza a Salerno.</span>
-                        </div>
-                    </div>
-                </div>
+<div style="display:flex; align-items:flex-start; gap:8px; padding:3px 4px;">
+    <span style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex-shrink:0; background:#fff; border:1px solid #b0b0b0; border-radius:4px; font-size:17px;">🔍</span>
+    <div style="flex:1; min-width:0; line-height:1.35;">
+        Cerca indirizzo o zona e sposta la mappa in un luogo specifico.
+    </div>
+</div>
 
                 <div class="gw-btn-row" style="margin-top:8px; gap:6px;">
                     <button type="button" class="gw-btn" id="gw-btn-nav-back-choice" style="font-size:14px !important; padding:6px 8px;">← Indietro</button>
@@ -3153,10 +3213,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 2B. NAVIGA - STEP 2: PANNELLO DI CONTROLLO APERTO E ACCESO (PULSANTI IN ALTO SPENTI)
+              // 2B. NAVIGA - STEP 2: PANNELLO DI CONTROLLO APERTO E ACCESO (PULSANTI IN ALTO SPENTI)
         if (guidedState.step === 'nav-step-2') {
             setGuidedNavMode('panel');
             setGuidedControlPanelState(true);
+            setGuidedDetailPreview(true);
 
             card.innerHTML = `
                 <div class="gw-header" style="margin-bottom:6px;">
@@ -3168,12 +3229,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 <div style="display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.35; text-align:left; padding:2px 0;">
                     <div style="padding:4px 6px;">
-                        <b>🗂️ Pannello di controllo:</b><br>
-                        scegli base map (Open Street Maps / Satellite), livelli extra e filtra gli elementi per tematica.
+                        <b>🗂️ Pannello di controllo</b><br>
+                       <b>Sfondo:</b> Scegli lo sfondo della mappa tra vista Classica e vista da Satellite.<br>
+                       <b>Altro:</b> Livelli extra quali ad es. i confini del Comune di Salerno e dei comuni della Provincia.<br>
+                       <b>Tematiche:</b> Gli elementi mappati sono suddivisi per gruppi tematici; seleziona quello di tuo interesse ed esplora gli elementi mappati.<br>
                     </div>
                     <div style="padding:4px 6px;">
-                        <b>🔍 Lente d'ingrandimento:</b><br>
-                        fa zoom sull'elemento scelto e apre la scheda <b>Dettaglio Elemento</b>.
+                        <b>🔍 Dettaglio elemento</b><br>
+                        Clicca sulla lente di ingrandimento a destra dell'elemento mappato di tuo interesse per spostare la mappa su quel punto e consultare tutte le informazioni raccolte a riguardo.
                     </div>
                 </div>
 
@@ -3184,12 +3247,14 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             document.getElementById('gw-btn-nav-prev').onclick = () => {
+                setGuidedDetailPreview(false);
                 setGuidedControlPanelState(false);
                 guidedState.step = 'nav-step-1';
                 renderGuidedWizard();
             };
 
             document.getElementById('gw-btn-start-nav').onclick = () => {
+                setGuidedDetailPreview(false);
                 setGuidedNavMode(null);
                 setGuidedControlPanelState(false);
                 exitGuidedWizardToMap(true);
